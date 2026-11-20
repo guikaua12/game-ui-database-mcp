@@ -2,6 +2,14 @@
   "name": "game-ui-database-mcp",
   "version": "0.1.0",
   "description": "Unofficial MCP server for gameuidatabase.com, made with the creator's blessing.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "game-ui",
+    "gameuidatabase",
+    "ui-reference",
+    "game-design"
+  ],
   "license": "MIT",
   "type": "module",
   "repository": {
@@ -9,20 +17,26 @@
     "url": "git+https://github.com/guikaua12/game-ui-database-mcp.git"
   },
   "homepage": "https://github.com/guikaua12/game-ui-database-mcp",
+  "bugs": {
+    "url": "https://github.com/guikaua12/game-ui-database-mcp/issues"
+  },
   "bin": {
     "game-ui-database-mcp": "dist/cli.js"
   },
   "files": [
-    "dist"
+    "dist/**/*.js"
   ],
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "prepack": "npm run clean && npm run build",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
+    "test:pack": "vitest run --config vitest.pack.config.ts",
     "fixtures:record": "tsx test/support/record-fixtures.ts",
     "taxonomy:regenerate": "tsx scripts/regenerate-taxonomy.ts"
   },
