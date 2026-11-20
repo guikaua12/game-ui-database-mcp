@@ -82,4 +82,13 @@ describe("taxonomy regeneration script", () => {
     await expect(run()).rejects.toThrow(/blocked this client/);
     expect(site.requests).toHaveLength(1);
   });
+
+  it("makes one request only: a 429 aborts instead of backing off", async () => {
+    const { site, snapshotFile, run } = setup();
+    site.always(HOME, responses.tooManyRequests());
+
+    await expect(run()).rejects.toThrow(/rate-limiting/);
+    expect(site.requests).toHaveLength(1);
+    expect(fs.readFileSync(snapshotFile, "utf8")).toBe(fs.readFileSync(SNAPSHOT, "utf8"));
+  });
 });

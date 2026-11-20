@@ -9,6 +9,9 @@
  *    the value the homepage lists before it;
  *  - a homepage label of a known ID that is none of its known names, as an alias.
  *
+ * A tag ID listed in a second tag menu stays in the dimension that has it (tag IDs are
+ * shared by all `tag` dimensions, and one ID in two of them would be ambiguous).
+ *
  * Nothing is removed or renamed: a value missing from the homepage may simply be one the
  * menus never listed. Overlaying the homepage the base was built from changes nothing.
  */
@@ -32,9 +35,12 @@ export interface OverlayResult {
 
 export function overlayHomepageMenus(base: TaxonomySnapshot, menus: HomepageMenus): OverlayResult {
   const changes: OverlayChange[] = [];
+  // Tag IDs are shared by every `tag` dimension: one listed under another tag menu is not new.
+  const tagIds = new Set<number>();
+  for (const dim of base.dimensions) if (dim.param === "tag") walkLeaves(dim.values, (n) => tagIds.add(n.id!));
   const dimensions = base.dimensions.map((dim) => {
     const live = menus.dimensions.find((d) => d.key === dim.key);
-    return live ? overlayDimension(dim, live.values, changes) : dim;
+    return live ? overlayDimension(dim, live.values, changes, dim.param === "tag" ? tagIds : new Set()) : dim;
   });
   return {
     snapshot: { ...base, capturedAt: new Date(menus.fetchedAt).toISOString().slice(0, 10), dimensions },
@@ -42,7 +48,13 @@ export function overlayHomepageMenus(base: TaxonomySnapshot, menus: HomepageMenu
   };
 }
 
-function overlayDimension(base: SnapshotDimension, live: SnapshotNode[], changes: OverlayChange[]): SnapshotDimension {
+/** `knownElsewhere`: IDs other dimensions of the same parameter already own (updated with additions). */
+function overlayDimension(
+  base: SnapshotDimension,
+  live: SnapshotNode[],
+  changes: OverlayChange[],
+  knownElsewhere: Set<number>,
+): SnapshotDimension {
   const values = structuredClone(base.values);
   const known = new Map<number, SnapshotNode[]>();
   walkLeaves(values, (node) => known.set(node.id!, [...(known.get(node.id!) ?? []), node]));
@@ -62,11 +74,14 @@ function overlayDimension(base: SnapshotDimension, live: SnapshotNode[], changes
           (placements[0]!.aliases ??= []).push(node.name);
           changes.push({ dimension: base.key, kind: "alias", id: node.id, name: node.name, path: [...path, node.name] });
         }
+      } else if (knownElsewhere.has(node.id)) {
+        // Listed in this menu too, but it belongs to another dimension: leave it there.
       } else {
         const added: SnapshotNode = { id: node.id, name: node.name, ...(node.hidden ? { hidden: true } : {}) };
         const after = previousId === undefined ? -1 : target.findIndex((n) => n.id === previousId);
         target.splice(after >= 0 ? after + 1 : target.length, 0, added);
         known.set(node.id, [added]);
+        knownElsewhere.add(node.id);
         changes.push({ dimension: base.key, kind: "added", id: node.id, name: node.name, path: [...path, node.name] });
       }
       previousId = node.id;

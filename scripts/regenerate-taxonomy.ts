@@ -9,8 +9,9 @@
  *
  * It makes ONE homepage request, through the production `node:https` transport with the
  * honest User-Agent, behind the machine-wide live-request guard (test/support/live-guard.ts)
- * and the server's own `SiteFetcher` (Cloudflare challenge detection, 429/503 backoff). A
- * challenge or a failed/implausible parse aborts without touching the file.
+ * and the server's own `SiteFetcher` (Cloudflare challenge detection), with no retries: a 429,
+ * 503, challenge or failed/implausible parse aborts without touching the file. After a 429,
+ * wait a few minutes before trying again.
  *
  * The homepage menus are overlaid on the current snapshot exactly as the server's live
  * refresh does (src/taxonomy/overlay.ts): new values are added at their menu path, new labels
@@ -66,8 +67,8 @@ export async function regenerateTaxonomy(options: RegenerateOptions): Promise<Re
     assertPlausible(menus, base);
   } else {
     if (!options.transport) throw new Error("regenerateTaxonomy needs a transport or html");
-    // No cache: a regeneration always reads the site.
-    const fetcher = new SiteFetcher({ transport: options.transport, clock, sleep, cache: null });
+    // No cache (a regeneration always reads the site) and no 429/503 retries: one request only.
+    const fetcher = new SiteFetcher({ transport: options.transport, clock, sleep, cache: null, politeness: { maxRetries: 0 } });
     menus = await loadHomepageMenus(fetcher, clock, base);
   }
 

@@ -94,6 +94,45 @@ describe("live taxonomy refresh", () => {
     expect(h.site.requestsTo(HOME)).toHaveLength(2);
   });
 
+  it("refreshes once per 7 days with the disk cache off too", async () => {
+    const h = await createTestServer({ env: { GAMEUI_CACHE: "off" } });
+    h.site.alter(HOME, (body) => body.replaceAll(MINIMAP, `${MINIMAP}
+    ${QUEST_BOARD}`));
+    await expireBundledTaxonomy(h);
+
+    const first = await h.callTool("list_filters", { query: "quest board" });
+    const second = await h.callTool("list_filters", { query: "quest board" });
+
+    expect(first.structuredContent.matches.map((m: any) => m.id)).toEqual([208]);
+    expect(second.structuredContent.matches.map((m: any) => m.id)).toEqual([208]);
+    expect(h.site.requestsTo(HOME)).toHaveLength(1);
+  });
+
+  it("does not add a tag the homepage lists under another tag menu as a second value", async () => {
+    const h = await createTestServer();
+    // Tag 13 (genre Roguelike) also listed in the Theme menu.
+    h.site.alter(HOME, (body) =>
+      body.replaceAll(
+        `<div onclick="window.location.href='index.php?&tag=59'"`,
+        `<div onclick="window.location.href='index.php?&tag=13'"><span>Roguelike</span></div>
+<div onclick="window.location.href='index.php?&tag=59'"`,
+      ),
+    );
+    const before = await h.callTool("list_filters", { dimension: "theme" });
+    await expireBundledTaxonomy(h);
+
+    const theme = await h.callTool("list_filters", { dimension: "theme" });
+    const resolved = await h.callTool("list_filters", { resolve: { tags: [13, "Roguelike"] } });
+
+    expect(h.site.requestsTo(HOME)).toHaveLength(1);
+    expect(theme.structuredContent.dimensions[0].values).toEqual(before.structuredContent.dimensions[0].values);
+    expect(resolved.isError, resolved.text).toBe(false);
+    expect(resolved.structuredContent.resolved.tags.map((t: any) => [t.dimension, t.id])).toEqual([
+      ["genre", 13],
+      ["genre", 13],
+    ]);
+  });
+
   it("adds a new label of a known value as an alternative name", async () => {
     const h = await createTestServer();
     h.site.alter(HOME, (body) =>
