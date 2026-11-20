@@ -168,7 +168,7 @@ These findings come from the colour-bar JavaScript in the recorded listing pages
   - `840401-0-2` gives 425 screens, and its page renders `colouraccuracy` checked.
   - `840401-1-1` gives 262 screens with `colouraccents` checked, so field 3 = 1 is the accent flag here too.
 - **The full shade list has 18 groups**, matching the bundled taxonomy. The listing page's shade grid (`a.hexGroupCircleHover[data-group]`, with descriptive tooltips) lists 1–18. 0 is neutral.
-- **A hue link doesn't cover every shade.** The hue menu's "Red" is `1-1-0-0`, which uses shade 1 (Neon). It counts 1,140 screens, fewer than Red (Dark) at 2,116, so it can't be the whole Red family. `1-0-0-0` returns 0. No "any shade" form is known.
+- **A hue link doesn't cover every shade.** The hue menu's "Red" is `1-1-0-0`, which uses shade 1 (Neon). `01-network-map.md` §3.4 counted 1,140 screens for `1-1-0`, fewer than the 2,116 measured here for Red (Dark), so it can't be the whole Red family. `1-0-0-0` returns 0. No "any shade" form is known.
 - **The lookup JSON has no `groupName`**, although the site's JS reads one. `colourName` already includes the shade, e.g. "Red (Dark)".
 - **What the MCP sends:**
   - a hue with a shade: `hue-shade-0`, or `-1` with `accentOnly`

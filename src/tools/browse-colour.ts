@@ -31,7 +31,10 @@ export const colourInputSchema = z
     exact: z
       .boolean()
       .optional()
-      .describe("With hex: search screens containing this hex code (the site's 'Search for #hex') instead of its hue and shade."),
+      .describe(
+        "With hex: search screens containing this hex code and close variants (the site's 'Search for #hex', " +
+          "a broad match) instead of its hue and shade group.",
+      ),
     accentOnly: z.boolean().optional().describe("Only screens where the colour is an accent colour."),
   })
   .describe("Colour filter: a hue (plus optional shade), or a hex code.");
@@ -68,7 +71,7 @@ export function validateColour(colour: ColourArgs): void {
   }
   if (colour.exact && !has(colour.hex)) throw new InvalidArgumentsError("colour.exact needs a hex code.");
   if (has(colour.hex) && !HEX.test(colour.hex!.trim())) {
-    throw new InvalidArgumentsError(`"${colour.hex}" is not a hex colour; use 6 hex digits such as '#3fa9f5'.`);
+    throw new InvalidArgumentsError(`"${colour.hex}" is not a hex colour; use 6 (or 3) hex digits such as '#3fa9f5'.`);
   }
 }
 

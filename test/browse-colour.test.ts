@@ -118,6 +118,29 @@ describe("colour filter", () => {
     expect(res.structuredContent.appliedFilters).toEqual([{ dimension: "colour_hex", name: "#840401" }, ACCENT]);
   });
 
+  it("keeps different colour queries apart (no cache mix-up)", async () => {
+    const h = await createTestServer();
+
+    const any = await h.callTool("browse_screens", { colour: { hex: "#840401", exact: true } });
+    const accent = await h.callTool("browse_screens", { colour: { hex: "#840401", exact: true, accentOnly: true } });
+
+    expect(any.structuredContent.total).toBe(654);
+    expect(accent.structuredContent.total).toBe(262);
+    expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/?set=1&hex=840401-1-2`, `${SITE}/?set=1&hex=840401-1-1`]);
+  });
+
+  it("expands a three-digit hex code", async () => {
+    const h = await createTestServer();
+    const url = `${SITE}/?set=1&hex=aabbcc-1-2`;
+    h.site.always(url, fixtureAsResponse(h, `${SITE}/?set=1&hex=840401-1-2`));
+
+    const res = await h.callTool("browse_screens", { colour: { hex: "#ABC", exact: true } });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(h.site.requests.map((r) => r.url)).toEqual([url]);
+    expect(res.structuredContent.appliedFilters).toEqual([{ dimension: "colour_hex", name: "#aabbcc" }]);
+  });
+
   it("filters browse_games by colour too", async () => {
     const h = await createTestServer();
     const url = `${SITE}/?set=0&hex=1-10-0`;
@@ -167,6 +190,7 @@ describe("colour filter", () => {
       [{ hex: "#gg0401" }, /not a hex colour/],
       [{ hue: "Mauve" }, /matches "Mauve"/],
       [{ hue: "Red", shade: "Sparkly" }, /matches "Sparkly"/],
+      [{ hue: "Red", shade: "Pastel" }, /Did you mean:\n- Bright Pastel \(colour_shade 4\)/],
       [{ hue: "Red", hex: "#840401" }, /either a hue .* or a hex code, not both/],
       [{}, /needs a hue .* or a hex code/],
       [{ accentOnly: true }, /needs a hue .* or a hex code/],
