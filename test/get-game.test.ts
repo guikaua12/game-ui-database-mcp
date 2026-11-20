@@ -56,8 +56,11 @@ describe("get_game", () => {
     expect(res.text).not.toContain("Piece by Piece");
     expect(res.text).toContain("Hades (2018)");
     expect(res.text).toContain(`${SITE}/gameData.php?id=534`);
-    // Overview only: the HUD and video tabs are separate fetches (not part of this call).
-    expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=534`]);
+    // By default the HUD and video tabs follow the main page, one after another.
+    expect(h.site.requests.map((r) => r.url)).toEqual([
+      `${SITE}/gameData.php?id=534`,
+      `${SITE}/gameData_HUD.php?id=534&t=`,
+    ]);
   });
 
   it("groups Hades' Overview screens under the site's sections, with screen types from the buttons", async () => {
@@ -202,6 +205,53 @@ describe("get_game", () => {
 
     expect(res.isError, res.text).toBe(false);
     expect(res.structuredContent).toMatchObject({ name: "Queen's Domain", year: 2026, screenCount: 32 });
+  });
+
+  describe("HUD tab", () => {
+    it("groups Hades' HUD-element crops by HUD category, each linking to its full screenshot", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError, res.text).toBe(false);
+      const { hud } = res.structuredContent;
+      expect(hud.map((c: any) => [c.screenTypeId, c.category, c.items.length])).toEqual([
+        [139, "Collection Counters", 1],
+        [131, "Equipped Items & Abilities", 2],
+        [143, "Enemy Health & Damage", 3],
+        [133, "Player Vitals", 1],
+        [161, "Area/Level Name", 2],
+        [158, "Notification: Unlocks & Achievements", 3],
+        [155, "Objectives: Pinned Mission", 2],
+        [146, "Controls Reference", 2],
+        [151, "Button Prompts (Contextual)", 1],
+      ]);
+      // The site writes crop URLs as `.com//uploads/uxthumbs/…`; the single-slash form serves the same JPEG.
+      expect(hud[0].items[0]).toEqual({
+        imageId: 19690,
+        cropUrl: `${SITE}/uploads/uxthumbs/Hades_26888.jpg`,
+        cropped: true,
+        thumbUrl: `${SITE}/uploads/Hades01242021-120219-64989_thumb.jpg`,
+        imageUrl: `${SITE}/uploads/Hades01242021-120219-64989.jpg`,
+        width: 1920,
+        height: 1080,
+        permalink: `${SITE}/gameData.php?id=534&autoload=19690`,
+      });
+      // One screenshot can hold several HUD elements: every crop is kept.
+      const controls = hud.find((c: any) => c.category === "Controls Reference");
+      const prompts = hud.find((c: any) => c.category === "Button Prompts (Contextual)");
+      expect(controls.items[0]).toMatchObject({ imageId: 19714, cropUrl: `${SITE}/uploads/uxthumbs/Hades_26899.jpg` });
+      expect(prompts.items[0]).toMatchObject({ imageId: 19714, cropUrl: `${SITE}/uploads/uxthumbs/Hades_26908.jpg` });
+      // A card without a crop shows the whole screenshot's thumbnail.
+      const area = hud.find((c: any) => c.category === "Area/Level Name");
+      expect(area.items[0]).toMatchObject({
+        imageId: 19673,
+        cropUrl: `${SITE}/uploads/Hades01242021-120217-82303_thumb.jpg`,
+        cropped: false,
+      });
+      expect(res.text).toContain("## HUD: Collection Counters (1)");
+      expect(res.text).toContain(`- 19690: crop ${SITE}/uploads/uxthumbs/Hades_26888.jpg`);
+    });
   });
 
   describe("failures", () => {
