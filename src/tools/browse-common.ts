@@ -13,8 +13,7 @@ import { resolveSeries, type ResolvedSeries } from "../site/series.js";
 import { resolveBrowseFilters, type NameOrId } from "../taxonomy/browse-filters.js";
 import type { ResolvedFilter } from "../taxonomy/taxonomy.js";
 import { colourInputSchema, resolveColour, validateColour, type ResolvedColour } from "./browse-colour.js";
-
-const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative()]);
+import { nameOrId } from "./filter-schemas.js";
 
 export const browseInputSchema = {
   screenType: z

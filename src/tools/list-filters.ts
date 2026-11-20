@@ -7,6 +7,7 @@ import { resolveBrowseFilters } from "../taxonomy/browse-filters.js";
 import type { DimensionInfo, FilterValue, ResolvedFilter, Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SnapshotNode } from "../taxonomy/types.js";
 import { toolResult, withToolErrors } from "./result.js";
+import { nameOrId } from "./filter-schemas.js";
 
 interface TreeNode {
   id?: number;
@@ -45,8 +46,6 @@ const resolvedFilter = z.object({
   matchedBy: z.enum(["id", "name", "alias", "fuzzy"]),
   known: z.boolean().describe("False for an ID not in the taxonomy; it is still passed to the site."),
 });
-
-const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative()]);
 
 const outputSchema = {
   taxonomy: z.object({ capturedAt: z.string(), source: z.string() }),

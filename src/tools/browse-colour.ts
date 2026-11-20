@@ -11,8 +11,7 @@ import { InvalidArgumentsError } from "../errors.js";
 import { lookupColour } from "../site/colour.js";
 import type { SiteFetcher } from "../site/fetcher.js";
 import type { ResolvedFilter, Taxonomy } from "../taxonomy/taxonomy.js";
-
-const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative()]);
+import { nameOrId } from "./filter-schemas.js";
 
 export const colourInputSchema = z
   .object({
