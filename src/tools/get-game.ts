@@ -28,9 +28,12 @@ const hudItemSchema = z.object({
   cropUrl: z.string().describe("The HUD-element crop (or the screenshot's thumbnail when the site has no crop)."),
   cropped: z.boolean(),
   thumbUrl: z.string(),
-  imageUrl: z.string(),
+  imageUrl: z.string().describe("Full-size JPEG; for videos, the poster frame."),
   width: z.number().int().optional(),
   height: z.number().int().optional(),
+  isVideo: z.literal(true).optional().describe("Present when the HUD element is shown in a video."),
+  videoUrl: z.string().optional().describe("MP4, videos only."),
+  timestamp: z.number().optional().describe("Videos: seconds into the video where the element shows."),
   permalink: z.string(),
 });
 
@@ -219,6 +222,8 @@ function buildHud(tab: HudTab, registry: ImageRegistry): NonNullable<GameResult[
         thumbUrl: image.thumbUrl,
         imageUrl: image.imageUrl,
         ...(image.width !== undefined ? { width: image.width, height: image.height } : {}),
+        ...(image.isVideo ? { isVideo: true as const, videoUrl: image.videoUrl } : {}),
+        ...(item.timestamp !== undefined ? { timestamp: item.timestamp } : {}),
         permalink: screenPermalink(image.gameId, image.imageId),
       };
     }),
@@ -291,7 +296,12 @@ function formatGame(g: GameResult): string {
     for (const category of g.hud) {
       lines.push(`## HUD: ${category.category} (${category.items.length})`);
       for (const item of category.items) {
-        lines.push(`- ${item.imageId}: ${item.cropped ? "crop" : "whole screenshot"} ${item.cropUrl}`);
+        if (item.isVideo) {
+          const at = item.timestamp !== undefined ? ` @ ${item.timestamp.toFixed(1)}s` : "";
+          lines.push(`- ${item.imageId} [video${at}]: frame ${item.cropUrl}`);
+        } else {
+          lines.push(`- ${item.imageId}: ${item.cropped ? "crop" : "whole screenshot"} ${item.cropUrl}`);
+        }
       }
     }
   }

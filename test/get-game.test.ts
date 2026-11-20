@@ -254,6 +254,32 @@ describe("get_game", () => {
       expect(res.text).toContain("## HUD: Collection Counters (1)");
       expect(res.text).toContain(`- 19690: crop ${SITE}/uploads/uxthumbs/Hades_26888.jpg`);
     });
+
+    it("marks a HUD element shown in a video with the MP4 and the moment it appears", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 75, include: ["hud"] });
+
+      expect(res.isError, res.text).toBe(false);
+      const counters = res.structuredContent.hud.find((c: any) => c.category === "Collection Counters");
+      const video = `${SITE}/uploads/video/A-Hat-in-Time07202024-111452-12145`;
+      expect(counters.items[1]).toEqual({
+        imageId: 79367,
+        cropUrl: `${video}_2.333506_thumb.jpg`,
+        cropped: false,
+        thumbUrl: `${video}_thumb.jpg`,
+        imageUrl: `${video}_thumb.jpg`,
+        width: 1920,
+        height: 1080,
+        isVideo: true,
+        videoUrl: `${video}.mp4`,
+        timestamp: 2.333506,
+        permalink: `${SITE}/gameData.php?id=75&autoload=79367`,
+      });
+      expect(counters.items[0]).toMatchObject({ imageId: 680, cropped: true });
+      expect(counters.items[0]).not.toHaveProperty("isVideo");
+      expect(res.text).toContain(`- 79367 [video @ 2.3s]: frame ${video}_2.333506_thumb.jpg`);
+    });
   });
 
   describe("video tab", () => {

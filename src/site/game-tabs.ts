@@ -23,8 +23,10 @@ export interface HudCrop {
   imageId: number;
   /** The card's picture: the HUD-element crop (`/uploads/uxthumbs/`), else the screenshot's thumbnail. */
   cropUrl: string;
-  /** False when the site shows the whole screenshot instead of a crop. */
+  /** False when the site shows the whole screenshot (or, for a video, a frame) instead of a crop. */
   cropped: boolean;
+  /** Videos: seconds into the video where the HUD element shows. */
+  timestamp?: number;
 }
 
 export interface HudCategory {
@@ -60,7 +62,9 @@ export async function fetchGameHud(fetcher: SiteFetcher, gameId: number): Promis
     }
     const src = el.querySelector("img.imgcard")?.getAttribute("src");
     const cropUrl = src ? siteUrl(src) : card.record.thumbUrl;
-    category.items.push({ imageId: card.record.imageId, cropUrl, cropped: /\/uploads\/uxthumbs\//.test(cropUrl) });
+    const crop: HudCrop = { imageId: card.record.imageId, cropUrl, cropped: /\/uploads\/uxthumbs\//.test(cropUrl) };
+    if (card.timestamp !== undefined) crop.timestamp = card.timestamp;
+    category.items.push(crop);
     if (!images.has(card.record.imageId)) images.set(card.record.imageId, card.record);
   }
   tab.images = [...images.values()];
@@ -109,7 +113,7 @@ export async function fetchGameVideos(fetcher: SiteFetcher, gameId: number): Pro
       section = cleanText(el);
       continue;
     }
-    const { anchor, record } = parseCard(el, url, gameId);
+    const { record, timestamp } = parseCard(el, url, gameId);
     if (!record.isVideo) throw new ParseError(url, `video tab card ${record.imageId} is not a video`);
     let video = videos.get(record.imageId);
     if (!video) {
@@ -118,8 +122,7 @@ export async function fetchGameVideos(fetcher: SiteFetcher, gameId: number): Pro
     }
     if (!video.sections.includes(section)) video.sections.push(section);
 
-    const timestamp = Number.parseFloat(anchor.getAttribute("data-timestamp") ?? "");
-    const isMoment = Number.isFinite(timestamp);
+    const isMoment = timestamp !== undefined;
     if (isMoment) {
       const tags: VideoMoment["tags"] = [];
       for (const button of el.querySelectorAll("button.uxbtn")) {
@@ -153,8 +156,9 @@ function tabElements(html: string, url: string): HTMLElement[] {
 }
 
 interface Card {
-  anchor: HTMLElement;
   record: ImageRecord;
+  /** `data-timestamp`: seconds into the video (video cards that point at a moment). */
+  timestamp?: number;
 }
 
 function parseCard(el: HTMLElement, url: string, gameId: number): Card {
@@ -181,7 +185,8 @@ function parseCard(el: HTMLElement, url: string, gameId: number): Card {
     record.height = Number(size[2]);
   }
   if (isVideo) record.videoUrl = siteUrl(href);
-  return { anchor, record };
+  const timestamp = Number.parseFloat(anchor.getAttribute("data-timestamp") ?? "");
+  return { record, ...(Number.isFinite(timestamp) ? { timestamp } : {}) };
 }
 
 /** Absolute site URL with duplicate slashes collapsed (the HUD tab writes `.com//uploads/…`;
