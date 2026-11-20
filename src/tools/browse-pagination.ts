@@ -1,5 +1,6 @@
 /**
- * Pagination for browse_screens and browse_games: the opaque `nextCursor` and `limit`.
+ * Pagination for browse_screens and browse_games: the opaque `nextCursor` and `limit`, plus
+ * the result frame both tools share (output schema fields and text summary).
  *
  * The site pages by 50: page 1 from `/?…`, later pages from `queryScreens.php?…&curr=<offset>`
  * with the offset the site itself gave (`var currScreen`). A cursor points at one of those
@@ -12,6 +13,7 @@
  * rejected with a tool error (also a cursor from an older format version).
  */
 import { createHash } from "node:crypto";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { InvalidArgumentsError } from "../errors.js";
@@ -24,7 +26,8 @@ import {
   type ListingPage,
   type ListingView,
 } from "../site/listing.js";
-import { appliedFilterSchema, resolveBrowse, type AppliedFilter, type BrowseArgs } from "./browse-common.js";
+import { appliedFilterSchema, formatApplied, resolveBrowse, type AppliedFilter, type BrowseArgs } from "./browse-common.js";
+import { cachedToolResult, freshnessOutput } from "./result.js";
 
 const id = z.number().int().nonnegative();
 const querySchema = z
@@ -147,13 +150,59 @@ function decodeCursor(cursor: string, view: ListingView): CursorState {
   return state;
 }
 
+/** A browse tool's output schema: its item schema plus what every listing result has. */
+export function browseOutputSchema<I extends z.ZodType>(matching: string, item: I) {
+  return {
+    total: z.number().int().describe(`${matching} matching the filters.`),
+    items: z.array(item).describe("This page of matches (up to 50, or `limit`)."),
+    appliedFilters: z.array(appliedFilterSchema),
+    nextCursor: z.string().nullable().describe("Pass as `cursor` for the next items; null at the end of the list."),
+    siteUrl: z.string().describe("The same listing on gameuidatabase.com."),
+    ...freshnessOutput,
+  };
+}
+
+/** How a browse tool shows its page in the text summary. */
+export interface BrowseText<I> {
+  /** "games" or "screens". */
+  what: string;
+  /** One line per item. */
+  line(item: I): string;
+  /** What to do with the items (shown when there are any). */
+  hint: string;
+}
+
+/**
+ * A browse tool's result: `page` with its items as the tool returns them, as structured
+ * content and a text summary (filters, range, site link, one line per item, next cursor).
+ * `fetcher` is the call's fetcher, for the stale notice.
+ */
+export function browseResult<I>(page: BrowsePage<unknown>, items: I[], fetcher: SiteFetcher, text: BrowseText<I>): CallToolResult {
+  const result = {
+    total: page.total,
+    items,
+    appliedFilters: page.appliedFilters,
+    nextCursor: page.nextCursor,
+    siteUrl: page.siteUrl,
+  };
+  const lines = [
+    `Game UI Database ${text.what} (${formatApplied(page.appliedFilters)}): ${page.total} matches` +
+      `${formatRange(page.from, items.length)}.`,
+    `On the site: ${page.siteUrl}`,
+    ...items.map((item) => text.line(item)),
+  ];
+  if (items.length) lines.push(text.hint);
+  lines.push(formatNext(page.nextCursor), "Source: gameuidatabase.com (unofficial MCP).");
+  return cachedToolResult(lines.join("\n"), result, fetcher);
+}
+
 /** ", showing 51-100" (or "" for no items), for the text summary. */
-export function formatRange(from: number, count: number): string {
+function formatRange(from: number, count: number): string {
   return count ? `, showing ${from}-${from + count - 1}` : "";
 }
 
 /** The cursor line of the text summary: many clients show the model only the text. */
-export function formatNext(nextCursor: string | null): string {
+function formatNext(nextCursor: string | null): string {
   return nextCursor ? `More results: call again with cursor "${nextCursor}".` : "End of the list.";
 }
 
