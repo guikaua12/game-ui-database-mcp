@@ -42,3 +42,12 @@ Polite scheduler (ticket #11, no live requests made):
 
 - **Page spacing is 3 s, not "about 1 second".** The spec asks for page requests at least ~1 s apart; given the 429 above (1.5 s finish-to-start, no `Retry-After`), the scheduler waits `pageGapMs` = 3 s between the *end* of one page request and the start of the next (the only spacing never rate-limited so far). It is a constant in `src/site/scheduler.ts` (`DEFAULT_POLITENESS`) and can be lowered if live use shows 1–2 s is safe. Without `Retry-After`, 429/503 back off 5 s, 10 s, 20 s.
 - **`challenge-platform` is not a challenge marker.** Cloudflare injects a `/cdn-cgi/challenge-platform/` script into every normal page (all recorded HTML fixtures, including the hex search's HTTP 500). Challenge detection uses `cf-mitigated: challenge`, or on a non-200 the `<title>Just a moment...</title>` / `_cf_chl_opt` markers.
+
+Ticket #10 (`get_screenshot_details`, 2026-11-20) found:
+
+- **Palette percentages do not add up to 100.** Image 19649's four swatches carry `data-percent` 13.34, 1.2, 1.3 and 0.1 (about 16 in total), so `data-percent` covers only the listed swatches, not the whole image. The tool returns the site's values unchanged; it does not rescale them. Ticket #10's acceptance criterion ("add up to about 100") was written before this was known.
+- **Read the palette from the bar, not the rows.** The `.hexSquare_Inspector` swatches carry the right `data-hexColourName` / `data-hexGroupName` (Aqua / Dullest). The `#inspector_hexrows` list below them has `data-hexGroupName="Pure"` on every row and colour names shifted by one row. `data-colourid` is the hue ID and `data-groupid` the shade ID (row link `hex=9-17-0`). Hex case is mixed (`091315`, `F1B645`); the tool lowercases it.
+- **Neutral swatches have no names.** `e5e5e5` has `colourid=0`, `groupid=0` and empty name attributes.
+- **An unknown image ID answers `200`** (`inspector.php?id=99999999`, 5.4 KB). The page stops right after the palette box opens: no harmony, visual properties, screen types or text containers. The tool treats "panel present, `#inspector_screentypes_data` missing" as unknown image, and a missing `#pills-tabContent` as changed markup.
+- **Visual-property tags carry no name.** Each is only a `tag=<id>` link, a badge icon and a sentence ("These menu elements are arranged in a **list**."). The tool returns `{id, dimension, description}`. The name (tag 133 = "List Menu") needs the bundled taxonomy (#5).
+- **OCR text lines are separated by `<br>`.** The tool returns them joined with newlines.

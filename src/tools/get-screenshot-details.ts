@@ -1,7 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
+import { ImageNotOnSiteError } from "../errors.js";
 import { fetchInspector, inspectorUrl } from "../site/inspector.js";
+import { screenPermalink } from "../site/urls.js";
 import { toolResult, withToolErrors } from "./result.js";
 
 const outputSchema = {
@@ -35,6 +37,9 @@ const outputSchema = {
   screenTypes: z.array(z.object({ id: z.number().int(), name: z.string(), description: z.string() })),
   text: z.string().describe("Text found in the screenshot (OCR), one line per detected line; empty if none."),
   inspectorUrl: z.string(),
+  gameId: z.number().int().optional().describe("Known once the image was seen in get_game or a listing."),
+  gameName: z.string().optional(),
+  permalink: z.string().optional().describe("The screen on gameuidatabase.com; known with gameId."),
 };
 
 export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerContext): void {
@@ -56,8 +61,15 @@ export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerC
     },
     withToolErrors(async ({ imageId }) => {
       const details = await fetchInspector(ctx.fetcher, imageId);
-      if (!details) throw new Error(`no image ${imageId}`);
-      const result = { ...details, inspectorUrl: inspectorUrl(imageId) };
+      if (!details) throw new ImageNotOnSiteError(imageId, inspectorUrl(imageId));
+      // The inspector page names no game: join it from what earlier tools recorded.
+      const known = ctx.images.get(imageId);
+      const result: Result = {
+        ...details,
+        inspectorUrl: inspectorUrl(imageId),
+        ...(known ? { gameId: known.gameId, permalink: screenPermalink(known.gameId, imageId) } : {}),
+        ...(known?.gameName ? { gameName: known.gameName } : {}),
+      };
       return toolResult(formatDetails(result), result);
     }),
   );
@@ -66,7 +78,8 @@ export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerC
 type Result = z.infer<z.ZodObject<typeof outputSchema>>;
 
 function formatDetails(d: Result): string {
-  const lines = [`Screen ${d.imageId} on gameuidatabase.com`];
+  const game = d.gameId !== undefined ? ` of ${d.gameName ?? "game"} [gameId ${d.gameId}]` : "";
+  const lines = [`Screen ${d.imageId}${game} on gameuidatabase.com${d.permalink ? `: ${d.permalink}` : ""}`];
   if (d.palette.length) {
     lines.push("Palette:");
     for (const c of d.palette) {

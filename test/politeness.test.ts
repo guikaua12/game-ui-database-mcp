@@ -237,6 +237,7 @@ describe("Cloudflare challenge", () => {
   const TOOLS: { tool: string; args: Record<string, unknown> }[] = [
     { tool: "search", args: { query: "Hades" } },
     { tool: "get_game", args: { gameId: 534 } },
+    { tool: "get_screenshot_details", args: { imageId: 19649 } },
   ];
 
   const variants = {

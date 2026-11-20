@@ -41,4 +41,58 @@ describe("get_screenshot_details", () => {
     expect(res.text).toContain("HADES PLAY OPTIONS");
     expect(h.site.requests.map((r) => r.url)).toEqual([INSPECTOR_19649]);
   });
+
+  it("names no game when the image has not been seen yet (the inspector page carries none)", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("get_screenshot_details", { imageId: 19649 });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent).not.toHaveProperty("gameId");
+    expect(res.structuredContent).not.toHaveProperty("gameName");
+    expect(res.structuredContent).not.toHaveProperty("permalink");
+    expect(h.site.requests.map((r) => r.url)).toEqual([INSPECTOR_19649]);
+  });
+
+  it("joins the game and permalink once get_game has shown the image", async () => {
+    const h = await createTestServer();
+    await h.callTool("get_game", { gameId: 534 });
+
+    const res = await h.callTool("get_screenshot_details", { imageId: 19649 });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent).toMatchObject({
+      imageId: 19649,
+      gameId: 534,
+      gameName: "Hades",
+      permalink: `${SITE}/gameData.php?id=534&autoload=19649`,
+      harmony: "Near-Tetradic",
+    });
+    expect(res.text).toContain("Hades");
+    expect(res.text).toContain(`${SITE}/gameData.php?id=534&autoload=19649`);
+    expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=534`, INSPECTOR_19649]);
+  });
+
+  it("reports an image ID the site does not have as a clear tool error", async () => {
+    const h = await createTestServer();
+
+    // The site answers 200 with a page cut off right after the palette box opens.
+    const res = await h.callTool("get_screenshot_details", { imageId: 99999999 });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain("no image with ID 99999999");
+    expect(res.text).toMatch(/get_game/);
+    expect(h.site.requests).toHaveLength(1);
+  });
+
+  it("reports a page without the inspector panel as changed markup, not as an unknown image", async () => {
+    const h = await createTestServer();
+    h.site.alter(INSPECTOR_19649, (body) => body.replace('id="pills-tabContent"', 'id="somethingElse"'));
+
+    const res = await h.callTool("get_screenshot_details", { imageId: 19649 });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain(INSPECTOR_19649);
+    expect(res.text).toMatch(/changed its markup/);
+  });
 });
