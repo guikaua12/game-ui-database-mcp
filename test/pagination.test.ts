@@ -47,6 +47,37 @@ describe("browse_screens pagination", () => {
     expect(p3.text).toContain("End of the list.");
   });
 
+  it("carries every filter (sort, videos first, platform, series, tags, text) to the next page", async () => {
+    const h = await createTestServer();
+    const query = "set=1&scrn=71&sort=3&vid=1&plat=1&series=167&tag=9,15&text=game%20over";
+    // Recorded chain bodies, served under this query's canonical URLs.
+    for (const [url, recorded] of [
+      [`${SITE}/?${query}`, CHAIN],
+      [`${SITE}/queryScreens.php?${query}&curr=50`, CHAIN_NEXT(50)],
+    ] as const) {
+      const fx = h.site.fixture(recorded);
+      h.site.always(url, { status: fx.meta.status, headers: { ...fx.meta.headers }, body: fx.body.toString("utf8") });
+    }
+
+    const p1 = await h.callTool("browse_screens", {
+      screenType: 71,
+      tags: [15, 9],
+      platform: "PC & Console",
+      series: 167,
+      text: "game over",
+      videosFirst: true,
+      sort: "Z-A",
+    });
+    const p2 = await h.callTool("browse_screens", { cursor: p1.structuredContent.nextCursor });
+
+    expect(p2.isError, p2.text).toBe(false);
+    expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/?${query}`, `${SITE}/queryScreens.php?${query}&curr=50`]);
+    expect(p2.structuredContent.appliedFilters).toEqual(p1.structuredContent.appliedFilters);
+    expect(p2.structuredContent.appliedFilters).toContainEqual({ dimension: "series", id: 167, name: "Hades" });
+    expect(p2.structuredContent.appliedFilters).toContainEqual({ dimension: "sort", id: 3, name: "Z-A", path: "Z-A" });
+    expect(p2.structuredContent.siteUrl).toBe(`${SITE}/?${query}`);
+  });
+
   it("ignores filter arguments passed along with a cursor (the cursor carries the query)", async () => {
     const h = await createTestServer();
 
