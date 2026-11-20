@@ -2,7 +2,7 @@ import type { CacheEntry, CacheType, DiskCache } from "../cache/disk-cache.js";
 import { NetworkError, RateLimitedError, SiteBlockedError, SiteHttpError } from "../errors.js";
 import { RequestScheduler, isImageUrl, type Clock, type PolitenessOptions, type Sleep } from "./scheduler.js";
 import type { SiteResponse, SiteTransport } from "./transport.js";
-import { SITE_ORIGIN } from "./urls.js";
+import { SITE_ORIGIN, siteUrl } from "./urls.js";
 
 export type { Clock, Sleep } from "./scheduler.js";
 export type { CacheType } from "../cache/disk-cache.js";
@@ -49,11 +49,7 @@ function isSiteImage(url: string): boolean {
 }
 
 /** Cache key of an upload: "//uploads/x" (as the site writes HUD crops) and "/uploads/x" are one file. */
-function imageCacheKey(url: string): string {
-  const u = new URL(url);
-  u.pathname = u.pathname.replace(/^\/{2,}/, "/");
-  return u.toString();
-}
+const imageCacheKey = siteUrl;
 
 /** Response headers worth keeping with a cached image. */
 function cacheableHeaders(headers: Record<string, string>): Record<string, string> {

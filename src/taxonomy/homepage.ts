@@ -8,6 +8,7 @@
  */
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError } from "../errors.js";
+import { cleanText as text } from "../site/markup.js";
 import { SITE_ORIGIN } from "../site/urls.js";
 import { normalize } from "./taxonomy.js";
 import type { SnapshotNode, TaxonomySnapshot } from "./types.js";
@@ -162,8 +163,4 @@ function parseNavbarMenu(list: HTMLElement, idPattern: RegExp): SnapshotNode[] {
     values.push({ id: Number(id), name });
   }
   return values;
-}
-
-function text(el: HTMLElement): string {
-  return el.textContent.replace(/\s+/g, " ").trim();
 }

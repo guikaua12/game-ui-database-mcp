@@ -2,7 +2,8 @@ import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
 import type { ImageRecord } from "../images/registry.js";
 import type { SiteFetcher } from "./fetcher.js";
-import { SITE_ORIGIN, absoluteUrl } from "./urls.js";
+import { cleanText } from "./markup.js";
+import { SITE_ORIGIN, siteUrl } from "./urls.js";
 
 /**
  * The game page's lazy-loaded tabs: HUD & Gameplay (`gameData_HUD.php`) and Menu Flow &
@@ -200,16 +201,4 @@ function parseCard(el: HTMLElement, url: string, gameId: number): Card {
   if (isVideo) record.videoUrl = siteUrl(href);
   const timestamp = Number.parseFloat(anchor.getAttribute("data-timestamp") ?? "");
   return { record, ...(Number.isFinite(timestamp) ? { timestamp } : {}) };
-}
-
-/** Absolute site URL with duplicate slashes collapsed (the HUD tab writes `.com//uploads/…`;
- *  the single-slash form serves the same file). */
-function siteUrl(href: string): string {
-  const url = new URL(absoluteUrl(href));
-  url.pathname = url.pathname.replace(/\/{2,}/g, "/");
-  return url.toString();
-}
-
-function cleanText(el: HTMLElement): string {
-  return el.text.replace(/\s+/g, " ").trim();
 }

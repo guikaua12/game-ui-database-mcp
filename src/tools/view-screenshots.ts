@@ -11,7 +11,7 @@ import {
 } from "../errors.js";
 import type { ImageRecord, ImageRegistry } from "../images/registry.js";
 import type { SiteFetcher } from "../site/fetcher.js";
-import { SITE_ORIGIN, screenPermalink } from "../site/urls.js";
+import { SITE_ORIGIN, screenPermalink, siteUrl } from "../site/urls.js";
 import { freshnessOutput, staleNotice, withToolErrors } from "./result.js";
 
 type Size = "thumb" | "full";
@@ -207,8 +207,7 @@ function siteImageUrl(input: string): string {
  * (`//uploads/uxthumbs/…`), and a query string or fragment does not change a static file.
  */
 function normaliseUploadUrl(input: string | URL): URL {
-  const url = new URL(input);
-  url.pathname = url.pathname.replace(/\/{2,}/g, "/");
+  const url = new URL(siteUrl(input.toString()));
   url.search = "";
   url.hash = "";
   return url;

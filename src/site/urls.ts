@@ -12,6 +12,16 @@ export function absoluteUrl(href: string): string {
   return new URL(href, `${SITE_ORIGIN}/`).toString();
 }
 
+/**
+ * Absolute site URL with repeated slashes in the path collapsed. The site writes some upload
+ * links as `.com//uploads/…` (HUD crops, video posters); the single-slash form serves the same file.
+ */
+export function siteUrl(href: string): string {
+  const url = new URL(href, `${SITE_ORIGIN}/`);
+  url.pathname = url.pathname.replace(/\/{2,}/g, "/");
+  return url.toString();
+}
+
 export function gameUrl(gameId: number): string {
   return `${SITE_ORIGIN}/gameData.php?id=${gameId}`;
 }

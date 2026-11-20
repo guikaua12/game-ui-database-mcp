@@ -3,6 +3,7 @@ import { ParseError, SiteHttpError, UnknownGameError } from "../errors.js";
 import type { ImageRecord, ScreenTypeRef } from "../images/registry.js";
 import type { Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SiteFetcher } from "./fetcher.js";
+import { cleanText, numberParam } from "./markup.js";
 import { SITE_ORIGIN, absoluteUrl, gameUrl } from "./urls.js";
 
 export interface IdName {
@@ -91,7 +92,7 @@ const BADGE_DIMENSIONS: Record<string, string> = {
 function parseGamePage(html: string, gameId: number, url: string, taxonomy: Taxonomy): GameOverview {
   const root = parse(html);
   const header = root.querySelector("#headerContent");
-  const name = header?.querySelector("span.heading3")?.text.replace(/\s+/g, " ").trim();
+  const name = cleanText(header?.querySelector("span.heading3"));
   if (!header || !name) throw new ParseError(url, "no game title in #headerContent span.heading3");
 
   const game: GameOverview = {
@@ -262,18 +263,8 @@ function parseOverview(root: HTMLElement, game: GameOverview, url: string): void
   game.images = [...images.values()];
 }
 
-function cleanText(el: HTMLElement): string {
-  return el.text.replace(/\s+/g, " ").trim();
-}
-
 function tagIdOf(onclick: string | undefined): number | undefined {
   const m = /[?&]tag=(\d+)/.exec(onclick ?? "");
-  return m ? Number(m[1]) : undefined;
-}
-
-function numberParam(href: string | undefined, name: string): number | undefined {
-  if (!href) return undefined;
-  const m = new RegExp(`[?&]${name}=(\\d+)`).exec(href);
   return m ? Number(m[1]) : undefined;
 }
 

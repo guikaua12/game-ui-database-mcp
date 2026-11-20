@@ -8,7 +8,8 @@
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
 import type { SiteFetcher } from "./fetcher.js";
-import { SITE_ORIGIN, gameUrl } from "./urls.js";
+import { cleanText, numberParam } from "./markup.js";
+import { SITE_ORIGIN, gameUrl, siteUrl } from "./urls.js";
 
 /** One listing query, already resolved to site IDs. */
 export interface ListingQuery {
@@ -198,7 +199,7 @@ export function parseScreenItems(root: HTMLElement, url: string): ListingScreen[
     }
     const button = card.querySelector("button.button_gamedata");
     const gameId = Number(card.getAttribute("data-id")) || numberParam(button?.getAttribute("data-url"), "id");
-    const gameName = button?.text.replace(/\s+/g, " ").trim() || parse(anchor.getAttribute("data-title") ?? "").querySelector("a")?.text.trim();
+    const gameName = cleanText(button) || parse(anchor.getAttribute("data-title") ?? "").querySelector("a")?.text.trim();
     if (!gameId || !gameName) throw new ParseError(url, `listing card ${imageId} names no game`);
 
     const isVideo = anchor.classList.contains("videoclass") || /\.mp4(\?|$)/i.test(href);
@@ -255,21 +256,9 @@ export function parseGameItems(root: HTMLElement, url: string): ListingGame[] {
 function seriesNameFromMenu(root: HTMLElement, seriesId: number): string | undefined {
   for (const a of root.querySelectorAll("a.filterDiv_series_opt")) {
     if (numberParam(a.getAttribute("href"), "series") === seriesId) {
-      const name = a.text.replace(/\s+/g, " ").trim();
+      const name = cleanText(a);
       if (name) return name;
     }
   }
   return undefined;
-}
-
-/** Absolute site URL with repeated slashes collapsed (video posters come as `…com//uploads/…`). */
-function siteUrl(href: string): string {
-  const u = new URL(href, `${SITE_ORIGIN}/`);
-  u.pathname = u.pathname.replace(/\/{2,}/g, "/");
-  return u.toString();
-}
-
-function numberParam(href: string | undefined, name: string): number | undefined {
-  const m = new RegExp(`[?&]${name}=(\\d+)`).exec(href ?? "");
-  return m ? Number(m[1]) : undefined;
 }

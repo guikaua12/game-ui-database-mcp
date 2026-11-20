@@ -2,6 +2,7 @@ import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
 import type { Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SiteFetcher } from "./fetcher.js";
+import { cleanText, numberParam } from "./markup.js";
 import { SITE_ORIGIN, absoluteUrl } from "./urls.js";
 
 export interface PaletteColour {
@@ -168,13 +169,4 @@ function knownTag(taxonomy: Taxonomy, id: number): { name: string; dimension: st
   } catch {
     return undefined; // an ID in several tag dimensions: leave it unnamed rather than guess
   }
-}
-
-function cleanText(el: HTMLElement | null | undefined): string {
-  return el ? el.text.replace(/\s+/g, " ").trim() : "";
-}
-
-function numberParam(href: string | undefined, name: string): number | undefined {
-  const m = new RegExp(`[?&]${name}=(\\d+)`).exec(href ?? "");
-  return m ? Number(m[1]) : undefined;
 }
