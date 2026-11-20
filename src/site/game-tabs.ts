@@ -42,9 +42,13 @@ export interface HudTab {
   images: ImageRecord[];
 }
 
+/** The HUD tab, cached for 7 days (`gameTab`) like the game page. */
 export async function fetchGameHud(fetcher: SiteFetcher, gameId: number): Promise<HudTab> {
   const url = hudTabEndpoint(gameId);
-  const html = await fetchTab(fetcher, url);
+  return fetcher.cached("gameTab", url, async () => parseHudTab(await fetchTab(fetcher, url), url, gameId));
+}
+
+function parseHudTab(html: string, url: string, gameId: number): HudTab {
   const tab: HudTab = { categories: [], images: [] };
   const images = new Map<number, ImageRecord>();
   let category: HudCategory | undefined;
@@ -101,9 +105,18 @@ export interface VideoTab {
   momentOnly: Set<number>;
 }
 
+/** The video tab, cached for 7 days (`gameTab`) like the game page. */
 export async function fetchGameVideos(fetcher: SiteFetcher, gameId: number): Promise<VideoTab> {
   const url = videoTabEndpoint(gameId);
-  const html = await fetchTab(fetcher, url);
+  // Cache entries are JSON: `momentOnly` is stored as an array.
+  const tab = await fetcher.cached("gameTab", url, async () => {
+    const parsed = parseVideoTab(await fetchTab(fetcher, url), url, gameId);
+    return { ...parsed, momentOnly: [...parsed.momentOnly] };
+  });
+  return { ...tab, momentOnly: new Set(tab.momentOnly) };
+}
+
+function parseVideoTab(html: string, url: string, gameId: number): VideoTab {
   const videos = new Map<number, TabVideo>();
   const images = new Map<number, ImageRecord>();
   const momentOnly = new Set<number>();

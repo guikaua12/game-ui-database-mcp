@@ -4,7 +4,7 @@ import type { ServerContext } from "../context.js";
 import { fetchGamesFirstPage, parseGameItems, type ListingGame } from "../site/listing.js";
 import { appliedFilterSchema, browseInputSchema, formatApplied, type AppliedFilter } from "./browse-common.js";
 import { fetchBrowsePage, formatNext, formatRange, type ListingKind } from "./browse-pagination.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const outputSchema = {
   total: z.number().int().describe("Games matching the filters."),
@@ -22,6 +22,7 @@ const outputSchema = {
   appliedFilters: z.array(appliedFilterSchema),
   nextCursor: z.string().nullable().describe("Pass as `cursor` for the next items; null at the end of the list."),
   siteUrl: z.string().describe("The same listing on gameuidatabase.com."),
+  ...freshnessOutput,
 };
 
 const GAMES: ListingKind<ListingGame> = { set: 0, fetchFirst: fetchGamesFirstPage, parseItems: parseGameItems };
@@ -41,7 +42,8 @@ export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): 
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async (args) => {
-      const page = await fetchBrowsePage(ctx, args, GAMES);
+      const fetcher = ctx.fetcher.forCall({ refresh: args.refresh });
+      const page = await fetchBrowsePage(ctx, fetcher, args, GAMES);
       const result = {
         total: page.total,
         items: page.items,
@@ -49,7 +51,7 @@ export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): 
         nextCursor: page.nextCursor,
         siteUrl: page.siteUrl,
       };
-      return toolResult(formatGames(result, page.from), { ...result });
+      return cachedToolResult(formatGames(result, page.from), { ...result }, fetcher);
     }),
   );
 }

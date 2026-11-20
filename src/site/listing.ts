@@ -2,9 +2,8 @@
  * Listings: the site's browse pages, in the games view (`set=0`) or the screens view (`set=1`).
  *
  * Page 1 always comes from `/?<canonical query>` (never `/index.php?`, which Cloudflare always
- * challenges). Later pages come from `queryScreens.php?<same query>&curr=<offset>` (#7): the
- * pieces it needs are `listingQueryString`, `parseScreenItems` / `parseGameItems` and
- * `parseNextOffset`, which work on those fragments too.
+ * challenges). Later pages come from `queryScreens.php?<same query>&curr=<offset>`
+ * (`fetchLaterPage`); the cursor that walks them is in tools/browse-pagination.ts.
  */
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
@@ -103,7 +102,18 @@ async function fetchFirstPage<T>(
   q: ListingQuery,
   parseItems: (root: HTMLElement, url: string) => T[],
 ): Promise<ListingPage<T>> {
-  let url = listingPageUrl(q);
+  // Cached for 24 hours (`listing`) under the URL asked for, also when the site redirected.
+  const requested = listingPageUrl(q);
+  return fetcher.cached("listing", requested, () => loadFirstPage(fetcher, requested, q, parseItems));
+}
+
+async function loadFirstPage<T>(
+  fetcher: SiteFetcher,
+  requested: string,
+  q: ListingQuery,
+  parseItems: (root: HTMLElement, url: string) => T[],
+): Promise<ListingPage<T>> {
+  let url = requested;
   let res = await fetcher.getPage(url);
   // The site redirects a non-canonical query to its canonical form on `/?`. Follow that
   // once; never follow a redirect anywhere else (e.g. `index.php`, always challenged).
@@ -141,11 +151,15 @@ export async function fetchLaterPage<T>(
   parseItems: (root: HTMLElement, url: string) => T[],
 ): Promise<ListingPage<T>> {
   const url = `${SITE_ORIGIN}/queryScreens.php?${listingQueryString(q)}&curr=${offset}`;
-  const html = await fetcher.getHtml(url);
-  if (!/var\s+currScreen\s*=/.test(html)) throw new ParseError(url, "no `var currScreen` offset");
-  const items = parseItems(parse(html), url);
-  const next = parseNextOffset(html, total);
-  return { total, items, nextOffset: items.length && next !== null && next > offset ? next : null };
+  // Cached for 24 hours (`listing`) like page 1; the end test below depends on the caller's total.
+  const { items, currScreen } = await fetcher.cached("listing", url, async () => {
+    const html = await fetcher.getHtml(url);
+    const next = parseNextOffset(html);
+    if (next === null) throw new ParseError(url, "no `var currScreen` offset");
+    return { items: parseItems(parse(html), url), currScreen: next };
+  });
+  const more = items.length > 0 && currScreen > offset && currScreen < total;
+  return { total, items, nextOffset: more ? currScreen : null };
 }
 
 /** A redirect target on the listing path `/?…`, or undefined. */

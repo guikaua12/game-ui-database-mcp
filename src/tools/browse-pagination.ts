@@ -71,8 +71,16 @@ export interface ListingKind<T> {
   parseItems(root: HTMLElement, url: string): T[];
 }
 
-/** One call's worth of a listing: page 1 from the filters, or wherever the cursor points. */
-export async function fetchBrowsePage<T>(ctx: ServerContext, args: BrowseArgs, kind: ListingKind<T>): Promise<BrowsePage<T>> {
+/**
+ * One call's worth of a listing: page 1 from the filters, or wherever the cursor points.
+ * `fetcher` is the tool call's `ctx.fetcher.forCall({ refresh })`, so cache, refresh and stale apply.
+ */
+export async function fetchBrowsePage<T>(
+  ctx: ServerContext,
+  fetcher: SiteFetcher,
+  args: BrowseArgs,
+  kind: ListingKind<T>,
+): Promise<BrowsePage<T>> {
   let state: Omit<CursorState, "t" | "a">;
   let page: ListingPage<T>;
   let total: number;
@@ -82,13 +90,13 @@ export async function fetchBrowsePage<T>(ctx: ServerContext, args: BrowseArgs, k
     state = c;
     page =
       c.o === 0
-        ? await kind.fetchFirst(ctx.fetcher, c.q)
-        : await fetchLaterPage(ctx.fetcher, { ...c.q, set: kind.set }, c.o, c.t, kind.parseItems);
+        ? await kind.fetchFirst(fetcher, c.q)
+        : await fetchLaterPage(fetcher, { ...c.q, set: kind.set }, c.o, c.t, kind.parseItems);
     total = c.o === 0 ? page.total : c.t;
     applied = c.a;
   } else {
-    const resolved = await resolveBrowse(ctx, args);
-    page = await kind.fetchFirst(ctx.fetcher, resolved.query);
+    const resolved = await resolveBrowse(ctx, args, fetcher);
+    page = await kind.fetchFirst(fetcher, resolved.query);
     state = { v: 1, set: kind.set, q: resolved.query, o: 0, k: 0 };
     total = page.total;
     applied = resolved.applied(page.seriesName);

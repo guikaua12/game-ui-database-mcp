@@ -183,6 +183,19 @@ describe("cursor", () => {
     expect(h.site.requests.at(-1)!.url).toBe(CHAIN_NEXT(50));
   });
 
+  it("serves a later page from the cache, unless refresh is asked for", async () => {
+    const h = await createTestServer();
+    const cursor = (await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] })).structuredContent.nextCursor;
+
+    const a = await h.callTool("browse_screens", { cursor });
+    const b = await h.callTool("browse_screens", { cursor });
+    const c = await h.callTool("browse_screens", { cursor, refresh: true });
+
+    expect(b.structuredContent.items).toEqual(a.structuredContent.items);
+    expect(c.structuredContent.items).toEqual(a.structuredContent.items);
+    expect(h.site.requests.map((r) => r.url)).toEqual([CHAIN, CHAIN_NEXT(50), CHAIN_NEXT(50)]);
+  });
+
   it("rejects a browse_screens cursor in browse_games and the reverse", async () => {
     const h = await createTestServer();
     const screens = (await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] })).structuredContent.nextCursor;
@@ -226,8 +239,8 @@ describe("limit", () => {
     expect(texts[1]).toContain("showing 11-20.");
     expect(texts[5]).toContain("showing 51-60.");
     expect(texts[10]).toContain("showing 101-107.");
-    // Only URLs the site's own "load more" uses: page 1 on /?, then curr=50 and curr=100.
-    expect(new Set(h.site.requests.map((r) => r.url))).toEqual(new Set([CHAIN, CHAIN_NEXT(50), CHAIN_NEXT(100)]));
+    // Only the URLs the site's own "load more" uses, each fetched once (the rest are cache hits).
+    expect(h.site.requests.map((r) => r.url)).toEqual([CHAIN, CHAIN_NEXT(50), CHAIN_NEXT(100)]);
   });
 
   it("trims a games page too", async () => {

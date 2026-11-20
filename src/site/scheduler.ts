@@ -140,7 +140,8 @@ export class RequestScheduler {
   }
 }
 
-function isImageUrl(url: string): boolean {
+/** A site upload (`/uploads/…`, also written `//uploads/…`): the image lane, and the image cache. */
+export function isImageUrl(url: string): boolean {
   try {
     // The site writes HUD crops as "//uploads/uxthumbs/...".
     return /^\/+uploads\//.test(new URL(url).pathname);

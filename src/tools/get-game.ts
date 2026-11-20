@@ -5,7 +5,7 @@ import type { ImageRegistry, ScreenTypeRef } from "../images/registry.js";
 import { fetchGameOverview, type GameOverview } from "../site/game.js";
 import { fetchGameHud, fetchGameVideos, type HudTab, type VideoTab } from "../site/game-tabs.js";
 import { screenPermalink } from "../site/urls.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const idName = z.object({ id: z.number().int(), name: z.string() });
 
@@ -97,6 +97,7 @@ const outputSchema = {
     .array(videoSchema)
     .optional()
     .describe('Menu Flow & Animation tab: each video once (include "videos"); [] when the game has none.'),
+  ...freshnessOutput,
 };
 
 type Screen = z.infer<typeof screenSchema>;
@@ -131,20 +132,21 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    withToolErrors(async ({ gameId, include }) => {
+    withToolErrors(async ({ gameId, include, refresh }) => {
+      const fetcher = ctx.fetcher.forCall({ refresh });
       const wanted = new Set<Tab>(include ?? TABS);
       // Strictly one after another: the main page first (metadata, unknown-game check),
       // then each requested tab; the first failure stops the rest.
-      const game = await fetchGameOverview(ctx.fetcher, await ctx.taxonomy.get(), gameId);
+      const game = await fetchGameOverview(fetcher, await ctx.taxonomy.get(), gameId);
       ctx.images.record(game.images);
       let hud: HudTab | undefined;
       if (wanted.has("hud")) {
-        hud = await fetchGameHud(ctx.fetcher, gameId);
+        hud = await fetchGameHud(fetcher, gameId);
         ctx.images.record(hud.images.map((image) => ({ ...image, gameName: game.name })));
       }
       let videos: VideoTab | undefined;
       if (wanted.has("videos")) {
-        videos = await fetchGameVideos(ctx.fetcher, gameId);
+        videos = await fetchGameVideos(fetcher, gameId);
         const { momentOnly } = videos;
         ctx.images.record(
           videos.images
@@ -158,7 +160,7 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
         ...(hud ? { hud: buildHud(hud, ctx.images) } : {}),
         ...(videos ? { videos: buildVideos(videos, ctx.images) } : {}),
       };
-      return toolResult(formatGame(result), { ...result });
+      return cachedToolResult(formatGame(result), { ...result }, fetcher);
     }),
   );
 }

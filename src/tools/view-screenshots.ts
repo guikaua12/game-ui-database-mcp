@@ -10,8 +10,9 @@ import {
   UnknownImageError,
 } from "../errors.js";
 import type { ImageRecord, ImageRegistry } from "../images/registry.js";
+import type { SiteFetcher } from "../site/fetcher.js";
 import { SITE_ORIGIN, screenPermalink } from "../site/urls.js";
-import { withToolErrors } from "./result.js";
+import { freshnessOutput, staleNotice, withToolErrors } from "./result.js";
 
 type Size = "thumb" | "full";
 
@@ -45,6 +46,7 @@ const outputSchema = {
       error: z.string().optional().describe("Why this image could not be shown (the others still are)."),
     }),
   ),
+  ...freshnessOutput,
 };
 
 type ImageMeta = z.infer<z.ZodObject<typeof outputSchema>>["images"][number];
@@ -87,7 +89,8 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
       }
       const targets = resolveTargets(images, size, ctx.images);
       // All at once: the scheduler's image lane caps concurrency and skips page spacing.
-      const files = await Promise.allSettled(targets.map((t) => fetchImage(ctx, t.url)));
+      const fetcher = ctx.fetcher.forCall();
+      const files = await Promise.allSettled(targets.map((t) => fetchImage(fetcher, t.url)));
 
       // Blocked or rate-limited means the site wants us to stop: fail the whole call.
       const failures = files.flatMap((f) => (f.status === "rejected" ? [f.reason as unknown] : []));
@@ -109,14 +112,16 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
         }
         metas.push(meta);
       });
+      const stale = staleNotice(fetcher);
+      if (stale) content.push({ type: "text", text: stale.note });
       content.push({ type: "text", text: CREDIT });
-      return { content, structuredContent: { size, images: metas } };
+      return { content, structuredContent: { size, images: metas, ...stale?.fields } };
     }),
   );
 }
 
-async function fetchImage(ctx: ServerContext, url: string): Promise<{ data: string; mimeType: string }> {
-  const res = await ctx.fetcher.getBinary(url);
+async function fetchImage(fetcher: SiteFetcher, url: string): Promise<{ data: string; mimeType: string }> {
+  const res = await fetcher.getBinary(url);
   const mimeType = res.headers["content-type"]?.split(";")[0]!.trim().toLowerCase() ?? "";
   if (!mimeType.startsWith("image/")) {
     throw new ParseError(url, `the site answered with ${mimeType || "no content type"}, not an image`);

@@ -35,8 +35,12 @@ export interface TestServerOptions {
   /** Defaults to a fresh FakeSite bound to the fake clock. */
   site?: FakeSite;
   clock?: FakeClock;
-  /** Defaults to a fresh temp dir (removed after the test). */
-  cacheDir?: string;
+  /**
+   * Defaults to a fresh temp dir (removed after the test). `null` passes no cache dir,
+   * so the server resolves it itself from `env` (GAMEUI_CACHE_DIR / OS default);
+   * `TestServer.cacheDir` is then "".
+   */
+  cacheDir?: string | null;
   env?: Record<string, string | undefined>;
   /** Escape hatch for live tests: use this transport instead of the fake site. */
   transport?: SiteTransport;
@@ -60,8 +64,10 @@ export async function createTestServer(options: TestServerOptions = {}): Promise
   const clock = options.clock ?? new FakeClock();
   const site = options.site ?? new FakeSite(clock);
   let ownsCacheDir = false;
-  let cacheDir = options.cacheDir;
-  if (!cacheDir) {
+  let cacheDir = options.cacheDir ?? undefined;
+  if (options.cacheDir === null) {
+    cacheDir = "";
+  } else if (!cacheDir) {
     cacheDir = fs.mkdtempSync(path.join(os.tmpdir(), "gameui-mcp-test-"));
     ownsCacheDir = true;
   }
@@ -69,7 +75,7 @@ export async function createTestServer(options: TestServerOptions = {}): Promise
 
   const serverOptions: ServerOptions = {
     transport: options.transport ?? site,
-    cacheDir,
+    ...(options.cacheDir === null ? {} : { cacheDir }),
     env,
     ...(options.realTime ? {} : { clock: { now: clock.now }, sleep: clock.sleep }),
   };
@@ -124,7 +130,13 @@ export async function createTestServer(options: TestServerOptions = {}): Promise
       };
     },
     restart: (overrides = {}) =>
-      createTestServer({ ...options, site, clock, cacheDir, env: overrides.env ?? env }),
+      createTestServer({
+        ...options,
+        site,
+        clock,
+        cacheDir: options.cacheDir === null ? null : cacheDir,
+        env: overrides.env ?? env,
+      }),
     close,
   };
   return harness;

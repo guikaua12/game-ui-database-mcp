@@ -5,7 +5,7 @@ import { fetchScreensFirstPage, parseScreenItems, type ListingScreen } from "../
 import { screenPermalink } from "../site/urls.js";
 import { appliedFilterSchema, browseInputSchema, formatApplied, type AppliedFilter } from "./browse-common.js";
 import { fetchBrowsePage, formatNext, formatRange, type ListingKind } from "./browse-pagination.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const itemSchema = z.object({
   imageId: z.number().int(),
@@ -26,6 +26,7 @@ const outputSchema = {
   appliedFilters: z.array(appliedFilterSchema),
   nextCursor: z.string().nullable().describe("Pass as `cursor` for the next items; null at the end of the list."),
   siteUrl: z.string().describe("The same listing on gameuidatabase.com."),
+  ...freshnessOutput,
 };
 
 const SCREENS: ListingKind<ListingScreen> = { set: 1, fetchFirst: fetchScreensFirstPage, parseItems: parseScreenItems };
@@ -48,7 +49,8 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async (args) => {
-      const page = await fetchBrowsePage(ctx, args, SCREENS);
+      const fetcher = ctx.fetcher.forCall({ refresh: args.refresh });
+      const page = await fetchBrowsePage(ctx, fetcher, args, SCREENS);
       ctx.images.record(page.items.map((s) => ({ ...s })));
       const result = {
         total: page.total,
@@ -57,7 +59,7 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
         nextCursor: page.nextCursor,
         siteUrl: page.siteUrl,
       };
-      return toolResult(formatScreens(result, page.from), { ...result });
+      return cachedToolResult(formatScreens(result, page.from), { ...result }, fetcher);
     }),
   );
 }
