@@ -2,24 +2,16 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import {
-  InvalidArgumentsError,
-  ParseError,
-  RateLimitedError,
-  SiteBlockedError,
-  UnknownImageError,
-} from "../errors.js";
+import { InvalidArgumentsError, RateLimitedError, SiteBlockedError, UnknownImageError } from "../errors.js";
 import type { ImageRecord, ImageRegistry } from "../images/registry.js";
-import type { SiteFetcher } from "../site/fetcher.js";
-import { SITE_ORIGIN, screenPermalink, siteUrl } from "../site/urls.js";
+import { fetchUploadImage, isThumbnailSized, isVideoFile, uploadUrl } from "../site/uploads.js";
+import { SITE_ORIGIN, screenPermalink } from "../site/urls.js";
 import { freshnessOutput, staleNotice, withToolErrors } from "./result.js";
 
 type Size = "thumb" | "full";
 
 /** Per-call caps: a thumbnail is ~17 KB, a full image 0.3–1 MB. */
 const MAX_IMAGES: Record<Size, number> = { thumb: 8, full: 3 };
-
-const UPLOADS_HOST = new URL(SITE_ORIGIN).host;
 
 const CREDIT =
   "Images from Game UI Database (https://www.gameuidatabase.com/) by Edd Coates, via an unofficial MCP; " +
@@ -100,7 +92,7 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
       }
       // All at once: the scheduler's image lane caps concurrency and skips page spacing.
       const fetcher = ctx.fetcher.forCall();
-      const files = await Promise.allSettled(targets.map((t) => fetchImage(fetcher, t.url)));
+      const files = await Promise.allSettled(targets.map((t) => fetchUploadImage(fetcher, t.url)));
 
       // Blocked or rate-limited means the site wants us to stop: fail the whole call.
       const failures = files.flatMap((f) => (f.status === "rejected" ? [f.reason as unknown] : []));
@@ -130,15 +122,6 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
   );
 }
 
-async function fetchImage(fetcher: SiteFetcher, url: string): Promise<{ data: string; mimeType: string }> {
-  const res = await fetcher.getBinary(url);
-  const mimeType = res.headers["content-type"]?.split(";")[0]!.trim().toLowerCase() ?? "";
-  if (!mimeType.startsWith("image/")) {
-    throw new ParseError(url, `the site answered with ${mimeType || "no content type"}, not an image`);
-  }
-  return { data: res.body.toString("base64"), mimeType };
-}
-
 /**
  * Turn the requested images into files to fetch, validating everything before any
  * request goes out. Image IDs (numbers or digit strings) come from the registry; a URL
@@ -165,7 +148,7 @@ function resolveTargets(images: (number | string)[], size: Size, registry: Image
     byUrl ??= indexByUrl(registry);
     const record = byUrl.get(url);
     if (record) return pick(record);
-    if (/\.mp4$/i.test(new URL(url).pathname)) {
+    if (isVideoFile(url)) {
       throw new InvalidArgumentsError(
         `${image} is a video file; view_screenshots shows images only. Pass the video's image ID ` +
           `(it shows the poster frame) or its poster URL (the "_thumb.jpg" next to the MP4).`,
@@ -178,52 +161,24 @@ function resolveTargets(images: (number | string)[], size: Size, registry: Image
   return targets as Target[];
 }
 
-/** Normalise and check a URL: only https://www.gameuidatabase.com/uploads/ files. */
+/** The canonical URL of a gameuidatabase.com upload, else an error for the agent. */
 function siteImageUrl(input: string): string {
-  let url: URL | undefined;
-  try {
-    url = new URL(input.trim());
-  } catch {
-    // not a URL
-  }
-  if (
-    !url ||
-    url.protocol !== "https:" ||
-    url.host !== UPLOADS_HOST ||
-    url.username ||
-    url.password ||
-    !normaliseUploadUrl(url).pathname.startsWith("/uploads/")
-  ) {
+  const url = uploadUrl(input);
+  if (!url) {
     throw new InvalidArgumentsError(
       `"${input}" is neither an image ID nor a gameuidatabase.com image URL. view_screenshots only fetches ` +
         `${SITE_ORIGIN}/uploads/ files; pass image IDs from get_game or a listing, or their thumbUrl/imageUrl.`,
     );
   }
-  return normaliseUploadUrl(url).toString();
-}
-
-/**
- * One spelling per file: the site writes some upload links with a double slash
- * (`//uploads/uxthumbs/…`), and a query string or fragment does not change a static file.
- */
-function normaliseUploadUrl(input: string | URL): URL {
-  const url = new URL(siteUrl(input.toString()));
-  url.search = "";
-  url.hash = "";
   return url;
-}
-
-/** Thumbnails (`_thumb.jpg`, video posters too), HUD-element crops and logos: small files. */
-function isThumbnailSized(url: string): boolean {
-  const path = new URL(url).pathname;
-  return /_thumb\.[a-z]+$/i.test(path) || /^\/uploads\/(uxthumbs|logo)\//.test(path);
 }
 
 function indexByUrl(registry: ImageRegistry): Map<string, ImageRecord> {
   const index = new Map<string, ImageRecord>();
   for (const record of registry.entries()) {
     for (const url of [record.thumbUrl, record.imageUrl, record.videoUrl]) {
-      if (url) index.set(normaliseUploadUrl(url).toString(), record);
+      const key = url && uploadUrl(url);
+      if (key) index.set(key, record);
     }
   }
   return index;
