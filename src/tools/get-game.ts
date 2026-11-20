@@ -47,7 +47,8 @@ const outputSchema = {
 };
 
 type Screen = z.infer<typeof screenSchema>;
-type GameResult = { [K in keyof typeof outputSchema]: z.infer<(typeof outputSchema)[K]> };
+const outputObject = z.object(outputSchema);
+type GameResult = z.infer<typeof outputObject>;
 
 export function registerGetGameTool(server: McpServer, ctx: ServerContext): void {
   server.registerTool(
