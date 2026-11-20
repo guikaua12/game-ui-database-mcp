@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import type { ImageRegistry, ScreenTypeRef } from "../images/registry.js";
+import type { ImageRecord, ImageRegistry, ScreenTypeRef } from "../images/registry.js";
 import { fetchGameOverview, type GameOverview } from "../site/game.js";
 import { fetchGameHud, fetchGameVideos, type HudTab, type VideoTab } from "../site/game-tabs.js";
 import { screenPermalink } from "../site/urls.js";
@@ -190,8 +190,7 @@ function buildResult(game: GameOverview, registry: ImageRegistry, withOverview: 
         continue;
       }
       emitted.add(entry.imageId);
-      const image = registry.get(entry.imageId);
-      if (!image) throw new Error(`image ${entry.imageId} of game ${game.id} missing from the image registry`);
+      const image = registered(registry, game.images, entry.imageId);
       screens.push({
         imageId: image.imageId,
         sections: sectionsOf.get(image.imageId)!,
@@ -216,7 +215,7 @@ function buildHud(tab: HudTab, registry: ImageRegistry): NonNullable<GameResult[
     category,
     ...(screenTypeId !== undefined ? { screenTypeId } : {}),
     items: items.map((item) => {
-      const image = registered(registry, item.imageId);
+      const image = registered(registry, tab.images, item.imageId);
       return {
         imageId: item.imageId,
         cropUrl: item.cropUrl,
@@ -234,7 +233,7 @@ function buildHud(tab: HudTab, registry: ImageRegistry): NonNullable<GameResult[
 
 function buildVideos(tab: VideoTab, registry: ImageRegistry): NonNullable<GameResult["videos"]> {
   return tab.videos.map(({ imageId, sections, moments }) => {
-    const image = registered(registry, imageId);
+    const image = registered(registry, tab.images, imageId);
     return {
       imageId,
       videoUrl: image.videoUrl!,
@@ -248,10 +247,12 @@ function buildVideos(tab: VideoTab, registry: ImageRegistry): NonNullable<GameRe
   });
 }
 
-function registered(registry: ImageRegistry, imageId: number) {
-  const image = registry.get(imageId);
-  if (!image) throw new Error(`image ${imageId} missing from the image registry`);
-  return image;
+/**
+ * The image as the registry knows it (merged with every earlier sighting), else as parsed in
+ * this call: the handler records every parsed image before building the result.
+ */
+function registered(registry: ImageRegistry, parsed: ImageRecord[], imageId: number): ImageRecord {
+  return registry.get(imageId) ?? parsed.find((image) => image.imageId === imageId)!;
 }
 
 function formatGame(g: GameResult): string {
