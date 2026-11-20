@@ -1,6 +1,7 @@
 import type { Clock, SiteFetcher, Sleep } from "./site/fetcher.js";
 import type { ImageRegistry } from "./images/registry.js";
 import type { SiteTransport } from "./site/transport.js";
+import type { TaxonomyProvider } from "./taxonomy/provider.js";
 
 export type Env = Record<string, string | undefined>;
 
@@ -19,6 +20,8 @@ export interface ServerOptions {
 /** What every tool registration receives. Tools reach the site only via `fetcher`. */
 export interface ServerContext {
   fetcher: SiteFetcher;
+  /** Filter taxonomy and resolver (bundled snapshot; #13 adds the live refresh). */
+  taxonomy: TaxonomyProvider;
   clock: Clock;
   sleep: Sleep;
   cacheDir: string | undefined;
