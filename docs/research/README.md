@@ -86,4 +86,5 @@ Persistent cache (ticket #12, no live requests made). Decisions beyond the spec:
 - **The image registry is not a cache entry.** It lives in `<cacheDir>/image-registry.jsonl`, never expires and does not count towards `GAMEUI_CACHE_MAX_MB`. With `GAMEUI_CACHE=off` it stays in memory.
 - **Cached parsed results are keyed by package version.** A release never reads results parsed by older code, so every upgrade refetches JSON entries. Image bytes are kept across versions.
 - **Identical concurrent calls share one request.**
+- **Cached results keep the taxonomy labels they were parsed with** (search filter dimensions, game tag badges, inspector visual tags). A taxonomy refresh (#13) relabels them only when they expire or on `refresh: true`.
 
