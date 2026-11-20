@@ -2,7 +2,8 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { ToolFacingError } from "../errors.js";
-import type { DimensionInfo, FilterScope, FilterValue, ResolvedFilter, Taxonomy } from "../taxonomy/taxonomy.js";
+import { resolveBrowseFilters } from "../taxonomy/browse-filters.js";
+import type { DimensionInfo, FilterValue, ResolvedFilter, Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SnapshotNode } from "../taxonomy/types.js";
 import { toolResult, withToolErrors } from "./result.js";
 
@@ -45,15 +46,6 @@ const resolvedFilter = z.object({
 });
 
 const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative()]);
-
-/** Each resolvable browse filter and the taxonomy scope it resolves in. */
-const RESOLVE_SCOPES = {
-  screenType: "screen_type",
-  platform: "platform",
-  sort: "sort",
-  hue: "colour_hue",
-  shade: "colour_shade",
-} as const satisfies Record<string, FilterScope>;
 
 const outputSchema = {
   taxonomy: z.object({ capturedAt: z.string(), source: z.string() }),
@@ -129,12 +121,7 @@ export function registerListFiltersTool(server: McpServer, ctx: ServerContext): 
       const text: string[] = [];
 
       if (resolve) {
-        const resolved: Record<string, ResolvedFilter | ResolvedFilter[]> = {};
-        for (const [field, scope] of Object.entries(RESOLVE_SCOPES)) {
-          const input = resolve[field as keyof typeof RESOLVE_SCOPES];
-          if (input !== undefined) resolved[field] = taxonomy.resolve(input, scope);
-        }
-        if (resolve.tags) resolved.tags = resolve.tags.map((t) => taxonomy.resolve(t, "tag"));
+        const resolved: Record<string, ResolvedFilter | ResolvedFilter[]> = { ...resolveBrowseFilters(taxonomy, resolve) };
         out.resolved = mapValues(resolved, (r) => (Array.isArray(r) ? r.map(resolvedOut) : resolvedOut(r)));
         text.push(formatResolved(resolved));
       }

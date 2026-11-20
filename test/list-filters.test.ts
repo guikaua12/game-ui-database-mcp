@@ -239,6 +239,17 @@ describe("list_filters", () => {
       expect(res.structuredContent.resolved.screenType).toMatchObject({ id: 85, name: "Browse" });
     });
 
+    it("rejects a candidate line from another dimension instead of reusing its ID", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("list_filters", {
+        resolve: { tags: ["Stats and Resources › Resource Management › Inventory › Browse (screen_type 71)"] },
+      });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain("No tag filter matches");
+    });
+
     it("errors on an unknown name with near-miss suggestions", async () => {
       const h = await createTestServer();
 
@@ -273,6 +284,17 @@ describe("list_filters", () => {
       });
       expect(res.structuredContent.resolved.tags[0]).toMatchObject({ param: "tag", id: 999, known: false });
       expect(res.text).toContain("scrn=250 (ID not in the taxonomy, passed through)");
+    });
+
+    it("rejects unknown IDs of the closed dimensions (platform, sort, colours)", async () => {
+      const h = await createTestServer();
+
+      const platform = await h.callTool("list_filters", { resolve: { platform: 9 } });
+      const sort = await h.callTool("list_filters", { resolve: { sort: "99" } });
+
+      expect(platform.isError).toBe(true);
+      expect(platform.text).toContain('No platform matches "9"');
+      expect(sort.isError).toBe(true);
     });
   });
 });

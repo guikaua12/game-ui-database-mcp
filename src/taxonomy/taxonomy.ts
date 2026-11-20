@@ -135,16 +135,25 @@ export class Taxonomy {
    * Resolve a name or ID to one filter value of the scope. Case, spacing and punctuation
    * are ignored; aliases and near misses are accepted. Throws `AmbiguousFilterError` when
    * several values match equally well and `UnknownFilterError` (with suggestions) when
-   * none does. An ID the taxonomy doesn't know is passed through when the scope maps to a
-   * single URL parameter (the site may have newer values than the taxonomy).
+   * none does. An ID the taxonomy doesn't know is passed through for screen types and tags,
+   * where the site has values its menus don't list (and may add new ones).
    */
   resolve(input: string | number, scope: FilterScope): ResolvedFilter {
     const raw = String(input).trim();
     const candidates = this.inScope(scope);
     const what = this.describeScope(scope);
 
-    const idText = /^\d+$/.test(raw) ? raw : /\(\s*(?:[a-z_]+\s+)?(\d+)\s*\)\s*$/i.exec(raw)?.[1];
-    if (idText !== undefined) return this.resolveId(raw, Number(idText), scope, candidates, what);
+    if (/^\d+$/.test(raw)) return this.resolveId(raw, Number(raw), scope, candidates, what);
+    // A line from an error or list_filters, e.g. "… › Inventory › Browse (screen_type 71)".
+    const listed = /\(\s*(?:([a-z_]+)\s+)?(\d+)\s*\)\s*$/i.exec(raw);
+    if (listed) {
+      const dimension = listed[1];
+      if (dimension !== undefined && !this.scopeDims(scope).some((d) => d.info.key === dimension)) {
+        throw new UnknownFilterError(raw, what, []);
+      }
+      const inDimension = candidates.filter((v) => dimension === undefined || v.value.dimension === dimension);
+      return this.resolveId(raw, Number(listed[2]), scope, inDimension, what);
+    }
 
     const n = normalize(raw);
     if (!n) throw new UnknownFilterError(raw, what, []);
@@ -180,7 +189,9 @@ export class Taxonomy {
     if (hits.length > 1) throw new AmbiguousFilterError(raw, what, hits.map((h) => candidate(h.value)));
     const dims = this.scopeDims(scope);
     const params = new Set(dims.map((d) => d.info.param));
-    if (params.size !== 1 || id < 0 || !Number.isSafeInteger(id)) throw new UnknownFilterError(raw, what, []);
+    const [param] = params;
+    const open = params.size === 1 && (param === "scrn" || param === "tag");
+    if (!open || !Number.isSafeInteger(id)) throw new UnknownFilterError(raw, what, []);
     return {
       input: raw,
       dimension: dims.length === 1 ? dims[0]!.info.key : dims[0]!.info.param,
