@@ -4,7 +4,7 @@ import type { ServerContext } from "../context.js";
 import { ImageNotOnSiteError } from "../errors.js";
 import { fetchInspector, inspectorUrl } from "../site/inspector.js";
 import { screenPermalink } from "../site/urls.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const outputSchema = {
   imageId: z.number().int(),
@@ -49,6 +49,7 @@ const outputSchema = {
   gameId: z.number().int().optional().describe("Known once the image was seen in get_game or a listing."),
   gameName: z.string().optional(),
   permalink: z.string().optional().describe("The screen on gameuidatabase.com; known with gameId."),
+  ...freshnessOutput,
 };
 
 export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerContext): void {
@@ -68,8 +69,9 @@ export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerC
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    withToolErrors(async ({ imageId }) => {
-      const details = await fetchInspector(ctx.fetcher, await ctx.taxonomy.get(), imageId);
+    withToolErrors(async ({ imageId, refresh }) => {
+      const fetcher = ctx.fetcher.forCall({ refresh });
+      const details = await fetchInspector(fetcher, await ctx.taxonomy.get(), imageId);
       if (!details) throw new ImageNotOnSiteError(imageId, inspectorUrl(imageId));
       // The inspector page names no game: join it from what earlier tools recorded.
       const known = ctx.images.get(imageId);
@@ -79,7 +81,7 @@ export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerC
         ...(known ? { gameId: known.gameId, permalink: screenPermalink(known.gameId, imageId) } : {}),
         ...(known?.gameName ? { gameName: known.gameName } : {}),
       };
-      return toolResult(formatDetails(result), result);
+      return cachedToolResult(formatDetails(result), result, fetcher);
     }),
   );
 }

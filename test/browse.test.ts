@@ -47,7 +47,8 @@ describe("browse_screens", () => {
   });
 
   it("sends the same canonical request for two tags in either order and echoes both", async () => {
-    const h = await createTestServer();
+    // Cache off: with it, the second call would be a cache hit and send nothing.
+    const h = await createTestServer({ env: { GAMEUI_CACHE: "off" } });
 
     const a = await h.callTool("browse_screens", { screenType: 71, tags: ["Action", "RPG"] });
     const b = await h.callTool("browse_screens", { screenType: "Inventory: Browse", tags: [9, "action"] });

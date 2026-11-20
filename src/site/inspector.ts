@@ -65,9 +65,12 @@ export async function fetchInspector(
   imageId: number,
 ): Promise<InspectorDetails | undefined> {
   const url = inspectorUrl(imageId);
-  const res = await fetcher.getPage(url);
-  if (res.status !== 200) throw new SiteHttpError(url, res.status);
-  return parseInspector(res.body, imageId, url, taxonomy);
+  // An unknown ID (`undefined`) is not cached: the next call asks the site again.
+  return fetcher.cached("inspector", url, async () => {
+    const res = await fetcher.getPage(url);
+    if (res.status !== 200) throw new SiteHttpError(url, res.status);
+    return parseInspector(res.body, imageId, url, taxonomy);
+  });
 }
 
 function parseInspector(html: string, imageId: number, url: string, taxonomy: Taxonomy): InspectorDetails | undefined {

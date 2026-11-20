@@ -18,7 +18,10 @@ export interface ColourInfo {
 
 export async function lookupColour(fetcher: SiteFetcher, hex: string): Promise<ColourInfo> {
   const url = `${SITE_ORIGIN}/tooltip_getColourInfo.php?hex=${hex}`;
-  const body = await fetcher.getHtml(url);
+  return fetcher.cached("listing", url, async () => parseColourInfo(url, hex, await fetcher.getHtml(url)));
+}
+
+function parseColourInfo(url: string, hex: string, body: string): ColourInfo {
   let json: Record<string, unknown>;
   try {
     json = JSON.parse(body) as Record<string, unknown>;

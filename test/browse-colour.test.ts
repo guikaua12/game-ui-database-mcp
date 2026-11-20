@@ -31,6 +31,18 @@ describe("colour filter", () => {
     expect(res.text).toContain("Red [colour_hue 1], Dark [colour_shade 10]");
   });
 
+  it("caches the colour lookup with the listing, and asks again on refresh", async () => {
+    const h = await createTestServer();
+
+    await h.callTool("browse_screens", { colour: { hex: "#840401" } });
+    const cached = await h.callTool("browse_screens", { colour: { hex: "#840401" } });
+    const refreshed = await h.callTool("browse_screens", { colour: { hex: "#840401" }, refresh: true });
+
+    expect(cached.structuredContent.appliedFilters).toEqual([RED, DARK]);
+    expect(refreshed.structuredContent.appliedFilters).toEqual([RED, DARK]);
+    expect(h.site.requests.map((r) => r.url)).toEqual([LOOKUP, RED_DARK, LOOKUP, RED_DARK]);
+  });
+
   it("accepts the hex code without '#', in upper case", async () => {
     const h = await createTestServer();
 
@@ -51,7 +63,8 @@ describe("colour filter", () => {
       expect(res.structuredContent.total).toBe(2116);
       expect(res.structuredContent.appliedFilters).toEqual([RED, DARK]);
     }
-    expect(h.site.requests.map((r) => r.url)).toEqual([RED_DARK, RED_DARK]);
+    // The second call is the same listing: a cache hit.
+    expect(h.site.requests.map((r) => r.url)).toEqual([RED_DARK]);
   });
 
   it("uses the site's own hue link (shade 1, Neon) for a hue without a shade, and says so", async () => {
@@ -79,7 +92,8 @@ describe("colour filter", () => {
       expect(res.structuredContent.appliedFilters).toEqual([RED, DARK, ACCENT]);
       expect(res.structuredContent.siteUrl).toBe(url);
     }
-    expect(h.site.requests.map((r) => r.url)).toEqual([url, LOOKUP, url]);
+    // Both resolve to the same listing: the second is a cache hit after the lookup.
+    expect(h.site.requests.map((r) => r.url)).toEqual([url, LOOKUP]);
   });
 
   it("searches the hex code itself with exact (the site's 'Search for #hex'), without a lookup", async () => {

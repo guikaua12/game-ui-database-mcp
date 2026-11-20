@@ -7,9 +7,9 @@
  *  - a hex code without `exact` goes through the colour lookup to its hue and shade.
  */
 import { z } from "zod";
-import type { ServerContext } from "../context.js";
 import { InvalidArgumentsError } from "../errors.js";
 import { lookupColour } from "../site/colour.js";
+import type { SiteFetcher } from "../site/fetcher.js";
 import type { ResolvedFilter, Taxonomy } from "../taxonomy/taxonomy.js";
 
 const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative()]);
@@ -74,10 +74,11 @@ export function validateColour(colour: ColourArgs): void {
 
 /**
  * Build the `hex` parameter. `hue` / `shade` come already resolved from the taxonomy
- * (by `resolveBrowseFilters`); a hex code is looked up on the site unless `exact`.
+ * (by `resolveBrowseFilters`); a hex code is looked up on the site unless `exact`, through
+ * the tool call's `fetcher` (cached for a day, honours `refresh`).
  */
 export async function resolveColour(
-  ctx: ServerContext,
+  fetcher: SiteFetcher,
   taxonomy: Taxonomy,
   colour: ColourArgs,
   resolved: { hue?: ResolvedFilter; shade?: ResolvedFilter },
@@ -95,7 +96,7 @@ export async function resolveColour(
         applied: [{ dimension: "colour_hex", name: `#${hex}` }, ...accentApplied],
       };
     }
-    const info = await lookupColour(ctx.fetcher, hex);
+    const info = await lookupColour(fetcher, hex);
     const hue = taxonomy.resolve(info.hueId, "colour_hue");
     const shade = taxonomy.resolve(info.shadeId, "colour_shade");
     return { hex: `${hue.id}-${shade.id}-${accent}`, applied: [applied(hue), applied(shade), ...accentApplied] };
