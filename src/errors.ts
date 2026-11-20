@@ -91,3 +91,6 @@ export class UnknownGameError extends ToolFacingError {
     );
   }
 }
+
+/** The tool's arguments are invalid in a way its input schema cannot express. */
+export class InvalidArgumentsError extends ToolFacingError {}
