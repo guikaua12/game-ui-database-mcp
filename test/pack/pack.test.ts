@@ -1,7 +1,8 @@
 /**
- * Packaging check (`npm run test:pack`, not part of `npm test`): what `npm pack` puts in the
- * tarball, and that the tarball, installed into an empty project, runs through `npx` and
- * serves all 7 tools to an MCP client.
+ * Packaging check (`npm run test:pack`, not part of `npm test`): that the built binary in the
+ * repo starts a working stdio server, what `npm pack` puts in the tarball, and that the
+ * tarball, installed into an empty project, runs through `npx` and serves all 7 tools to an
+ * MCP client.
  *
  * It talks to the npm registry (to install the tarball's dependencies) but never to
  * gameuidatabase.com: the client only lists tools, and listing tools makes no site request.
@@ -108,6 +109,21 @@ describe("npm package", () => {
   afterAll(() => {
     if (work) fs.rmSync(work, { recursive: true, force: true });
   });
+
+  it("built binary: dist/cli.js starts a stdio MCP server that lists all 7 tools", async () => {
+    // `npm pack` in beforeAll ran the prepack script: a clean build into the repo's dist/.
+    const { server, tools } = await listToolsOver(
+      new StdioClientTransport({
+        command: process.execPath,
+        args: ["dist/cli.js"],
+        cwd: ROOT,
+        env: { ...(process.env as Record<string, string>), GAMEUI_CACHE: "off" },
+        stderr: "pipe",
+      }),
+    );
+    expect(server?.name).toBe(PACKAGE);
+    expect(tools).toEqual(TOOLS);
+  }, 30_000);
 
   it("contains only the built server (one .js per source file, bundled taxonomy included), README, LICENSE and package.json", () => {
     const sources = listFiles(path.join(ROOT, "src"))
