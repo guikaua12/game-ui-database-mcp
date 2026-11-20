@@ -238,6 +238,8 @@ describe("Cloudflare challenge", () => {
     { tool: "get_game", args: { gameId: 534 } },
     { tool: "view_screenshots", args: { images: [`${SITE}/uploads/Hades01242021-120214-69013_thumb.jpg`] } },
     { tool: "get_screenshot_details", args: { imageId: 19649 } },
+    { tool: "browse_screens", args: { screenType: 71 } },
+    { tool: "browse_games", args: { tags: [13] } },
   ];
 
   const variants = {
