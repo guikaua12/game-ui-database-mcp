@@ -111,7 +111,7 @@ export function recordedFixtures(): Map<string, Fixture> {
 
 /** A synthetic fixture by name, e.g. `cloudflare-challenge`. */
 export function syntheticFixture(name: string): Fixture {
-  const fx = readDir(SYNTHETIC_DIR).find((f) => f.name === name);
+  const fx = readDir(SYNTHETIC_DIR).find((f) => f.name === name || f.name.replace(/\.[^.]+$/, "") === name);
   if (!fx) throw new Error(`No synthetic fixture named "${name}" in ${SYNTHETIC_DIR}`);
   return fx;
 }
