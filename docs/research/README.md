@@ -38,6 +38,16 @@ Ticket #3 (`get_game` overview, 2026-11-20) found:
 
 The reports' taxonomy for `controls_display` (`taxonomy.json` has 7) is incomplete; `01-network-map.md` §3.3 lists 17 values. Sort has 6 values (0–5), see §3.1.
 
+Ticket #9 (`get_game` HUD + video tabs, 2026-11-20, one live request: the crop fixture below):
+
+- **The tabs carry no game metadata.** `gameData_HUD.php` / `gameData_video.php` answer a bare `.gallery` fragment (no name, no unknown-game signal), so `get_game` always fetches the main page first and `include` decides which of Overview sections, HUD and videos are returned; each tab costs one extra (spaced) request. `include: ["overview"]` makes exactly one request.
+- **HUD categories are screen types.** Each `h4.gamedata_category` has `id="ux_<scrn id>"` (e.g. `ux_139` Collection Counters). Cards link to the full screenshot (`href`, `data-thumb`, `data-imageid` = the screenshot's image ID); the crop is the card's `img` src. One screenshot can hold several crops (in different categories).
+- **Crop URLs have a double slash** (`https://www.gameuidatabase.com//uploads/uxthumbs/Hades_26888.jpg`); the single-slash URL serves the same JPEG (verified, recorded as a fixture). `get_game` normalises it so `view_screenshots` accepts it.
+- **Not every HUD card has a crop.** Some show the screenshot's `_thumb.jpg` (one card in Hades; every card in game 2600). Video cards in the HUD tab show a timestamped frame (`…_<seconds>_thumb.jpg`, `data-timestamp`) while `data-thumb` is the whole-video poster. `get_game` reports `cropped: false` for these.
+- **The video tab has three sections:** "Menu Navigation" (one card per video, no timestamp, `scrn=` buttons) and "Screen Transitions" / "Looping Effects" (one card per documented moment: `data-timestamp`, a timestamped poster as `data-thumb`, and one `tag=` button from the video transition/animation dimensions). The same video appears up to 6 times; `get_game` returns each video once with its sections and moments. A game without videos (534, 2600) returns the "Menu Navigation" heading with no cards.
+- **The video tab's screen-type buttons are mispaired.** They list the labels alphabetically and the `scrn=` IDs numerically (A Hat in Time 79364: `scrn=6` labelled "Button Prompts (Contextual)"; the Overview and taxonomy say 6 = World Map). `get_game` ignores them and takes video screen types from the main page.
+- **The video fragment has stray closing `</div>`s**; cards are collected from the whole fragment, not from inside `.gallery`.
+
 Polite scheduler (ticket #11, no live requests made):
 
 - **Page spacing is 3 s, not "about 1 second".** The spec asks for page requests at least ~1 s apart; given the 429 above (1.5 s finish-to-start, no `Retry-After`), the scheduler waits `pageGapMs` = 3 s between the *end* of one page request and the start of the next (the only spacing never rate-limited so far). It is a constant in `src/site/scheduler.ts` (`DEFAULT_POLITENESS`) and can be lowered if live use shows 1–2 s is safe. Without `Retry-After`, 429/503 back off 5 s, 10 s, 20 s.

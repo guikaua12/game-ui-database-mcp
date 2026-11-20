@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createTestServer } from "./support/harness.js";
+import { responses } from "./support/fake-site.js";
 
 const SITE = "https://www.gameuidatabase.com";
 
@@ -429,6 +430,54 @@ describe("get_game", () => {
       expect(res.isError).toBe(true);
       expect(res.text).toContain("HTTP 301");
       expect(res.text).not.toContain("no game with ID");
+    });
+
+    const HUD = `${SITE}/gameData_HUD.php?id=534&t=`;
+    const VIDEOS = `${SITE}/gameData_video.php?id=534&t=`;
+
+    it("reports a blocked HUD tab as a blocked-site error and skips the video tab", async () => {
+      const h = await createTestServer();
+      h.site.always(HUD, responses.challenge());
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toMatch(/blocked this client \(Cloudflare challenge\)/);
+      expect(h.site.requests.map((r) => r.url)).toEqual([HADES, HUD]);
+    });
+
+    it("reports a failing video tab as an HTTP error naming the tab URL", async () => {
+      const h = await createTestServer();
+      h.site.always(VIDEOS, responses.serverError(500));
+
+      const res = await h.callTool("get_game", { gameId: 534, include: ["videos"] });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain("HTTP 500");
+      expect(res.text).toContain(VIDEOS);
+    });
+
+    it("turns a HUD tab without a gallery into a markup error naming the tab URL", async () => {
+      const h = await createTestServer();
+      h.site.alter(HUD, (html) => html.replace('class="gallery"', 'class="galleryX"'));
+
+      const res = await h.callTool("get_game", { gameId: 534, include: ["hud"] });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain(HUD);
+      expect(res.text).toMatch(/markup/i);
+    });
+
+    it("turns a video card without an image ID into a markup error, not a silently shorter list", async () => {
+      const h = await createTestServer();
+      const videos75 = `${SITE}/gameData_video.php?id=75&t=`;
+      h.site.alter(videos75, (html) => html.replace('data-imageid="79367"', ""));
+
+      const res = await h.callTool("get_game", { gameId: 75, include: ["videos"] });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain(videos75);
+      expect(res.text).toMatch(/markup/i);
     });
 
     it("rejects a non-integer game ID as invalid input", async () => {
