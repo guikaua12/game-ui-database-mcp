@@ -110,7 +110,7 @@ describe("search", () => {
       colours: [],
       textMatchCount: 0,
     });
-    expect(res.text).toContain("No games, series, categories or colours matched");
+    expect(res.text).toContain("No games, series, categories, colours or screenshot text matched");
   });
 
   describe("failures", () => {
@@ -119,6 +119,19 @@ describe("search", () => {
     it("turns changed markup into a tool error naming the URL, not an empty result", async () => {
       const h = await createTestServer();
       h.site.alter(HADES, (html) => html.replaceAll("search_result", "searchHit"));
+
+      const res = await h.callTool("search", { query: "Hades" });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain(HADES);
+      expect(res.text).toMatch(/markup/i);
+    });
+
+    it("turns rows with unrecognised labels into a tool error naming the URL", async () => {
+      const h = await createTestServer();
+      h.site.alter(HADES, (html) =>
+        html.replace(/<div>(\d+ RESULTS|\d{4}|SERIES)<\/div>/g, "<div>?</div>").replaceAll("gameData.php", "game.php"),
+      );
 
       const res = await h.callTool("search", { query: "Hades" });
 

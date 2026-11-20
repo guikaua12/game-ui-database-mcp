@@ -8,6 +8,7 @@
  *   const h2 = await h.restart();                       // new server, same site/clock/cacheDir
  *
  * Servers are closed and temp dirs removed automatically at the end of the test.
+ * A request the fake site has no fixture/script for makes callTool THROW (FakeSiteMiss).
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -19,7 +20,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { createServer, type ServerOptions } from "../../src/server.js";
 import type { SiteTransport } from "../../src/site/transport.js";
 import { FakeClock } from "./fake-clock.js";
-import { FakeSite } from "./fake-site.js";
+import { FakeSite, FakeSiteMiss } from "./fake-site.js";
 
 export interface ToolCallResult {
   raw: CallToolResult;
@@ -78,17 +79,21 @@ export async function createTestServer(options: TestServerOptions = {}): Promise
   await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
 
   let closed = false;
+  // close() only stops the server; the cache dir survives it so restart() after
+  // close() still sees the cache. The dir is removed when the test finishes.
   const close = async () => {
     if (closed) return;
     closed = true;
     await client.close();
     await server.close();
-    if (ownsCacheDir) fs.rmSync(cacheDir!, { recursive: true, force: true });
   };
   try {
-    onTestFinished(close);
+    onTestFinished(async () => {
+      await close();
+      if (ownsCacheDir) fs.rmSync(cacheDir!, { recursive: true, force: true });
+    });
   } catch {
-    // called outside a test (e.g. beforeAll): caller must close()
+    // called outside a test (e.g. beforeAll): caller must close() and remove cacheDir
   }
 
   const harness: TestServer = {
@@ -98,7 +103,12 @@ export async function createTestServer(options: TestServerOptions = {}): Promise
     cacheDir,
     env,
     async callTool(name, args = {}) {
+      const missesBefore = site.misses.length;
       const raw = (await client.callTool({ name, arguments: args })) as CallToolResult;
+      // A request without fixture or script is a test bug; never let it pass as an
+      // expected tool error.
+      const missed = site.misses.slice(missesBefore);
+      if (missed.length) throw new FakeSiteMiss(missed[0]!);
       const content = raw.content ?? [];
       return {
         raw,

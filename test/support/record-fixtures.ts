@@ -70,10 +70,12 @@ for (const url of urls) {
   const contentType = res.headers["content-type"] ?? "";
   if (res.status === 429) {
     console.error(`ABORT   ${url} -> 429 (retry-after: ${res.headers["retry-after"] ?? "-"}). Wait a minute; do not loop.`);
+    process.exitCode = 1;
     break;
   }
   if (res.headers["cf-mitigated"] === "challenge" || (res.status === 403 && /just a moment/i.test(res.body.toString("utf8")))) {
     console.error(`ABORT   ${url} -> Cloudflare challenge (${res.status}). Not saved; do not retry.`);
+    process.exitCode = 1;
     break;
   }
   const headers: Record<string, string> = {};

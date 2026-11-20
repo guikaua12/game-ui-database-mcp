@@ -62,11 +62,9 @@ function formatSearch(r: SearchResult): string {
   section("Screen types", r.screenTypes, (s) => `${s.name} [screenType ${s.id}] ${s.url}`);
   section("Filters", r.filters, (f) => `${f.name} [${f.dimension} tag ${f.id}] ${f.url}`);
   section("Colours", r.colours, (c) => `${c.label} [${c.kind}, hex filter ${c.hexFilter}] ${c.url}`);
-  lines.push(
-    r.textMatchCount > 0
-      ? `${r.textMatchCount} screenshots contain the text "${r.query}": ${r.searchUrl}`
-      : `No screenshots list "${r.query}" as on-screen text.`,
-  );
-  if (lines.length === 2 && r.textMatchCount === 0) lines.splice(1, 0, "No games, series, categories or colours matched.");
+  if (r.textMatchCount > 0) {
+    lines.push(`${r.textMatchCount} screenshots contain the text "${r.query}": ${r.searchUrl}`);
+  }
+  if (lines.length === 1) lines.push("No games, series, categories, colours or screenshot text matched.");
   return lines.join("\n");
 }

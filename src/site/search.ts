@@ -98,6 +98,7 @@ function parseSearchHtml(html: string, url: string, query: string, ok: boolean):
     searchUrl: listingLink(1, `text=${encodeURIComponent(query)}`),
   };
 
+  let recognised = 0;
   for (const row of rows) {
     const link = row.querySelector("a");
     const href = link?.getAttribute("href");
@@ -137,8 +138,15 @@ function parseSearchHtml(html: string, url: string, query: string, ok: boolean):
         label,
         url: listingLink(1, `hex=${hexFilter}`),
       });
+    } else {
+      // An unknown row kind among known ones is skipped: a new kind of suggestion
+      // must not break search. If NO row is recognised, the markup changed.
+      continue;
     }
-    // Unknown row kinds are skipped: a new kind of suggestion must not break search.
+    recognised++;
+  }
+  if (rows.length > 0 && recognised === 0) {
+    throw new ParseError(url, `none of the ${rows.length} search rows has a recognised kind`);
   }
   return result;
 }
