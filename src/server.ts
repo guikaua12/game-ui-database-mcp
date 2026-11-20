@@ -4,6 +4,7 @@ import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
 import { registerGetGameTool } from "./tools/get-game.js";
+import { registerGetScreenshotDetailsTool } from "./tools/get-screenshot-details.js";
 import { registerSearchTool } from "./tools/search.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
@@ -38,6 +39,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
   registerGetGameTool(server, ctx);
+  registerGetScreenshotDetailsTool(server, ctx);
 
   options.extraTools?.(server, ctx);
 

@@ -1,0 +1,149 @@
+import { HTMLElement, parse } from "node-html-parser";
+import { ParseError, SiteHttpError } from "../errors.js";
+import { dimensionOfTag } from "../taxonomy/tag-dimensions.js";
+import type { SiteFetcher } from "./fetcher.js";
+import { SITE_ORIGIN } from "./urls.js";
+
+export interface PaletteColour {
+  /** Six lowercase hex digits, no '#'. */
+  hex: string;
+  /** Hue name (e.g. "Aqua"); absent for neutral colours the site leaves unnamed. */
+  colourName?: string;
+  /** Shade name (e.g. "Dullest"); absent when the site leaves it unnamed. */
+  shadeName?: string;
+  /** Hue ID (the A in the `hex=A-B-C` filter). */
+  hueId: number;
+  /** Shade ID (the B in the `hex=A-B-C` filter). */
+  shadeId: number;
+  /** The site's share of the image, in percent. */
+  percent: number;
+  accent: boolean;
+}
+
+export interface VisualTag {
+  id: number;
+  /** Taxonomy dimension of the tag (e.g. "ui_elements"), when known. */
+  dimension?: string;
+  description: string;
+}
+
+export interface InspectorScreenType {
+  id: number;
+  name: string;
+  description: string;
+}
+
+/** What `galleryscript/inspector.php?id=` says about one screen. No game or image URL: the page has none. */
+export interface InspectorDetails {
+  imageId: number;
+  palette: PaletteColour[];
+  harmony?: string;
+  harmonyDescription?: string;
+  visualTags: VisualTag[];
+  screenTypes: InspectorScreenType[];
+  /** OCR text, one detected line per line; "" when the screen has none. */
+  text: string;
+}
+
+export function inspectorUrl(imageId: number): string {
+  return `${SITE_ORIGIN}/galleryscript/inspector.php?id=${imageId}`;
+}
+
+/** `undefined` = the site has no image with this ID. */
+export async function fetchInspector(fetcher: SiteFetcher, imageId: number): Promise<InspectorDetails | undefined> {
+  const url = inspectorUrl(imageId);
+  const res = await fetcher.getPage(url);
+  if (res.status !== 200) throw new SiteHttpError(url, res.status);
+  return parseInspector(res.body, imageId, url);
+}
+
+function parseInspector(html: string, imageId: number, url: string): InspectorDetails | undefined {
+  const root = parse(html);
+  if (!root.querySelector("#pills-tabContent")) throw new ParseError(url, "no inspector panel (#pills-tabContent)");
+  // An unknown ID answers 200 but the page stops right after the palette box opens:
+  // the screen-type container (present, possibly empty, for every real image) never comes.
+  if (!root.querySelector("#inspector_screentypes_data")) return undefined;
+
+  return {
+    imageId,
+    palette: parsePalette(root, url),
+    ...parseHarmony(root),
+    visualTags: parseVisualTags(root),
+    screenTypes: parseScreenTypes(root),
+    text: parseText(root),
+  };
+}
+
+/** The palette bar; the `#inspector_hexrows` list below it carries shifted, wrong names. */
+function parsePalette(root: HTMLElement, url: string): PaletteColour[] {
+  return root.querySelectorAll(".hexSquare_Inspector").map((el) => {
+    const hex = (el.getAttribute("data-hex") ?? "").trim().toLowerCase();
+    const hueId = Number(el.getAttribute("data-colourid"));
+    const shadeId = Number(el.getAttribute("data-groupid"));
+    const percent = Number.parseFloat(el.getAttribute("data-percent") ?? "");
+    if (!/^[0-9a-f]{6}$/.test(hex) || !Number.isInteger(hueId) || !Number.isInteger(shadeId) || !Number.isFinite(percent)) {
+      throw new ParseError(url, "a palette swatch lacks data-hex, data-colourid, data-groupid or data-percent");
+    }
+    const colourName = el.getAttribute("data-hexcolourname")?.trim();
+    const shadeName = el.getAttribute("data-hexgroupname")?.trim();
+    return {
+      hex,
+      ...(colourName ? { colourName } : {}),
+      ...(shadeName ? { shadeName } : {}),
+      hueId,
+      shadeId,
+      percent,
+      accent: el.getAttribute("data-accent") === "1",
+    };
+  });
+}
+
+function parseHarmony(root: HTMLElement): Pick<InspectorDetails, "harmony" | "harmonyDescription"> {
+  const container = root.querySelector("#inspector_harmony .harmonyContainer");
+  const harmony = container?.querySelector(".harmonyName b")?.text.trim();
+  const description = container && cleanText(container.querySelector(".harmonyDescription"));
+  return { ...(harmony ? { harmony } : {}), ...(description ? { harmonyDescription: description } : {}) };
+}
+
+function parseVisualTags(root: HTMLElement): VisualTag[] {
+  const tags: VisualTag[] = [];
+  for (const el of root.querySelectorAll("#inspector_properties_data .inspectorlink")) {
+    const id = numberParam(el.getAttribute("onclick"), "tag");
+    const description = cleanText(el.querySelector("span"));
+    if (id === undefined || tags.some((t) => t.id === id)) continue;
+    const dimension = dimensionOfTag(id);
+    tags.push({ id, ...(dimension ? { dimension } : {}), description });
+  }
+  return tags;
+}
+
+function parseScreenTypes(root: HTMLElement): InspectorScreenType[] {
+  const types: InspectorScreenType[] = [];
+  for (const el of root.querySelectorAll("#inspector_screentypes_data .inspectorlink")) {
+    const id = numberParam(el.getAttribute("onclick"), "scrn");
+    const name = cleanText(el.querySelector("span:not(.description)"));
+    if (id === undefined || !name || types.some((t) => t.id === id)) continue;
+    types.push({ id, name, description: cleanText(el.querySelector(".description")) });
+  }
+  return types;
+}
+
+/** OCR lines are separated by `<br>`. */
+function parseText(root: HTMLElement): string {
+  const box = root.querySelector("#inspector_text");
+  if (!box) return "";
+  return box.innerHTML
+    .split(/<br\s*\/?>/i)
+    .map((line) => parse(line).text.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .join("\n");
+}
+
+function cleanText(el: HTMLElement | null | undefined): string {
+  return el ? el.text.replace(/\s+/g, " ").trim() : "";
+}
+
+function numberParam(href: string | undefined, name: string): number | undefined {
+  const m = new RegExp(`[?&]${name}=(\\d+)`).exec(href ?? "");
+  return m ? Number(m[1]) : undefined;
+}
