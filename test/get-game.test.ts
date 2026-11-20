@@ -366,6 +366,34 @@ describe("get_game", () => {
     });
   });
 
+  describe("viewing tab images", () => {
+    it("shows a video's poster from the video tab through view_screenshots by image ID", async () => {
+      const h = await createTestServer();
+      const game = await h.callTool("get_game", { gameId: 75, include: ["videos"] });
+      const video = game.structuredContent.videos.find((v: any) => v.imageId === 79362);
+
+      const res = await h.callTool("view_screenshots", { images: [video.imageId] });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.images).toEqual([
+        { data: h.site.fixture(video.posterUrl).body.toString("base64"), mimeType: "image/jpeg" },
+      ]);
+      expect(res.text).toContain(video.videoUrl);
+      expect(h.site.requestsTo(/\.mp4/)).toEqual([]);
+    });
+
+    it("shows a HUD crop through view_screenshots by its URL", async () => {
+      const h = await createTestServer();
+      const game = await h.callTool("get_game", { gameId: 534, include: ["hud"] });
+      const crop = game.structuredContent.hud[0].items[0].cropUrl;
+
+      const res = await h.callTool("view_screenshots", { images: [crop] });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.images).toEqual([{ data: h.site.fixture(crop).body.toString("base64"), mimeType: "image/jpeg" }]);
+    });
+  });
+
   describe("include", () => {
     it('fetches only the main page for include: ["overview"]', async () => {
       const h = await createTestServer();

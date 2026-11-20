@@ -135,7 +135,7 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
       const wanted = new Set<Tab>(include ?? TABS);
       // Strictly one after another: the main page first (metadata, unknown-game check),
       // then each requested tab; the first failure stops the rest.
-      const game = await fetchGameOverview(ctx.fetcher, gameId);
+      const game = await fetchGameOverview(ctx.fetcher, await ctx.taxonomy.get(), gameId);
       ctx.images.record(game.images);
       let hud: HudTab | undefined;
       if (wanted.has("hud")) {

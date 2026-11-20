@@ -23,7 +23,7 @@ describe("built binary", () => {
     try {
       expect(client.getServerVersion()?.name).toBe("game-ui-database-mcp");
       const { tools } = await client.listTools();
-      expect(tools.map((t) => t.name)).toContain("search");
+      expect(tools.map((t) => t.name)).toEqual(expect.arrayContaining(["search", "list_filters"]));
     } finally {
       await client.close();
     }

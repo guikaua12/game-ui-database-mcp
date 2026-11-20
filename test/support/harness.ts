@@ -42,8 +42,6 @@ export interface TestServerOptions {
   transport?: SiteTransport;
   /** Use real time instead of the fake clock (live tests). */
   realTime?: boolean;
-  /** Test-only tools to register next to the real ones (see image-probe.ts). */
-  extraTools?: ServerOptions["extraTools"];
 }
 
 export interface TestServer {
@@ -74,7 +72,6 @@ export async function createTestServer(options: TestServerOptions = {}): Promise
     cacheDir,
     env,
     ...(options.realTime ? {} : { clock: { now: clock.now }, sleep: clock.sleep }),
-    ...(options.extraTools ? { extraTools: options.extraTools } : {}),
   };
   const server = createServer(serverOptions);
   const client = new Client({ name: "test-client", version: "0.0.0" });

@@ -91,3 +91,81 @@ export class UnknownGameError extends ToolFacingError {
     );
   }
 }
+
+/** A filter value offered to the model in an ambiguity or unknown-name error. */
+export interface FilterCandidate {
+  dimension: string;
+  id: number;
+  name: string;
+  /** Menu path ending with the name, e.g. ["Stats and Resources", ..., "Inventory", "Browse"]. */
+  path: string[];
+}
+
+/** How a candidate is printed; passing this text back as a filter resolves to that value. */
+export function formatFilterCandidate(c: FilterCandidate): string {
+  return `${c.path.join(" › ")} (${c.dimension} ${c.id})`;
+}
+
+/** A filter name matches several values equally well. */
+export class AmbiguousFilterError extends ToolFacingError {
+  constructor(
+    readonly input: string,
+    readonly what: string,
+    readonly candidates: FilterCandidate[],
+  ) {
+    super(
+      `"${input}" is ambiguous: it matches ${candidates.length} values (${what}):\n` +
+        candidates.map((c) => `- ${formatFilterCandidate(c)}`).join("\n") +
+        `\nPass the ID of the one you mean (e.g. ${candidates[0]?.id}) or its full name as listed.`,
+    );
+  }
+}
+
+/** No filter value matches a name. */
+export class UnknownFilterError extends ToolFacingError {
+  constructor(
+    readonly input: string,
+    readonly what: string,
+    readonly suggestions: FilterCandidate[],
+  ) {
+    super(
+      `No ${what} matches "${input}".` +
+        (suggestions.length
+          ? ` Did you mean:\n${suggestions.map((c) => `- ${formatFilterCandidate(c)}`).join("\n")}\n`
+          : " ") +
+        `Use list_filters (with a query) to see the available values.`,
+    );
+  }
+}
+
+/**
+ * The site has no image with this ID (its inspector page breaks off before any data).
+ * Not to be confused with an image ID this server has not seen yet.
+ */
+export class ImageNotOnSiteError extends ToolFacingError {
+  constructor(
+    readonly imageId: number,
+    readonly url: string,
+  ) {
+    super(
+      `There is no image with ID ${imageId} on gameuidatabase.com (${url} returned no screen data). ` +
+        `Take image IDs from get_game (or the browse tools), e.g. the imageId of a screen in a game's sections.`,
+    );
+  }
+}
+
+/** The tool's arguments are invalid in a way its input schema cannot express. */
+export class InvalidArgumentsError extends ToolFacingError {}
+
+/** Image IDs this server has never seen: image URLs cannot be derived from an ID. */
+export class UnknownImageError extends ToolFacingError {
+  constructor(readonly imageIds: number[]) {
+    const ids = imageIds.join(", ");
+    super(
+      `Unknown image ID${imageIds.length > 1 ? "s" : ""} ${ids}: this server has not seen ` +
+        `${imageIds.length > 1 ? "them" : "it"} yet. Image IDs are learned from results, so browse screens or ` +
+        `call get_game first (for the game the image belongs to), then try again; or pass the image's ` +
+        `https://www.gameuidatabase.com/uploads/ URL instead.`,
+    );
+  }
+}
