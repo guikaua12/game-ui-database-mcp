@@ -1,9 +1,9 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import { fetchGamesFirstPage, parseGameItems, type ListingGame } from "../site/listing.js";
+import type { ListingGame } from "../site/listing.js";
 import { appliedFilterSchema, browseInputSchema, formatApplied, type AppliedFilter } from "./browse-common.js";
-import { fetchBrowsePage, formatNext, formatRange, type ListingKind } from "./browse-pagination.js";
+import { fetchBrowsePage, formatNext, formatRange } from "./browse-pagination.js";
 import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const outputSchema = {
@@ -25,8 +25,6 @@ const outputSchema = {
   ...freshnessOutput,
 };
 
-const GAMES: ListingKind<ListingGame> = { set: 0, fetchFirst: fetchGamesFirstPage, parseItems: parseGameItems };
-
 export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): void {
   server.registerTool(
     "browse_games",
@@ -43,7 +41,7 @@ export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): 
     },
     withToolErrors(async (args) => {
       const fetcher = ctx.fetcher.forCall({ refresh: args.refresh });
-      const page = await fetchBrowsePage(ctx, fetcher, args, GAMES);
+      const page = await fetchBrowsePage(ctx, fetcher, args, "games");
       const result = {
         total: page.total,
         items: page.items,

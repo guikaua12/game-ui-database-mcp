@@ -7,8 +7,7 @@ import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { InvalidArgumentsError } from "../errors.js";
 import type { SiteFetcher } from "../site/fetcher.js";
-import type { ListingQuery } from "../site/listing.js";
-import { canonicalTags } from "../site/listing.js";
+import { canonicalTags, type ListingFilters } from "../site/listing.js";
 import { resolveSeries, type ResolvedSeries } from "../site/series.js";
 import { resolveBrowseFilters, type NameOrId } from "../taxonomy/browse-filters.js";
 import type { ResolvedFilter } from "../taxonomy/taxonomy.js";
@@ -71,7 +70,7 @@ export const appliedFilterSchema = z.object({
 export type AppliedFilter = z.infer<typeof appliedFilterSchema>;
 
 export interface ResolvedBrowse {
-  query: Omit<ListingQuery, "set">;
+  query: ListingFilters;
   /** Applied filters; the series name is filled in from the listing page when given by ID. */
   applied(seriesNameFromPage?: string): AppliedFilter[];
 }
@@ -108,7 +107,7 @@ export async function resolveBrowse(
   const colour: ResolvedColour | undefined = args.colour ? await resolveColour(fetcher, taxonomy, args.colour, r) : undefined;
 
   const tags = r.tags ? uniqueById(r.tags).sort((a, b) => a.id - b.id) : [];
-  const query: Omit<ListingQuery, "set"> = {};
+  const query: ListingFilters = {};
   if (r.screenType) query.scrn = r.screenType.id;
   if (r.sort && r.sort.id !== 0) query.sort = r.sort.id;
   if (args.videosFirst) query.vid = true;

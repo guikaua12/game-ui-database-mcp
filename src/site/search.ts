@@ -2,7 +2,8 @@ import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
 import type { Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SiteFetcher } from "./fetcher.js";
-import { SITE_ORIGIN, absoluteUrl, gameUrl, listingLink } from "./urls.js";
+import { listingPageUrl } from "./listing.js";
+import { SITE_ORIGIN, absoluteUrl, gameUrl } from "./urls.js";
 
 export interface SearchGame {
   id: number;
@@ -104,7 +105,7 @@ function parseSearchHtml(
     filters: [],
     colours: [],
     textMatchCount: 0,
-    searchUrl: listingLink(1, `text=${encodeURIComponent(query)}`),
+    searchUrl: listingPageUrl({ view: "screens", text: query }),
   };
 
   let recognised = 0;
@@ -130,13 +131,13 @@ function parseSearchHtml(
       result.games.push(game);
     } else if (subLabel === "SERIES") {
       const id = intParam(params, "series", url);
-      result.series.push({ id, name, url: listingLink(0, `series=${id}`) });
+      result.series.push({ id, name, url: listingPageUrl({ view: "games", series: id }) });
     } else if (subLabel === "SCREEN TYPE") {
       const id = intParam(params, "scrn", url);
-      result.screenTypes.push({ id, name, url: listingLink(1, `scrn=${id}`) });
+      result.screenTypes.push({ id, name, url: listingPageUrl({ view: "screens", scrn: id }) });
     } else if (subLabel === "SCREEN FILTER") {
       const id = intParam(params, "tag", url);
-      result.filters.push({ dimension: taxonomy.tagDimension(id) ?? "unknown", id, name, url: listingLink(1, `tag=${id}`) });
+      result.filters.push({ dimension: taxonomy.tagDimension(id) ?? "unknown", id, name, url: listingPageUrl({ view: "screens", tags: [id] }) });
     } else if (subLabel === "HEX CODE" || subLabel === "GROUP") {
       const hexFilter = params.get("hex");
       if (!hexFilter) throw new ParseError(url, `a ${subLabel} row has no hex= link`);
@@ -145,7 +146,7 @@ function parseSearchHtml(
         kind: subLabel === "HEX CODE" ? "hex" : "group",
         hexFilter,
         label,
-        url: listingLink(1, `hex=${hexFilter}`),
+        url: listingPageUrl({ view: "screens", hex: hexFilter }),
       });
     } else {
       // An unknown row kind among known ones is skipped: a new kind of suggestion

@@ -9,15 +9,21 @@
  * The cursor also carries the page-1 total (later pages have none) and the applied filters
  * as page 1 reported them (later pages have no series menu to name a series from).
  * It is base64url JSON plus a checksum; anything that does not decode and validate is
- * rejected with a tool error.
+ * rejected with a tool error (also a cursor from an older format version).
  */
 import { createHash } from "node:crypto";
-import type { HTMLElement } from "node-html-parser";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { InvalidArgumentsError } from "../errors.js";
 import type { SiteFetcher } from "../site/fetcher.js";
-import { fetchLaterPage, listingPageUrl, type ListingPage, type ListingQuery } from "../site/listing.js";
+import {
+  fetchFirstPage,
+  fetchLaterPage,
+  listingPageUrl,
+  type ListingItems,
+  type ListingPage,
+  type ListingView,
+} from "../site/listing.js";
 import { appliedFilterSchema, resolveBrowse, type AppliedFilter, type BrowseArgs } from "./browse-common.js";
 
 const id = z.number().int().nonnegative();
@@ -39,8 +45,8 @@ const querySchema = z
 
 const cursorSchema = z
   .object({
-    v: z.literal(1),
-    set: z.union([z.literal(0), z.literal(1)]),
+    v: z.literal(2),
+    view: z.enum(["games", "screens"]),
     q: querySchema,
     /** Site offset of the page (0 = page 1 on `/?`, else a `currScreen` value for queryScreens.php). */
     o: z.number().int().nonnegative(),
@@ -53,7 +59,7 @@ const cursorSchema = z
   .strict();
 type CursorState = z.infer<typeof cursorSchema>;
 
-const TOOL = { 0: "browse_games", 1: "browse_screens" } as const;
+const TOOL: Record<ListingView, string> = { games: "browse_games", screens: "browse_screens" };
 
 export interface BrowsePage<T> {
   total: number;
@@ -65,39 +71,31 @@ export interface BrowsePage<T> {
   nextCursor: string | null;
 }
 
-export interface ListingKind<T> {
-  set: 0 | 1;
-  fetchFirst(fetcher: SiteFetcher, q: Omit<ListingQuery, "set">): Promise<ListingPage<T>>;
-  parseItems(root: HTMLElement, url: string): T[];
-}
-
 /**
  * One call's worth of a listing: page 1 from the filters, or wherever the cursor points.
  * `fetcher` is the tool call's `ctx.fetcher.forCall({ refresh })`, so cache, refresh and stale apply.
  */
-export async function fetchBrowsePage<T>(
+export async function fetchBrowsePage<V extends ListingView>(
   ctx: ServerContext,
   fetcher: SiteFetcher,
   args: BrowseArgs,
-  kind: ListingKind<T>,
-): Promise<BrowsePage<T>> {
+  view: V,
+): Promise<BrowsePage<ListingItems[V]>> {
   let state: Omit<CursorState, "t" | "a">;
-  let page: ListingPage<T>;
+  let page: ListingPage<ListingItems[V]>;
   let total: number;
   let applied: AppliedFilter[];
   if (args.cursor !== undefined) {
-    const c = decodeCursor(args.cursor, kind.set);
+    const c = decodeCursor(args.cursor, view);
     state = c;
-    page =
-      c.o === 0
-        ? await kind.fetchFirst(fetcher, c.q)
-        : await fetchLaterPage(fetcher, { ...c.q, set: kind.set }, c.o, c.t, kind.parseItems);
+    const q = { ...c.q, view };
+    page = c.o === 0 ? await fetchFirstPage(fetcher, q) : await fetchLaterPage(fetcher, q, c.o, c.t);
     total = c.o === 0 ? page.total : c.t;
     applied = c.a;
   } else {
     const resolved = await resolveBrowse(ctx, args, fetcher);
-    page = await kind.fetchFirst(fetcher, resolved.query);
-    state = { v: 1, set: kind.set, q: resolved.query, o: 0, k: 0 };
+    page = await fetchFirstPage(fetcher, { ...resolved.query, view });
+    state = { v: 2, view, q: resolved.query, o: 0, k: 0 };
     total = page.total;
     applied = resolved.applied(page.seriesName);
   }
@@ -113,7 +111,7 @@ export async function fetchBrowsePage<T>(
     items,
     from: state.o + state.k + 1,
     appliedFilters: applied,
-    siteUrl: listingPageUrl({ ...state.q, set: kind.set }),
+    siteUrl: listingPageUrl({ ...state.q, view }),
     nextCursor: next ? encodeCursor(next) : null,
   };
 }
@@ -123,7 +121,7 @@ function encodeCursor(state: CursorState): string {
   return `${body}.${checksum(body)}`;
 }
 
-function decodeCursor(cursor: string, set: 0 | 1): CursorState {
+function decodeCursor(cursor: string, view: ListingView): CursorState {
   const [body, sum, ...rest] = cursor.trim().split(".");
   let state: CursorState | undefined;
   if (body && sum && !rest.length && sum === checksum(body)) {
@@ -137,13 +135,13 @@ function decodeCursor(cursor: string, set: 0 | 1): CursorState {
   if (!state) {
     throw new InvalidArgumentsError(
       `Invalid cursor: it is not a nextCursor this server returned (malformed or modified). Pass nextCursor ` +
-        `exactly as ${TOOL[set]} returned it, or call ${TOOL[set]} without a cursor to start from the first page.`,
+        `exactly as ${TOOL[view]} returned it, or call ${TOOL[view]} without a cursor to start from the first page.`,
     );
   }
-  if (state.set !== set) {
+  if (state.view !== view) {
     throw new InvalidArgumentsError(
-      `This cursor belongs to ${TOOL[state.set]}, not ${TOOL[set]}. Pass it to ${TOOL[state.set]}, ` +
-        `or call ${TOOL[set]} without a cursor.`,
+      `This cursor belongs to ${TOOL[state.view]}, not ${TOOL[view]}. Pass it to ${TOOL[state.view]}, ` +
+        `or call ${TOOL[view]} without a cursor.`,
     );
   }
   return state;

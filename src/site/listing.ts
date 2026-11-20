@@ -1,9 +1,10 @@
 /**
- * Listings: the site's browse pages, in the games view (`set=0`) or the screens view (`set=1`).
+ * Listings: the site's browse pages, in the games view or the screens view.
  *
  * Page 1 always comes from `/?<canonical query>` (never `/index.php?`, which Cloudflare always
  * challenges). Later pages come from `queryScreens.php?<same query>&curr=<offset>`
  * (`fetchLaterPage`); the cursor that walks them is in tools/browse-pagination.ts.
+ * Callers get domain items only: the markup is parsed here, by view.
  */
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
@@ -11,9 +12,14 @@ import type { SiteFetcher } from "./fetcher.js";
 import { cleanText, numberParam } from "./markup.js";
 import { SITE_ORIGIN, gameUrl, siteUrl } from "./urls.js";
 
-/** One listing query, already resolved to site IDs. */
-export interface ListingQuery {
-  set: 0 | 1;
+/** Which listing: games that have matching screens, or the screens themselves. */
+export type ListingView = "games" | "screens";
+
+/** The site's `set` parameter for each view; used only when building URLs. */
+const SET_PARAM: Record<ListingView, number> = { games: 0, screens: 1 };
+
+/** Listing filters, already resolved to site IDs. */
+export interface ListingFilters {
   scrn?: number;
   /** Omitted (and not sent) for 0, the default A-Z order. */
   sort?: number;
@@ -29,13 +35,18 @@ export interface ListingQuery {
   text?: string;
 }
 
+/** One listing query: a view plus its filters. */
+export interface ListingQuery<V extends ListingView = ListingView> extends ListingFilters {
+  view: V;
+}
+
 /**
  * The query string in the site's canonical order, so the site does not answer with a 301.
  * Verified from the site's own redirects (2026-11-20):
  * `set, scrn, sort, vid, plat, series, tag, hex, text`.
  */
-export function listingQueryString(q: ListingQuery): string {
-  const params: [string, string][] = [["set", String(q.set)]];
+function listingQueryString(q: ListingQuery): string {
+  const params: [string, string][] = [["set", String(SET_PARAM[q.view])]];
   if (q.scrn !== undefined) params.push(["scrn", String(q.scrn)]);
   if (q.sort) params.push(["sort", String(q.sort)]);
   if (q.vid) params.push(["vid", "1"]);
@@ -51,7 +62,7 @@ export function canonicalTags(tags: number[]): number[] {
   return [...new Set(tags)].sort((a, b) => a - b);
 }
 
-/** Page 1 of a listing; also the human-facing link to it. */
+/** Page 1 of a listing; also the human-facing link to it. Every listing link is built here. */
 export function listingPageUrl(q: ListingQuery): string {
   return `${SITE_ORIGIN}/?${listingQueryString(q)}`;
 }
@@ -80,6 +91,12 @@ export interface ListingGame {
   url: string;
 }
 
+/** The item each view lists. */
+export interface ListingItems {
+  games: ListingGame;
+  screens: ListingScreen;
+}
+
 export interface ListingPage<T> {
   /** Total matches (`var totalimages`). */
   total: number;
@@ -90,29 +107,27 @@ export interface ListingPage<T> {
   seriesName?: string;
 }
 
-export function fetchScreensFirstPage(fetcher: SiteFetcher, q: Omit<ListingQuery, "set">): Promise<ListingPage<ListingScreen>> {
-  return fetchFirstPage(fetcher, { ...q, set: 1 }, parseScreenItems);
-}
+type ItemParser<T> = (root: HTMLElement, url: string) => T[];
 
-export function fetchGamesFirstPage(fetcher: SiteFetcher, q: Omit<ListingQuery, "set">): Promise<ListingPage<ListingGame>> {
-  return fetchFirstPage(fetcher, { ...q, set: 0 }, parseGameItems);
-}
+const ITEM_PARSERS: { [V in ListingView]: ItemParser<ListingItems[V]> } = {
+  games: parseGameItems,
+  screens: parseScreenItems,
+};
 
-async function fetchFirstPage<T>(
+/** Page 1 of a listing. Cached for 24 hours (`listing`) under the URL asked for, also when the site redirected. */
+export function fetchFirstPage<V extends ListingView>(
   fetcher: SiteFetcher,
-  q: ListingQuery,
-  parseItems: (root: HTMLElement, url: string) => T[],
-): Promise<ListingPage<T>> {
-  // Cached for 24 hours (`listing`) under the URL asked for, also when the site redirected.
+  q: ListingQuery<V>,
+): Promise<ListingPage<ListingItems[V]>> {
   const requested = listingPageUrl(q);
-  return fetcher.cached("listing", requested, () => loadFirstPage(fetcher, requested, q, parseItems));
+  return fetcher.cached("listing", requested, () => loadFirstPage(fetcher, requested, q, ITEM_PARSERS[q.view]));
 }
 
 async function loadFirstPage<T>(
   fetcher: SiteFetcher,
   requested: string,
   q: ListingQuery,
-  parseItems: (root: HTMLElement, url: string) => T[],
+  parseItems: ItemParser<T>,
 ): Promise<ListingPage<T>> {
   let url = requested;
   let res = await fetcher.getPage(url);
@@ -144,14 +159,14 @@ async function loadFirstPage<T>(
  * answers 500). Past the end the site answers 200 with no items and `currScreen` = `offset`;
  * that is an empty page with `nextOffset: null`, not an error.
  */
-export async function fetchLaterPage<T>(
+export async function fetchLaterPage<V extends ListingView>(
   fetcher: SiteFetcher,
-  q: ListingQuery,
+  q: ListingQuery<V>,
   offset: number,
   total: number,
-  parseItems: (root: HTMLElement, url: string) => T[],
-): Promise<ListingPage<T>> {
+): Promise<ListingPage<ListingItems[V]>> {
   const url = `${SITE_ORIGIN}/queryScreens.php?${listingQueryString(q)}&curr=${offset}`;
+  const parseItems = ITEM_PARSERS[q.view];
   // Cached for 24 hours (`listing`) like page 1; the end test below depends on the caller's total.
   const { items, currScreen } = await fetcher.cached("listing", url, async () => {
     const html = await fetcher.getHtml(url);
@@ -178,7 +193,7 @@ function parseTotal(html: string, url: string): number {
 }
 
 /** Next offset from `var currScreen` (page 1 and queryScreens fragments alike); null at the end. */
-export function parseNextOffset(html: string, total?: number): number | null {
+function parseNextOffset(html: string, total?: number): number | null {
   const m = /var\s+currScreen\s*=\s*'(\d+)'/.exec(html);
   if (!m) return null;
   const next = Number(m[1]);
@@ -186,7 +201,7 @@ export function parseNextOffset(html: string, total?: number): number | null {
 }
 
 /** Screen items: `div.portfolio-item[data-id=<gameId>] > a.galleryimage[data-imageid]`. */
-export function parseScreenItems(root: HTMLElement, url: string): ListingScreen[] {
+function parseScreenItems(root: HTMLElement, url: string): ListingScreen[] {
   const scope = root.querySelector("#gallery") ?? root;
   const screens: ListingScreen[] = [];
   for (const card of scope.querySelectorAll(".portfolio-item")) {
@@ -224,7 +239,7 @@ export function parseScreenItems(root: HTMLElement, url: string): ListingScreen[
 }
 
 /** Games grid items: `a.clickItem[href=gameData.php?id=]` with a logo `img[data-src]` and `p.card-text`. */
-export function parseGameItems(root: HTMLElement, url: string): ListingGame[] {
+function parseGameItems(root: HTMLElement, url: string): ListingGame[] {
   const scope = root.querySelector("#gallery") ?? root;
   const games: ListingGame[] = [];
   for (const link of scope.querySelectorAll('a.clickItem[href*="gameData.php?id="]')) {

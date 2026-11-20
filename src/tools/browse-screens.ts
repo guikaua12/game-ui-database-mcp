@@ -1,10 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import { fetchScreensFirstPage, parseScreenItems, type ListingScreen } from "../site/listing.js";
+import type { ListingScreen } from "../site/listing.js";
 import { screenPermalink } from "../site/urls.js";
 import { appliedFilterSchema, browseInputSchema, formatApplied, type AppliedFilter } from "./browse-common.js";
-import { fetchBrowsePage, formatNext, formatRange, type ListingKind } from "./browse-pagination.js";
+import { fetchBrowsePage, formatNext, formatRange } from "./browse-pagination.js";
 import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const itemSchema = z.object({
@@ -29,8 +29,6 @@ const outputSchema = {
   ...freshnessOutput,
 };
 
-const SCREENS: ListingKind<ListingScreen> = { set: 1, fetchFirst: fetchScreensFirstPage, parseItems: parseScreenItems };
-
 type Item = z.infer<typeof itemSchema>;
 
 export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext): void {
@@ -51,7 +49,7 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
     },
     withToolErrors(async (args) => {
       const fetcher = ctx.fetcher.forCall({ refresh: args.refresh });
-      const page = await fetchBrowsePage(ctx, fetcher, args, SCREENS);
+      const page = await fetchBrowsePage(ctx, fetcher, args, "screens");
       ctx.images.record(page.items.map((s) => ({ ...s })));
       const result = {
         total: page.total,
