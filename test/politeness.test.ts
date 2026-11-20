@@ -9,7 +9,6 @@ import { describe, expect, it } from "vitest";
 import type { FakeRequest } from "./support/fake-site.js";
 import { responses } from "./support/fake-site.js";
 import { createTestServer } from "./support/harness.js";
-import { IMAGE_PROBE_TOOL, registerImageProbeTool } from "./support/image-probe.js";
 
 const SITE = "https://www.gameuidatabase.com";
 const HADES = `${SITE}/search.php?t=Hades`;
@@ -182,7 +181,7 @@ describe("image requests", () => {
   const thumbs = Array.from({ length: 8 }, (_, i) => `${SITE}/uploads/Probe${i}_thumb.jpg`);
 
   async function serverServingThumbs() {
-    const h = await createTestServer({ extraTools: registerImageProbeTool });
+    const h = await createTestServer();
     const bytes = h.site.fixture(THUMB).body;
     h.site.always(/\/uploads\/Probe\d_thumb\.jpg$/, responses.ok(bytes, "image/jpeg"));
     return { h, size: bytes.length };
@@ -191,10 +190,10 @@ describe("image requests", () => {
   it("fetches 8 thumbnails concurrently (up to 6 at once) without page spacing", async () => {
     const { h, size } = await serverServingThumbs();
 
-    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: thumbs });
+    const res = await h.callTool("view_screenshots", { images: thumbs });
 
     expect(res.isError).toBe(false);
-    expect(res.structuredContent.bytes).toEqual(Array(8).fill(size));
+    expect(res.images.map((img) => Buffer.from(img.data, "base64").length)).toEqual(Array(8).fill(size));
     const reqs = h.site.requests;
     expect(reqs.map((r) => r.url).sort()).toEqual([...thumbs].sort());
     expect(new Set(startTimes(reqs)).size).toBe(1);
@@ -206,7 +205,7 @@ describe("image requests", () => {
     const { h } = await serverServingThumbs();
 
     await h.callTool("search", { query: "Hades" });
-    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: thumbs.slice(0, 2) });
+    const res = await h.callTool("view_screenshots", { images: thumbs.slice(0, 2) });
 
     expect(res.isError).toBe(false);
     expect(h.site.requests).toHaveLength(3);
@@ -218,7 +217,7 @@ describe("image requests", () => {
     const { h } = await serverServingThumbs();
     h.site.enqueue(thumbs[0]!, responses.tooManyRequests(2));
 
-    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: thumbs.slice(0, 1) });
+    const res = await h.callTool("view_screenshots", { images: thumbs.slice(0, 1) });
 
     expect(res.isError).toBe(false);
     expect(h.site.requests).toHaveLength(2);
@@ -237,6 +236,7 @@ describe("Cloudflare challenge", () => {
   const TOOLS: { tool: string; args: Record<string, unknown> }[] = [
     { tool: "search", args: { query: "Hades" } },
     { tool: "get_game", args: { gameId: 534 } },
+    { tool: "view_screenshots", args: { images: [`${SITE}/uploads/Hades01242021-120214-69013_thumb.jpg`] } },
   ];
 
   const variants = {
@@ -271,16 +271,5 @@ describe("Cloudflare challenge", () => {
     expect(res.isError).toBe(true);
     expect(res.text).toMatch(BLOCKED);
     expect(h.site.requests).toHaveLength(2);
-  });
-
-  it("is reported for image requests too", async () => {
-    const h = await createTestServer({ extraTools: registerImageProbeTool });
-    h.site.always(() => true, responses.challenge());
-
-    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: [`${SITE}/uploads/Probe0_thumb.jpg`] });
-
-    expect(res.isError).toBe(true);
-    expect(res.text).toMatch(BLOCKED);
-    expect(h.site.requests).toHaveLength(1);
   });
 });

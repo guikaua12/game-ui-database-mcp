@@ -41,7 +41,5 @@ export function createServer(options: ServerOptions = {}): McpServer {
   registerGetGameTool(server, ctx);
   registerViewScreenshotsTool(server, ctx);
 
-  options.extraTools?.(server, ctx);
-
   return server;
 }
