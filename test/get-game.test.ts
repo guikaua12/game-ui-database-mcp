@@ -382,6 +382,34 @@ describe("get_game", () => {
       expect(h.site.requestsTo(/\.mp4/)).toEqual([]);
     });
 
+    it("registers tab images the Overview does not show, so view_screenshots resolves them by ID", async () => {
+      const h = await createTestServer();
+      // Every tab image of the recorded games is also an Overview screen: hide two from the main page.
+      h.site.alter(`${SITE}/gameData.php?id=75`, (html) =>
+        html.replaceAll('data-imageid="79362"', 'data-imageid="9079362"').replaceAll('data-imageid="680"', 'data-imageid="9000680"'),
+      );
+      const game = await h.callTool("get_game", { gameId: 75, include: ["hud", "videos"] });
+      expect(game.isError, game.text).toBe(false);
+
+      const video = await h.callTool("view_screenshots", { images: [79362] });
+      expect(video.isError, video.text).toBe(false);
+      expect(video.structuredContent.images).toEqual([
+        expect.objectContaining({
+          imageId: 79362,
+          gameId: 75,
+          url: `${SITE}/uploads/video/A-Hat-in-Time07202024-111452-17964_thumb.jpg`,
+          isVideo: true,
+          videoUrl: `${SITE}/uploads/video/A-Hat-in-Time07202024-111452-17964.mp4`,
+        }),
+      ]);
+      // The video's screen types were only on the main page, and the tab's are mispaired: none claimed.
+      const listed = game.structuredContent.videos.find((v: any) => v.imageId === 79362);
+      expect(listed).not.toHaveProperty("screenTypes");
+
+      const hudShot = game.structuredContent.hud.flatMap((c: any) => c.items).find((i: any) => i.imageId === 680);
+      expect(hudShot).toMatchObject({ imageUrl: expect.stringMatching(/^https:\/\/www\.gameuidatabase\.com\/uploads\/.+\.jpg$/) });
+    });
+
     it("shows a HUD crop through view_screenshots by its URL", async () => {
       const h = await createTestServer();
       const game = await h.callTool("get_game", { gameId: 534, include: ["hud"] });
