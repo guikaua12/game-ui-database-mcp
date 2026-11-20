@@ -185,7 +185,7 @@ Every tool returns a short text summary for the model plus structured JSON (`str
 **`view_screenshots`**
 
 - **Sizes and limits.** Thumbnails are 500×281 and cheap, up to 8 per call (the default). Full size is 1920×1080, up to 3 per call. Images are the site's own files and are never resized.
-- **URLs.** `size` also applies to the URL of an image this server has seen (its thumbnail or full-size file, written with or without the site's double slash or a query string). Any other `/uploads/` URL is fetched as given and counts towards the 3 full-size images unless it is a `_thumb` thumbnail, a HUD crop (`/uploads/uxthumbs/`) or a logo (`/uploads/logo/`).
+- **URLs.** `size` also applies to the URL of an image this server has seen (its thumbnail or full-size file, written with or without the site's double slash or a query string). Any other `/uploads/` URL is fetched as it is (single slashes, no query string) and counts towards the 3 full-size images unless it is a `_thumb` thumbnail, a HUD crop (`/uploads/uxthumbs/`) or a logo (`/uploads/logo/`).
 - **Image IDs must be known.** An image's URL cannot be derived from its ID, so an ID works only after this server has seen it in `get_game` or `browse_screens`. That memory persists in the cache directory. Otherwise, pass the image's `https://www.gameuidatabase.com/uploads/…` URL (e.g. a HUD `cropUrl`); no other URLs are accepted.
 - A video shows its poster frame, and the label gives the MP4 link.
 

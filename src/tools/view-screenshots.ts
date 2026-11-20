@@ -54,7 +54,7 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
         "server has not seen yet is an error), or https://www.gameuidatabase.com/uploads/ URLs. Video screens " +
         "show their poster frame; the label gives the MP4 link. Thumbnails (500x281, default) are cheap: up " +
         "to 8 per call. Full size (1920x1080) only when you need detail: up to 3 per call. An /uploads/ URL " +
-        "this server has not seen is fetched as given and counts as full size unless it is a \"_thumb\" " +
+        "this server has not seen is fetched as it is and counts as full size unless it is a \"_thumb\" " +
         "thumbnail, a HUD crop or a logo.",
       inputSchema: {
         images: z
@@ -62,7 +62,7 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
           .min(1)
           .describe(
             "Image IDs and/or /uploads/ URLs. `size` applies to IDs and to URLs this server has seen; " +
-              "other URLs are fetched as given (full-size files among them count towards the 3 full-size images).",
+              "other URLs are fetched as they are (full-size files among them count towards the 3 full-size images).",
           ),
         size: z
           .enum(["thumb", "full"])
