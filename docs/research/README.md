@@ -28,3 +28,8 @@ Fixture recording for ticket #2 (2026-11-20, `node:https`, honest UA) found:
 - **Game tabs:** every sampled game page (534, 75, 2600) renders `#tab_HUD` visibly and `#tab_video` with `style="display: none"`, revealed by JS when the page has `videoclass` items. All three have HUD content. Game 75 (A Hat in Time) has 43 overview anchors for 37 unique image IDs, so duplicates exist.
 
 The reports' taxonomy for `controls_display` (`taxonomy.json` has 7) is incomplete; `01-network-map.md` §3.3 lists 17 values. Sort has 6 values (0–5), see §3.1.
+
+Polite scheduler (ticket #11, no live requests made):
+
+- **Page spacing is 3 s, not "about 1 second".** The spec asks for page requests at least ~1 s apart; given the 429 above (1.5 s finish-to-start, no `Retry-After`), the scheduler waits `pageGapMs` = 3 s between the *end* of one page request and the start of the next (the only spacing never rate-limited so far). It is a constant in `src/site/scheduler.ts` (`DEFAULT_POLITENESS`) and can be lowered if live use shows 1–2 s is safe. Without `Retry-After`, 429/503 back off 5 s, 10 s, 20 s.
+- **`challenge-platform` is not a challenge marker.** Cloudflare injects a `/cdn-cgi/challenge-platform/` script into every normal page (all recorded HTML fixtures, including the hex search's HTTP 500). Challenge detection uses `cf-mitigated: challenge`, or on a non-200 the `<title>Just a moment...</title>` / `_cf_chl_opt` markers.

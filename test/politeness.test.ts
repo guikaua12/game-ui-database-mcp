@@ -190,4 +190,71 @@ describe("image requests", () => {
     expect(h.clock.sleeps).toEqual([]);
     expect(new Set(startTimes(h.site.requests)).size).toBe(1);
   });
+
+  it("retries a rate-limited image too", async () => {
+    const { h } = await serverServingThumbs();
+    h.site.enqueue(thumbs[0]!, responses.tooManyRequests(2));
+
+    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: thumbs.slice(0, 1) });
+
+    expect(res.isError).toBe(false);
+    expect(h.site.requests).toHaveLength(2);
+    expect(h.clock.sleeps).toEqual([2000]);
+  });
+});
+
+/**
+ * A Cloudflare challenge is an explicit "blocked" error, sent once and never retried.
+ * Every site-backed tool must surface it: later tickets add their tool to `TOOLS`.
+ * (A tool that can legitimately answer without the site, e.g. from a bundled
+ * snapshot, is exempt.)
+ */
+describe("Cloudflare challenge", () => {
+  const BLOCKED = /gameuidatabase\.com blocked this client \(Cloudflare challenge\)/;
+  const TOOLS: { tool: string; args: Record<string, unknown> }[] = [{ tool: "search", args: { query: "Hades" } }];
+
+  const variants = {
+    "403 + cf-mitigated header": responses.challenge(),
+    "challenge page body only": responses.challengeBodyOnly(),
+    "challenge page body on a 503": { ...responses.challengeBodyOnly(), status: 503 },
+  };
+
+  for (const { tool, args } of TOOLS) {
+    for (const [variant, response] of Object.entries(variants)) {
+      it(`${tool}: ${variant} -> blocked-site error, one request, no retry`, async () => {
+        const h = await createTestServer();
+        h.site.always(() => true, response);
+
+        const res = await h.callTool(tool, args);
+
+        expect(res.isError).toBe(true);
+        expect(res.text).toMatch(BLOCKED);
+        expect(res.text).toMatch(/not an empty result/);
+        expect(h.site.requests).toHaveLength(1);
+        expect(h.clock.sleeps).toEqual([]);
+      });
+    }
+  }
+
+  it("stops retrying a 429 as soon as the site answers with a challenge", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(2), responses.challenge());
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(BLOCKED);
+    expect(h.site.requests).toHaveLength(2);
+  });
+
+  it("is reported for image requests too", async () => {
+    const h = await createTestServer({ extraTools: registerImageProbeTool });
+    h.site.always(() => true, responses.challenge());
+
+    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: [`${SITE}/uploads/Probe0_thumb.jpg`] });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(BLOCKED);
+    expect(h.site.requests).toHaveLength(1);
+  });
 });
