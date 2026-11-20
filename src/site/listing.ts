@@ -2,9 +2,8 @@
  * Listings: the site's browse pages, in the games view (`set=0`) or the screens view (`set=1`).
  *
  * Page 1 always comes from `/?<canonical query>` (never `/index.php?`, which Cloudflare always
- * challenges). Later pages come from `queryScreens.php?<same query>&curr=<offset>` (#7): the
- * pieces it needs are `listingQueryString`, `parseScreenItems` / `parseGameItems` and
- * `parseNextOffset`, which work on those fragments too.
+ * challenges). Later pages come from `queryScreens.php?<same query>&curr=<offset>`
+ * (`fetchLaterPage`); the cursor that walks them is in tools/browse-pagination.ts.
  */
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
@@ -135,6 +134,32 @@ async function loadFirstPage<T>(
     if (name) page.seriesName = name;
   }
   return page;
+}
+
+/**
+ * A later page of a listing: `queryScreens.php?<canonical query>&curr=<offset>`, an HTML
+ * fragment with the items and `var currScreen` but no total, so the caller passes the total
+ * it got from page 1. `offset` must be one the site gave as `currScreen` (never 0: `curr=0`
+ * answers 500). Past the end the site answers 200 with no items and `currScreen` = `offset`;
+ * that is an empty page with `nextOffset: null`, not an error.
+ */
+export async function fetchLaterPage<T>(
+  fetcher: SiteFetcher,
+  q: ListingQuery,
+  offset: number,
+  total: number,
+  parseItems: (root: HTMLElement, url: string) => T[],
+): Promise<ListingPage<T>> {
+  const url = `${SITE_ORIGIN}/queryScreens.php?${listingQueryString(q)}&curr=${offset}`;
+  // Cached for 24 hours (`listing`) like page 1; the end test below depends on the caller's total.
+  const { items, currScreen } = await fetcher.cached("listing", url, async () => {
+    const html = await fetcher.getHtml(url);
+    const next = parseNextOffset(html);
+    if (next === null) throw new ParseError(url, "no `var currScreen` offset");
+    return { items: parseItems(parse(html), url), currScreen: next };
+  });
+  const more = items.length > 0 && currScreen > offset && currScreen < total;
+  return { total, items, nextOffset: more ? currScreen : null };
 }
 
 /** A redirect target on the listing path `/?…`, or undefined. */

@@ -75,6 +75,12 @@ Colour filter for ticket #8 (2026-11-20, 5 live requests through the recorder; d
 - **The hue menu's "Red" link (`1-1-0-0`) is Red (Neon) only**, not the whole hue: 1,140 screens against 2,116 for Red (Dark) `1-10-0`. The browse tools send shade 1 for a hue given without a shade, as the site does, and name it in `appliedFilters`.
 - **All 18 shade IDs are confirmed** by the shade grid on colour listings; they match the bundled taxonomy.
 
+Listing pagination for ticket #7 (2026-11-20, 2 live requests through the recorder) found:
+
+- **`queryScreens.php` pages the games view the same way.** `queryScreens.php?set=0&curr=50` answers a 50-card games-grid fragment (`a.clickItem`, same markup as page 1, no repeats of page 1) with `var currScreen = '100'` and no total.
+- **Past the end is an empty 200, not an error.** `queryScreens.php?set=1&scrn=71&tag=9,15&curr=150` (total 107) answers `200` with no items and `var currScreen = '150'` (the requested offset, not advanced). The last real page (`curr=100`) gives `currScreen = '107'` = the total. The browse tools end the list when `currScreen` reaches the page-1 total, a page has no items, or `currScreen` does not advance.
+- **`curr` offsets 1–49 remain unconfirmed and are not relied on.** A cursor points at a page the site itself offered (`/?` for page 1, else a `currScreen` value) plus a count of that page's items already returned; `limit` slices that page, so the MCP only ever requests the URLs the site's own "load more" requests.
+
 Ticket #10 (`get_screenshot_details`, 2026-11-20) found:
 
 - **Palette percentages do not add up to 100.** Image 19649's four swatches carry `data-percent` 13.34, 1.2, 1.3 and 0.1 (about 16 in total). What `data-percent` measures is unverified. The tool returns the site's values unchanged and does not rescale them. Ticket #10's acceptance criterion ("add up to about 100") was written before this was known.

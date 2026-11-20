@@ -141,6 +141,27 @@ describe("colour filter", () => {
     expect(res.structuredContent.appliedFilters).toEqual([{ dimension: "colour_hex", name: "#aabbcc" }]);
   });
 
+  it("pages through a colour listing with a cursor that keeps the colour", async () => {
+    const h = await createTestServer();
+    const exactUrl = `${SITE}/?set=1&hex=840401-1-1`;
+
+    const first = await h.callTool("browse_screens", { colour: { hex: "#840401" }, limit: 20 });
+    const second = await h.callTool("browse_screens", { cursor: first.structuredContent.nextCursor, limit: 20 });
+    const exact1 = await h.callTool("browse_screens", { colour: { hex: "#840401", exact: true, accentOnly: true }, limit: 25 });
+    const exact2 = await h.callTool("browse_screens", { cursor: exact1.structuredContent.nextCursor, limit: 25 });
+
+    for (const res of [first, second, exact1, exact2]) expect(res.isError, res.text).toBe(false);
+    expect(second.structuredContent.total).toBe(2116);
+    expect(second.structuredContent.appliedFilters).toEqual([RED, DARK]);
+    expect(second.structuredContent.siteUrl).toBe(RED_DARK);
+    expect(second.text).toContain("showing 21-40.");
+    expect(exact2.structuredContent.total).toBe(262);
+    expect(exact2.structuredContent.appliedFilters).toEqual([{ dimension: "colour_hex", name: "#840401" }, ACCENT]);
+    expect(exact2.text).toContain("showing 26-50.");
+    // Page 1 of each listing once; the cursor pages come from the cache (no second lookup either).
+    expect(h.site.requests.map((r) => r.url)).toEqual([LOOKUP, RED_DARK, exactUrl]);
+  });
+
   it("filters browse_games by colour too", async () => {
     const h = await createTestServer();
     const url = `${SITE}/?set=0&hex=1-10-0`;
