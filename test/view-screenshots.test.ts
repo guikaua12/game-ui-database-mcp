@@ -35,8 +35,9 @@ describe("view_screenshots", () => {
 
     expect(res.isError, res.text).toBe(false);
     expect(res.images).toEqual(HADES_THUMBS.map((url) => ({ data: base64Of(h, url), mimeType: "image/jpeg" })));
-    // Each image is preceded by its label: game, screen types, permalink.
-    expect(res.raw.content.map((c) => c.type)).toEqual(["text", "image", "text", "image", "text", "image"]);
+    // Each image is preceded by its label (game, screen types, permalink); the site credit closes the result.
+    expect(res.raw.content.map((c) => c.type)).toEqual(["text", "image", "text", "image", "text", "image", "text"]);
+    expect(res.text).toContain("gameuidatabase.com");
     const firstLabel = (res.raw.content[0] as { text: string }).text;
     expect(firstLabel).toContain("Hades");
     expect(firstLabel).toContain("Title Screen, Mode & Screen Select");
@@ -78,6 +79,16 @@ describe("view_screenshots", () => {
     expect(four.isError).toBe(true);
     expect(four.text).toMatch(/at most 3 full-size images/);
     expect(h.site.requests).toHaveLength(requestsBefore);
+  });
+
+  it("rejects an empty list", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("view_screenshots", { images: [] });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).not.toMatch(/Unexpected error/);
+    expect(h.site.requests).toEqual([]);
   });
 
   it("accepts exactly 8 thumbnails and exactly 3 full images", async () => {
@@ -228,6 +239,44 @@ describe("view_screenshots with URLs", () => {
     expect(res.images).toHaveLength(1);
     // No page spacing: the image did not wait behind the search request.
     expect(h.clock.sleeps).toEqual([]);
+  });
+});
+
+describe("view_screenshots when an image cannot be fetched", () => {
+  const ASHEN = uploads("Ashen08302020-084024-44349_thumb.jpg");
+  const GONE = uploads("Removed01012020-000000-00000_thumb.jpg");
+
+  it("still returns the other images and says which one failed", async () => {
+    const h = await createTestServer();
+    h.site.always(GONE, { status: 404, headers: { "content-type": "text/html" }, body: "Not Found" });
+
+    const res = await h.callTool("view_screenshots", { images: [GONE, ASHEN] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.images).toEqual([{ data: base64Of(h, ASHEN), mimeType: "image/jpeg" }]);
+    expect(res.text).toContain(GONE);
+    expect(res.text).toContain("HTTP 404");
+  });
+
+  it("is an error when no image could be fetched", async () => {
+    const h = await createTestServer();
+    h.site.always(GONE, { status: 404, headers: { "content-type": "text/html" }, body: "Not Found" });
+
+    const res = await h.callTool("view_screenshots", { images: [GONE] });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain("HTTP 404");
+  });
+
+  it("never passes a non-image response off as an image", async () => {
+    const h = await createTestServer();
+    h.site.always(GONE, responses.html("<html><body>Oops</body></html>"));
+
+    const res = await h.callTool("view_screenshots", { images: [GONE, ASHEN] });
+
+    expect(res.images).toHaveLength(1);
+    expect(res.text).toContain(GONE);
+    expect(res.text).toMatch(/not an image/);
   });
 });
 

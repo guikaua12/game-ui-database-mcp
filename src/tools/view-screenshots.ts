@@ -2,7 +2,13 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import { InvalidArgumentsError, UnknownImageError } from "../errors.js";
+import {
+  InvalidArgumentsError,
+  ParseError,
+  RateLimitedError,
+  SiteBlockedError,
+  UnknownImageError,
+} from "../errors.js";
 import type { ImageRecord, ImageRegistry } from "../images/registry.js";
 import { SITE_ORIGIN, screenPermalink } from "../site/urls.js";
 import { withToolErrors } from "./result.js";
@@ -13,6 +19,10 @@ type Size = "thumb" | "full";
 const MAX_IMAGES: Record<Size, number> = { thumb: 8, full: 3 };
 
 const UPLOADS_HOST = new URL(SITE_ORIGIN).host;
+
+const CREDIT =
+  "Images from Game UI Database (https://www.gameuidatabase.com/) by Edd Coates, via an unofficial MCP; " +
+  "for reference only. Cite the permalinks when you use them.";
 
 /** One image to show: where to fetch it, plus what the registry knows about it. */
 interface Target {
@@ -32,6 +42,7 @@ const outputSchema = {
       isVideo: z.boolean().optional(),
       videoUrl: z.string().optional().describe("MP4, videos only (the image is its poster frame)."),
       permalink: z.string().optional(),
+      error: z.string().optional().describe("Why this image could not be shown (the others still are)."),
     }),
   ),
 };
@@ -45,11 +56,22 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
       title: "View Game UI Database screenshots",
       description:
         "Look at game UI screenshots from gameuidatabase.com (unofficial). Returns each image (JPEG) with a " +
-        "label: game, screen types and permalink. Pass image IDs from get_game or a listing, or " +
-        "https://www.gameuidatabase.com/uploads/ URLs.",
+        "label: game, screen types and permalink. Pass image IDs seen in get_game or a listing (an ID this " +
+        "server has not seen yet is an error), or https://www.gameuidatabase.com/uploads/ URLs. Video screens " +
+        "show their poster frame; the label gives the MP4 link. Thumbnails (500x281, default) are cheap: up " +
+        "to 8 per call. Full size (1920x1080) only when you need detail: up to 3 per call.",
       inputSchema: {
-        images: z.array(z.union([z.number().int(), z.string()])).describe("Image IDs and/or /uploads/ URLs."),
-        size: z.enum(["thumb", "full"]).optional(),
+        images: z
+          .array(z.union([z.number().int().positive(), z.string()]))
+          .min(1)
+          .describe(
+            "Image IDs and/or /uploads/ URLs. `size` applies to IDs and to URLs this server has seen; " +
+              "other URLs are fetched as given.",
+          ),
+        size: z
+          .enum(["thumb", "full"])
+          .optional()
+          .describe('"thumb" (default, max 8) or "full" (max 3). The site\'s own sizes; nothing is resized.'),
       },
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
@@ -64,19 +86,42 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
         );
       }
       const targets = resolveTargets(images, size, ctx.images);
-      const files = await Promise.all(targets.map((t) => ctx.fetcher.getBinary(t.url)));
+      // All at once: the scheduler's image lane caps concurrency and skips page spacing.
+      const files = await Promise.allSettled(targets.map((t) => fetchImage(ctx, t.url)));
+
+      // Blocked or rate-limited means the site wants us to stop: fail the whole call.
+      const failures = files.flatMap((f) => (f.status === "rejected" ? [f.reason as unknown] : []));
+      const fatal = failures.find((e) => e instanceof SiteBlockedError || e instanceof RateLimitedError);
+      if (fatal) throw fatal;
+      if (failures.length === files.length) throw failures[0];
 
       const content: CallToolResult["content"] = [];
       const metas: ImageMeta[] = [];
       targets.forEach((target, i) => {
+        const file = files[i]!;
         const meta = describe(target);
+        if (file.status === "rejected") {
+          meta.error = file.reason instanceof Error ? file.reason.message : String(file.reason);
+          content.push({ type: "text", text: `Could not show ${label(meta)}: ${meta.error}` });
+        } else {
+          content.push({ type: "text", text: label(meta) });
+          content.push({ type: "image", ...file.value });
+        }
         metas.push(meta);
-        content.push({ type: "text", text: label(meta) });
-        content.push({ type: "image", data: files[i]!.body.toString("base64"), mimeType: "image/jpeg" });
       });
+      content.push({ type: "text", text: CREDIT });
       return { content, structuredContent: { size, images: metas } };
     }),
   );
+}
+
+async function fetchImage(ctx: ServerContext, url: string): Promise<{ data: string; mimeType: string }> {
+  const res = await ctx.fetcher.getBinary(url);
+  const mimeType = res.headers["content-type"]?.split(";")[0]!.trim().toLowerCase() ?? "";
+  if (!mimeType.startsWith("image/")) {
+    throw new ParseError(url, `the site answered with ${mimeType || "no content type"}, not an image`);
+  }
+  return { data: res.body.toString("base64"), mimeType };
 }
 
 /**
