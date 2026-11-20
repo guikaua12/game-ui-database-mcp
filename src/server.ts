@@ -35,5 +35,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
 
+  options.extraTools?.(server, ctx);
+
   return server;
 }

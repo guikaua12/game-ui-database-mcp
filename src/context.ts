@@ -1,3 +1,4 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { Clock, SiteFetcher, Sleep } from "./site/fetcher.js";
 import type { SiteTransport } from "./site/transport.js";
 
@@ -13,6 +14,12 @@ export interface ServerOptions {
   cacheDir?: string;
   /** Environment variables (production: process.env). */
   env?: Env;
+  /**
+   * TEST-ONLY: register extra tools next to the real ones. Exists so the scheduler's
+   * image lane can be exercised before a real image tool exists (test/support/image-probe.ts);
+   * remove it when #4's `view_screenshots` takes over those tests.
+   */
+  extraTools?: (server: McpServer, ctx: ServerContext) => void;
 }
 
 /** What every tool registration receives. Tools reach the site only via `fetcher`. */
