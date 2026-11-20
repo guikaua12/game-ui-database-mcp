@@ -130,6 +130,29 @@ describe("429 / 503 backoff", () => {
     expect(h.clock.sleeps).toEqual([]);
   });
 
+  it("gives up once its own backoff would take too long, without blaming Retry-After", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(30), responses.tooManyRequests(), responses.tooManyRequests());
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(/rate-limit/i);
+    expect(res.text).not.toMatch(/asked to wait/);
+    expect(h.site.requests).toHaveLength(3);
+  });
+
+  it("never re-requests immediately, even on Retry-After: 0", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(0));
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(false);
+    const [first, retry] = h.site.requestsTo(HADES);
+    expect(retry!.at - first!.at).toBeGreaterThanOrEqual(1000);
+  });
+
   it("holds back other page requests while backing off", async () => {
     const h = await createTestServer();
     h.site.enqueue(HADES, responses.tooManyRequests(10));

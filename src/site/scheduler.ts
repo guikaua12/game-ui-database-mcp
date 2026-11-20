@@ -28,6 +28,8 @@ export interface PolitenessOptions {
   maxTotalBackoffMs: number;
 }
 
+const MIN_RETRY_DELAY_MS = 1000;
+
 export const DEFAULT_POLITENESS: PolitenessOptions = {
   pageGapMs: 3000,
   maxConcurrentImages: 6,
@@ -87,12 +89,13 @@ export class RequestScheduler {
       if (attempt > this.options.maxRetries) throw new RateLimitedError(url, res.status, attempt);
 
       const retryAfter = parseRetryAfter(res.headers["retry-after"], this.clock.now());
-      const delay = retryAfter ?? this.options.backoffBaseMs * 2 ** (attempt - 1);
+      // Never re-request immediately, even on "Retry-After: 0" or a past date.
+      const delay = Math.max(MIN_RETRY_DELAY_MS, retryAfter ?? this.options.backoffBaseMs * 2 ** (attempt - 1));
       if (waited + delay > this.options.maxTotalBackoffMs) {
-        throw new RateLimitedError(url, res.status, attempt, retryAfter ?? delay);
+        throw new RateLimitedError(url, res.status, attempt, retryAfter);
       }
       waited += delay;
-      if (delay > 0) await this.sleep(delay);
+      await this.sleep(delay);
     }
   }
 
