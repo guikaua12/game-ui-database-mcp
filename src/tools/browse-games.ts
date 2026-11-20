@@ -29,7 +29,7 @@ export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): 
       title: "Browse Game UI Database games",
       description:
         "Games on gameuidatabase.com (unofficial) that have screens matching the filters: one screen type plus " +
-        "any tags (AND), platform, series, on-screen text and sort, exactly as browse_screens. Filters take " +
+        "any tags (AND), platform, series, colour, on-screen text and sort, exactly as browse_screens. Filters take " +
         "names or IDs (list_filters shows them). Returns the total, the first 50 games (ID, name, logo, URL) " +
         "and the filters as applied. Use get_game for a game's screens.",
       inputSchema: browseInputSchema,

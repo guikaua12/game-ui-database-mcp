@@ -240,6 +240,7 @@ describe("Cloudflare challenge", () => {
     { tool: "get_screenshot_details", args: { imageId: 19649 } },
     { tool: "browse_screens", args: { screenType: 71 } },
     { tool: "browse_games", args: { tags: [13] } },
+    { tool: "browse_screens", args: { colour: { hex: "#840401" } } },
   ];
 
   const variants = {

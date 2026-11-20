@@ -23,7 +23,7 @@ export interface ListingQuery {
   series?: number;
   /** Tag IDs, combined with AND by the site. Sent sorted ascending, without duplicates. */
   tags?: number[];
-  /** Colour filter `A-B-C` (#8). */
+  /** Colour filter: `<hueId>-<shadeId>-<accent>` or `<rrggbb>-1-<accent>` (#8, see tools/browse-colour.ts). */
   hex?: string;
   /** OCR text inside screenshots. */
   text?: string;

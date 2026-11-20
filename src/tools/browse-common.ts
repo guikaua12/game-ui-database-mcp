@@ -11,6 +11,7 @@ import { canonicalTags } from "../site/listing.js";
 import { resolveSeries, type ResolvedSeries } from "../site/series.js";
 import { resolveBrowseFilters, type NameOrId } from "../taxonomy/browse-filters.js";
 import type { ResolvedFilter } from "../taxonomy/taxonomy.js";
+import { colourInputSchema, resolveColour, validateColour, type ResolvedColour } from "./browse-colour.js";
 
 const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative()]);
 
@@ -31,6 +32,7 @@ export const browseInputSchema = {
     ),
   platform: nameOrId.optional().describe("One platform: PC & Console, Mobile & Tablet, Retro Handheld, VR, Playdate."),
   series: nameOrId.optional().describe("One series, by ID or name (a name is looked up with the site's search)."),
+  colour: colourInputSchema.optional(),
   text: z.string().trim().min(1).optional().describe("Text that appears inside the screenshots (OCR), e.g. 'Respawn'."),
   sort: nameOrId
     .optional()
@@ -43,7 +45,9 @@ const browseArgs = z.object(browseInputSchema);
 export type BrowseArgs = z.infer<typeof browseArgs>;
 
 export const appliedFilterSchema = z.object({
-  dimension: z.string().describe("Taxonomy dimension, or 'series', 'text', 'videos_first'."),
+  dimension: z
+    .string()
+    .describe("Taxonomy dimension (colour_hue and colour_shade included), or 'series', 'colour_hex', 'colour_accent', 'text', 'videos_first'."),
   id: z.number().int().optional().describe("Site ID (absent for text)."),
   name: z.string(),
   path: z.string().optional().describe("Menu path, for taxonomy values."),
@@ -67,15 +71,20 @@ export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs): Promi
     );
   }
 
+  if (args.colour) validateColour(args.colour);
+
   const taxonomy = await ctx.taxonomy.get();
   const r = resolveBrowseFilters(taxonomy, {
     ...(listedIds[0] !== undefined ? { screenType: listedIds[0] as NameOrId } : {}),
     ...(args.tags?.length ? { tags: args.tags } : {}),
     ...(args.platform !== undefined ? { platform: args.platform } : {}),
     ...(args.sort !== undefined ? { sort: args.sort } : {}),
+    ...(args.colour?.hue !== undefined ? { hue: args.colour.hue } : {}),
+    ...(args.colour?.shade !== undefined ? { shade: args.colour.shade } : {}),
   });
   const series: ResolvedSeries | undefined =
     args.series !== undefined ? await resolveSeries(ctx.fetcher, taxonomy, args.series) : undefined;
+  const colour: ResolvedColour | undefined = args.colour ? await resolveColour(ctx, taxonomy, args.colour, r) : undefined;
 
   const tags = r.tags ? uniqueById(r.tags).sort((a, b) => a.id - b.id) : [];
   const query: Omit<ListingQuery, "set"> = {};
@@ -85,6 +94,7 @@ export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs): Promi
   if (r.platform) query.plat = r.platform.id;
   if (series) query.series = series.id;
   if (tags.length) query.tags = canonicalTags(tags.map((t) => t.id));
+  if (colour) query.hex = colour.hex;
   if (args.text) query.text = args.text;
 
   return {
@@ -95,6 +105,7 @@ export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs): Promi
       out.push(...tags.map(taxonomyFilter));
       if (r.platform) out.push(taxonomyFilter(r.platform));
       if (series) out.push({ dimension: "series", id: series.id, name: series.name ?? seriesNameFromPage ?? `ID ${series.id}` });
+      if (colour) out.push(...colour.applied);
       if (args.text) out.push({ dimension: "text", name: args.text });
       if (args.videosFirst) out.push({ dimension: "videos_first", id: 1, name: "Videos first" });
       if (r.sort) out.push(taxonomyFilter(r.sort));

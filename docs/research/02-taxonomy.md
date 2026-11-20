@@ -154,6 +154,33 @@ Combining params is verified only for what appears in links: `plat + tag`, `scrn
 - `RRGGBB-1-2`: free hex search
 - `RRGGBB-0-2`: the "search this hex" link in the image submenu
 
+### `hex` as checked for ticket #8 (2026-11-20)
+
+These findings come from the colour-bar JavaScript in the recorded listing pages and from 5 live requests: `tooltip_getColourInfo.php?hex=840401`, plus the `/?set=1&hex=` listings `1-10-0`, `840401-1-2`, `840401-0-2` and `840401-1-1`.
+
+- **`hex` is a comma-separated list**, one entry per colour bar. The JS joins the bars with `,`. Only single entries were tested.
+- **Group mode is `<hueId>-<shadeId>-<accent>[-<harmony>]`.**
+  - Field 3 is 1 for "Show Accents Only" (the `colouraccents` toggle). Otherwise the site sends 0 (picker, shade grid) or 2 (`refreshHexQuery`). Earlier counts showed `1-1-0` = `1-1-2`.
+  - Field 4 is the colour-harmony ID from the harmony dropdown: 1 Monochromatic, 2 Analogous, 3 Complementary, 4 Triadic, 5 Tetradic, 6 Split-Complementary. 0 or omitted means none. Note that the dropdown's `data-harmony` keys and icon names don't match its labels.
+  - `/?set=1&hex=1-10-0` (Red, Dark) gives 2,116 screens with no redirect, so three fields are enough.
+- **Hex-code mode is `<rrggbb>-<expand>-<accent>[-<harmony>]`.** Field 2 is **not a shade**. It is the "Improve Hex Accuracy" toggle (`colouraccuracy`, tooltip "Show Fewer Results"): 1 means a broad match (the default), 0 means a stricter one.
+  - `840401-1-2` gives 654 screens and is what the site's "Search for #hex" button sends.
+  - `840401-0-2` gives 425 screens, and its page renders `colouraccuracy` checked.
+  - `840401-1-1` gives 262 screens with `colouraccents` checked, so field 3 = 1 is the accent flag here too.
+- **The full shade list has 18 groups**, matching the bundled taxonomy. The listing page's shade grid (`a.hexGroupCircleHover[data-group]`, with descriptive tooltips) lists 1–18. 0 is neutral.
+- **A hue link doesn't cover every shade.** The hue menu's "Red" is `1-1-0-0`, which uses shade 1 (Neon). It counts 1,140 screens, fewer than Red (Dark) at 2,116, so it can't be the whole Red family. `1-0-0-0` returns 0. No "any shade" form is known.
+- **The lookup JSON has no `groupName`**, although the site's JS reads one. `colourName` already includes the shade, e.g. "Red (Dark)".
+- **What the MCP sends:**
+  - a hue with a shade: `hue-shade-0`, or `-1` with `accentOnly`
+  - a hue without a shade: shade 1, as the site's hue menu does, and `appliedFilters` names Neon
+  - a hex code: `tooltip_getColourInfo.php`, then the group form
+  - `exact: true`: `rrggbb-1-2`, or `rrggbb-1-1` with `accentOnly`
+- **Still unknown:**
+  - whether some value of field 2 selects every shade of a hue, and what shade, if any, `31` and `32` (All Warm Hues and All Cool Hues) honour
+  - what the lookup returns for greys (expected: hue 0 with a neutral shade), and whether `0-<shade>-0` lists neutral screens
+  - whether field 3 = 0 and = 2 also match in hex-code mode
+  - how a comma list of colours combines (AND or OR)
+
 ## 4. Other endpoints (all plain GET, no auth)
 
 | Endpoint | Returns | Status |

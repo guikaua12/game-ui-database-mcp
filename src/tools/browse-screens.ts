@@ -35,7 +35,8 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
       title: "Browse Game UI Database screens",
       description:
         "Individual game UI screenshots and videos on gameuidatabase.com (unofficial), filtered by one screen " +
-        "type plus any tags (AND), platform, series, on-screen text and sort. Filters take names or IDs " +
+        "type plus any tags (AND), platform, series, colour (hue and shade, or a hex code), on-screen text and sort. " +
+        "Filters take names or IDs " +
         "(list_filters shows them). Returns the total, the first 50 screens (image ID, game, image URLs, size, " +
         "video flag, permalink) and the filters as applied. Image IDs work with view_screenshots and " +
         "get_screenshot_details.",
