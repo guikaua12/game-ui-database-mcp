@@ -4,6 +4,9 @@
  */
 export const SITE_ORIGIN = "https://www.gameuidatabase.com";
 
+/** The site's homepage (also where the filter menus are). */
+export const SITE_HOME = `${SITE_ORIGIN}/`;
+
 /** Absolute URL for a site-relative link as it appears in site markup. */
 export function absoluteUrl(href: string): string {
   return new URL(href, `${SITE_ORIGIN}/`).toString();

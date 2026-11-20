@@ -35,6 +35,19 @@ describe("list_filters", () => {
     expect(h.site.requests).toEqual([]);
   });
 
+  it("links to gameuidatabase.com in every mode", async () => {
+    const h = await createTestServer();
+
+    for (const args of [{}, { dimension: "genre" }, { query: "inventory" }, { resolve: { tags: ["RPG"] } }]) {
+      const res = await h.callTool("list_filters", args);
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.text, JSON.stringify(args)).toMatch(/Source: https:\/\/www\.gameuidatabase\.com\/ \(unofficial MCP\)/);
+      expect(res.structuredContent.siteUrl).toBe("https://www.gameuidatabase.com/");
+    }
+    expect(h.site.requests).toEqual([]);
+  });
+
   it("returns screen types as the site's menu tree: group > section > dropdown > item", async () => {
     const h = await createTestServer();
 

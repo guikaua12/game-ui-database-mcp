@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { ToolFacingError } from "../errors.js";
+import { SITE_HOME } from "../site/urls.js";
 import { resolveBrowseFilters } from "../taxonomy/browse-filters.js";
 import type { DimensionInfo, FilterValue, ResolvedFilter, Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SnapshotNode } from "../taxonomy/types.js";
@@ -49,6 +50,7 @@ const nameOrId = z.union([z.string().trim().min(1), z.number().int().nonnegative
 
 const outputSchema = {
   taxonomy: z.object({ capturedAt: z.string(), source: z.string() }),
+  siteUrl: z.string().describe("gameuidatabase.com, where these filters come from."),
   dimensions: z
     .array(
       z.object({
@@ -118,7 +120,10 @@ export function registerListFiltersTool(server: McpServer, ctx: ServerContext): 
     withToolErrors(async ({ dimension, query, resolve }) => {
       const taxonomy = await ctx.taxonomy.get();
       const dim = dimension === undefined ? undefined : findDimension(taxonomy, dimension);
-      const out: Record<string, unknown> = { taxonomy: { capturedAt: taxonomy.capturedAt, source: taxonomy.source } };
+      const out: Record<string, unknown> = {
+        taxonomy: { capturedAt: taxonomy.capturedAt, source: taxonomy.source },
+        siteUrl: SITE_HOME,
+      };
       const text: string[] = [];
 
       if (resolve) {
@@ -145,6 +150,7 @@ export function registerListFiltersTool(server: McpServer, ctx: ServerContext): 
           text.push(formatOverview(taxonomy));
         }
       }
+      text.push(`Source: ${SITE_HOME} (unofficial MCP).`);
       return toolResult(text.join("\n\n"), out);
     }),
   );
