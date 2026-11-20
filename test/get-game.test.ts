@@ -1,0 +1,263 @@
+import { describe, expect, it } from "vitest";
+import { createTestServer } from "./support/harness.js";
+
+const SITE = "https://www.gameuidatabase.com";
+
+describe("get_game", () => {
+  it("returns Hades' context: year, platform, series, contributor, tags by dimension, related titles, footage", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("get_game", { gameId: 534 });
+
+    expect(res.isError, res.text).toBe(false);
+    const game = res.structuredContent;
+    expect(game).toMatchObject({
+      id: 534,
+      name: "Hades",
+      year: 2018,
+      platform: { id: 1, name: "Console & PC" },
+      series: { id: 167, name: "Hades" },
+      contributor: { name: "Travis Luckenbaugh", url: "https://www.x.com/TL_84" },
+      youtubeUrl: "https://www.youtube.com/watch?v=CuxhFFCJzIU",
+      headerImageUrl: `${SITE}/uploads/Hades01242021-120222-29319.jpg`,
+      url: `${SITE}/gameData.php?id=534`,
+    });
+    expect(game.tags).toEqual({
+      controls_display: [
+        { id: 80, name: "Gamepad" },
+        { id: 86, name: "Switch / WiiU" },
+        { id: 92, name: "Widescreen" },
+      ],
+      genre: [
+        { id: 15, name: "Action" },
+        { id: 13, name: "Roguelike" },
+      ],
+      game_aesthetic: [{ id: 20, name: "2D Art" }],
+      camera: [{ id: 43, name: "Top-Down" }],
+      theme: [
+        { id: 54, name: "Ancient Greece" },
+        { id: 72, name: "Underworld" },
+      ],
+      ui_style: [
+        { id: 106, name: "Hand Drawn/Painted" },
+        { id: 102, name: "Skeuomorphic" },
+      ],
+    });
+    expect(game.related).toHaveLength(15);
+    expect(game.related[0]).toEqual({
+      id: 1549,
+      name: "Cult of the Lamb",
+      logoUrl: `${SITE}/uploads/logo/CultoftheLamb_Logo_10182022-105553.jpg`,
+      url: `${SITE}/gameData.php?id=1549`,
+    });
+    expect(game.related).toContainEqual(expect.objectContaining({ id: 2192, name: "Hades II" }));
+    // The page's JSON-LD block is a hard-coded template for another game.
+    expect(JSON.stringify(game)).not.toContain("Piece by Piece");
+    expect(res.text).not.toContain("Piece by Piece");
+    expect(res.text).toContain("Hades (2018)");
+    expect(res.text).toContain(`${SITE}/gameData.php?id=534`);
+    // Overview only: the HUD and video tabs are separate fetches (not part of this call).
+    expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=534`]);
+  });
+
+  it("groups Hades' Overview screens under the site's sections, with screen types from the buttons", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("get_game", { gameId: 534 });
+
+    expect(res.isError, res.text).toBe(false);
+    const { sections, screenCount } = res.structuredContent;
+    expect(sections.map((s: any) => [s.title, s.screens.length])).toEqual([
+      ["Title and Settings", 5],
+      ["Modals and Text", 5],
+      ["Game States", 5],
+      ["Stats and Resources", 9],
+      ["Information & Extras", 12],
+      ["HUD and Overlays", 14],
+    ]);
+    expect(screenCount).toBe(50);
+    expect(sections[0].screens[0]).toEqual({
+      imageId: 19649,
+      sections: ["Title and Settings"],
+      screenTypes: [
+        { id: 1, name: "Title Screen" },
+        { id: 2, name: "Mode & Screen Select" },
+      ],
+      thumbUrl: `${SITE}/uploads/Hades01242021-120214-69013_thumb.jpg`,
+      imageUrl: `${SITE}/uploads/Hades01242021-120214-69013.jpg`,
+      width: 1920,
+      height: 1080,
+      isVideo: false,
+      permalink: `${SITE}/gameData.php?id=534&autoload=19649`,
+    });
+    expect(sections[0].screens[1]).toMatchObject({ imageId: 19650, screenTypes: [{ id: 22, name: "Load/Save" }] });
+    expect(res.text).toContain("## Title and Settings (5)");
+    expect(res.text).toContain("- 19649: Title Screen, Mode & Screen Select");
+  });
+
+  it("returns a screen shown in several sections once, listing all its sections and merged screen types", async () => {
+    const h = await createTestServer();
+
+    // A Hat in Time: 43 Overview cards for 37 unique image IDs.
+    const res = await h.callTool("get_game", { gameId: 75 });
+
+    expect(res.isError, res.text).toBe(false);
+    const { sections, screenCount } = res.structuredContent;
+    const screens = sections.flatMap((s: any) => s.screens);
+    const repeats = sections.flatMap((s: any) => s.repeats);
+    expect(screenCount).toBe(37);
+    expect(screens).toHaveLength(37);
+    expect(new Set(screens.map((s: any) => s.imageId)).size).toBe(37);
+    expect(repeats).toHaveLength(6);
+
+    const dialogue = screens.find((s: any) => s.imageId === 680);
+    expect(dialogue).toMatchObject({
+      sections: ["Modals and Text", "HUD and Overlays"],
+      screenTypes: [
+        { id: 162, name: "Dialogue & Speech" },
+        { id: 133, name: "Player Vitals" },
+        { id: 139, name: "Collection Counters" },
+      ],
+      isVideo: false,
+    });
+    const modals = sections.find((s: any) => s.title === "Modals and Text");
+    const hud = sections.find((s: any) => s.title === "HUD and Overlays");
+    expect(modals.screens.map((s: any) => s.imageId)).toContain(680);
+    expect(hud.screens.map((s: any) => s.imageId)).not.toContain(680);
+    expect(hud.repeats).toContainEqual({
+      imageId: 680,
+      screenTypes: [
+        { id: 133, name: "Player Vitals" },
+        { id: 139, name: "Collection Counters" },
+      ],
+    });
+
+    // A video appearing in three sections, at different points of the video.
+    const loading = screens.find((s: any) => s.imageId === 79368);
+    expect(loading.sections).toEqual(["Title and Settings", "Game States", "HUD and Overlays"]);
+    expect(loading.screenTypes.map((t: any) => t.id)).toEqual([3, 52, 54, 159]);
+    expect(loading.timestamp).toBe(24.764902);
+    expect(hud.repeats).toContainEqual({
+      imageId: 79368,
+      screenTypes: [{ id: 159, name: "Notification: Tutorials & Hints" }],
+      timestamp: 1.348769,
+    });
+  });
+
+  it("resolves every Overview image ID through the image registry, with URLs, size and game", async () => {
+    const h = await createTestServer();
+
+    // get_game builds its screens by reading each image ID back from the registry.
+    const res = await h.callTool("get_game", { gameId: 534 });
+
+    expect(res.isError, res.text).toBe(false);
+    const screens = res.structuredContent.sections.flatMap((s: any) => s.screens);
+    expect(screens).toHaveLength(50);
+    for (const s of screens) {
+      expect(s.thumbUrl).toMatch(/^https:\/\/www\.gameuidatabase\.com\/uploads\/Hades[\w-]+_thumb\.jpg$/);
+      expect(s.imageUrl).toBe(s.thumbUrl.replace("_thumb.jpg", ".jpg"));
+      expect(s).toMatchObject({ width: 1920, height: 1080, isVideo: false });
+      expect(s.permalink).toBe(`${SITE}/gameData.php?id=534&autoload=${s.imageId}`);
+      expect(s.screenTypes.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("marks Overview videos with their MP4 and uses the poster frame as the image, never the MP4", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("get_game", { gameId: 75 });
+
+    expect(res.isError, res.text).toBe(false);
+    const screens = res.structuredContent.sections.flatMap((s: any) => s.screens);
+    const poster = `${SITE}/uploads/video/A-Hat-in-Time07202024-111452-17964_thumb.jpg`;
+    expect(screens.find((s: any) => s.imageId === 79362)).toMatchObject({
+      isVideo: true,
+      videoUrl: `${SITE}/uploads/video/A-Hat-in-Time07202024-111452-17964.mp4`,
+      thumbUrl: poster,
+      imageUrl: poster,
+      permalink: `${SITE}/gameData.php?id=75&autoload=79362`,
+    });
+    for (const s of screens) expect(s.imageUrl).not.toMatch(/\.mp4$/);
+    expect(res.text).toMatch(/- 79362 \[video\]: Title Screen/);
+  });
+
+  it("names image-only age-rating badges from the page's own filter menu", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("get_game", { gameId: 75 });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.tags.age_rating).toEqual([
+      { id: 32, name: "ESRB Teen" },
+      { id: 37, name: "PEGI 7" },
+    ]);
+    expect(res.structuredContent.series).toBeUndefined();
+    expect(res.structuredContent.contributor).toBeUndefined();
+  });
+
+  it("decodes HTML entities in the game name", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("get_game", { gameId: 2600 });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent).toMatchObject({ name: "Queen's Domain", year: 2026, screenCount: 32 });
+  });
+
+  describe("failures", () => {
+    const HADES = `${SITE}/gameData.php?id=534`;
+
+    it("reports a nonexistent game ID as a clear error without following the redirect", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 999999 });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain("no game with ID 999999");
+      expect(res.text).toMatch(/search/);
+      expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=999999`]);
+    });
+
+    it("reports an unexpected redirect as an HTTP error, not as a missing game", async () => {
+      const h = await createTestServer();
+      h.site.enqueue(HADES, { status: 301, headers: { location: "https://example.com/elsewhere" }, body: "" });
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain("HTTP 301");
+      expect(res.text).not.toContain("no game with ID");
+    });
+
+    it("rejects a non-integer game ID as invalid input", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: "hades" });
+
+      expect(res.isError).toBe(true);
+      expect(h.site.requests).toEqual([]);
+    });
+
+    it("turns a page without a game title into a markup error naming the URL", async () => {
+      const h = await createTestServer();
+      h.site.alter(HADES, (html) => html.replaceAll("heading3", "headingX"));
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain(HADES);
+      expect(res.text).toMatch(/markup/i);
+    });
+
+    it("turns an Overview card without an image ID into a markup error, not a silently shorter list", async () => {
+      const h = await createTestServer();
+      h.site.alter(HADES, (html) => html.replace('data-imageid="19649"', ""));
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain(HADES);
+      expect(res.text).toMatch(/markup/i);
+    });
+  });
+});

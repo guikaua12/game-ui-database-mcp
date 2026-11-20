@@ -56,6 +56,42 @@ export class NetworkError extends ToolFacingError {
   }
 }
 
+/**
+ * The site kept answering 429/503 after the scheduler's retries, or asked for a
+ * longer wait (Retry-After) than a tool call can afford.
+ */
+export class RateLimitedError extends ToolFacingError {
+  constructor(
+    readonly url: string,
+    readonly status: number,
+    readonly attempts: number,
+    /** The site's requested wait, when it was too long to honour. */
+    readonly retryAfterMs?: number,
+  ) {
+    const why =
+      retryAfterMs !== undefined
+        ? `it asked to wait ${Math.ceil(retryAfterMs / 1000)} s before retrying`
+        : `still refused after ${attempts} attempts with backoff`;
+    super(
+      `gameuidatabase.com is rate-limiting this client (HTTP ${status}) for ${url}: ${why}. ` +
+        `Please slow down and try again in a minute or two.`,
+    );
+  }
+}
+
+/** No game with this ID on the site (the site redirects unknown IDs to its homepage). */
+export class UnknownGameError extends ToolFacingError {
+  constructor(
+    readonly gameId: number,
+    readonly url: string,
+  ) {
+    super(
+      `There is no game with ID ${gameId} on gameuidatabase.com (${url} redirects to the homepage). ` +
+        `Game IDs are sparse; use the search tool to find a game's ID by name.`,
+    );
+  }
+}
+
 /** A filter value offered to the model in an ambiguity or unknown-name error. */
 export interface FilterCandidate {
   dimension: string;
