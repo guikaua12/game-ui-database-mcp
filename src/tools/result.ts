@@ -28,13 +28,25 @@ export function cachedToolResult(
   structuredContent: Record<string, unknown>,
   fetcher: SiteFetcher,
 ): CallToolResult {
-  const stale = fetcher.stale;
+  const stale = staleNotice(fetcher);
   if (!stale) return toolResult(text, structuredContent);
+  return toolResult(`${text}\n\n${stale.note}`, { ...structuredContent, ...stale.fields });
+}
+
+/**
+ * For tools that build their own result (e.g. image content): what to add when the
+ * per-call fetcher served stale data, else `undefined`.
+ */
+export function staleNotice(
+  fetcher: SiteFetcher,
+): { note: string; fields: { stale: true; fetchedAt: string } } | undefined {
+  const stale = fetcher.stale;
+  if (!stale) return undefined;
   const fetchedAt = new Date(stale.fetchedAt).toISOString();
   const note =
     `Note: STALE data. gameuidatabase.com could not answer just now (${stale.reason}), ` +
     `so this is the cached copy fetched at ${fetchedAt}.`;
-  return toolResult(`${text}\n\n${note}`, { ...structuredContent, stale: true, fetchedAt });
+  return { note, fields: { stale: true, fetchedAt } };
 }
 
 /** The one mapping from thrown errors to MCP `isError` results. */

@@ -1,6 +1,6 @@
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
-import { dimensionOfTag } from "../taxonomy/tag-dimensions.js";
+import type { Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SiteFetcher } from "./fetcher.js";
 import { SITE_ORIGIN, absoluteUrl, gameUrl, listingLink } from "./urls.js";
 
@@ -59,14 +59,15 @@ export function searchEndpoint(query: string): string {
   return `${SITE_ORIGIN}/search.php?t=${encodeURIComponent(query)}`;
 }
 
-export async function searchSite(fetcher: SiteFetcher, rawQuery: string): Promise<SearchResult> {
+/** `taxonomy` labels filter rows with their dimension (the site does not say which). */
+export async function searchSite(fetcher: SiteFetcher, taxonomy: Taxonomy, rawQuery: string): Promise<SearchResult> {
   const query = normaliseSearchQuery(rawQuery);
   const url = searchEndpoint(query);
   return fetcher.cached("search", url, async () => {
     const res = await fetcher.getPage(url);
     // Hex queries currently answer HTTP 500 after printing their colour rows; accept any
     // body that parses as search results (and cache it like any result), reject other non-200s.
-    const parsed = parseSearchHtml(res.body, url, query, res.status === 200);
+    const parsed = parseSearchHtml(res.body, url, query, res.status === 200, taxonomy);
     if (!parsed) throw new SiteHttpError(url, res.status);
     return parsed;
   });
@@ -76,7 +77,13 @@ export async function searchSite(fetcher: SiteFetcher, rawQuery: string): Promis
  * Returns null when a non-200 body has no search rows (caller reports the HTTP error).
  * Throws ParseError when a 200 body does not look like search results at all.
  */
-function parseSearchHtml(html: string, url: string, query: string, ok: boolean): SearchResult | null {
+function parseSearchHtml(
+  html: string,
+  url: string,
+  query: string,
+  ok: boolean,
+  taxonomy: Taxonomy,
+): SearchResult | null {
   const root = parse(html);
   const rows = root.querySelectorAll("div.search_result");
   const container = root.querySelector(".search_results_ajax");
@@ -129,7 +136,7 @@ function parseSearchHtml(html: string, url: string, query: string, ok: boolean):
       result.screenTypes.push({ id, name, url: listingLink(1, `scrn=${id}`) });
     } else if (subLabel === "SCREEN FILTER") {
       const id = intParam(params, "tag", url);
-      result.filters.push({ dimension: dimensionOfTag(id) ?? "unknown", id, name, url: listingLink(1, `tag=${id}`) });
+      result.filters.push({ dimension: taxonomy.tagDimension(id) ?? "unknown", id, name, url: listingLink(1, `tag=${id}`) });
     } else if (subLabel === "HEX CODE" || subLabel === "GROUP") {
       const hexFilter = params.get("hex");
       if (!hexFilter) throw new ParseError(url, `a ${subLabel} row has no hex= link`);

@@ -10,7 +10,6 @@ import path from "node:path";
 import { describe, expect, it, onTestFinished } from "vitest";
 import { responses } from "./support/fake-site.js";
 import { createTestServer, type TestServer } from "./support/harness.js";
-import { IMAGE_LOOKUP_TOOL, IMAGE_PROBE_TOOL, registerImageProbeTool } from "./support/image-probe.js";
 
 const SITE = "https://www.gameuidatabase.com";
 const HADES = `${SITE}/search.php?t=Hades`;
@@ -340,13 +339,15 @@ describe("concurrent calls", () => {
   });
 });
 
-/** Images go through the test-only image probe until #4's view_screenshots exists. */
-describe("images", () => {
+describe("images (view_screenshots)", () => {
   const THUMB = `${SITE}/uploads/Hades01242021-120214-69013_thumb.jpg`;
   const probe = (n: number) => `${SITE}/uploads/Probe${n}_thumb.jpg`;
+  const view = (h: TestServer, images: (number | string)[]) => h.callTool("view_screenshots", { images });
+  const sizes = (res: { images: { data: string }[] }) => res.images.map((i) => Buffer.from(i.data, "base64").length);
 
+  /** Real recorded thumbnail bytes, served under distinct /uploads/ URLs. */
   async function serverServingThumbs(env: Record<string, string> = {}) {
-    const h = await createTestServer({ extraTools: registerImageProbeTool, env });
+    const h = await createTestServer({ env });
     const bytes = h.site.fixture(THUMB).body;
     h.site.always(/\/uploads\/Probe\d_thumb\.jpg$/, responses.ok(bytes, "image/jpeg"));
     return { h, size: bytes.length };
@@ -355,35 +356,54 @@ describe("images", () => {
   it("downloads an image once, also across a restart, and again after 30 days", async () => {
     const { h, size } = await serverServingThumbs();
 
-    const first = await h.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
+    const first = await view(h, [probe(0)]);
     h.clock.advance(29 * DAY);
     const h2 = await h.restart();
-    const second = await h2.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
+    const second = await view(h2, [probe(0)]);
     expect(h.site.requests).toHaveLength(1);
     h.clock.advance(2 * DAY);
-    const third = await h2.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
+    const third = await view(h2, [probe(0)]);
 
-    for (const res of [first, second, third]) expect(res.structuredContent.bytes).toEqual([size]);
+    for (const res of [first, second, third]) {
+      expect(res.isError, res.text).toBe(false);
+      expect(sizes(res)).toEqual([size]);
+      expect(res.images[0]!.mimeType).toBe("image/jpeg");
+    }
     expect(h.site.requests).toHaveLength(2);
   });
 
   it("serves an expired image marked stale when the site is unreachable", async () => {
     const { h, size } = await serverServingThumbs();
-    await h.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
+    await view(h, [probe(0)]);
     h.clock.advance(31 * DAY);
     h.site.always(probe(0), responses.networkError("ECONNREFUSED"));
 
-    const res = await h.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
+    const res = await view(h, [probe(0)]);
 
     expect(res.isError, res.text).toBe(false);
-    expect(res.structuredContent).toMatchObject({ bytes: [size], stale: true });
+    expect(sizes(res)).toEqual([size]);
+    expect(res.structuredContent).toMatchObject({ stale: true });
+    expect(res.text).toMatch(/stale/i);
+  });
+
+  it("does not keep a non-image answer", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(probe(0), responses.html("<html><body>not an image</body></html>"));
+    h.site.always(probe(0), responses.ok(h.site.fixture(THUMB).body, "image/jpeg"));
+
+    const bad = await view(h, [probe(0)]);
+    const good = await view(h, [probe(0)]);
+
+    expect(bad.isError).toBe(true);
+    expect(good.isError, good.text).toBe(false);
+    expect(h.site.requests).toHaveLength(2);
   });
 
   it("removes the least recently used entries first once GAMEUI_CACHE_MAX_MB is exceeded", async () => {
     // Room for two thumbnails (plus their small sidecars), not three.
     const bytes = (await serverServingThumbs()).size;
     const { h } = await serverServingThumbs({ GAMEUI_CACHE_MAX_MB: String((2.5 * bytes) / (1024 * 1024)) });
-    const fetch = (n: number) => h.callTool(IMAGE_PROBE_TOOL, { urls: [probe(n)] });
+    const fetch = (n: number) => view(h, [probe(n)]);
 
     await fetch(0);
     await fetch(1);
@@ -401,74 +421,97 @@ describe("images", () => {
   it("GAMEUI_CACHE=off downloads every time and writes nothing", async () => {
     const { h } = await serverServingThumbs({ GAMEUI_CACHE: "off" });
 
-    await h.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
-    await h.callTool(IMAGE_PROBE_TOOL, { urls: [probe(0)] });
+    await view(h, [probe(0)]);
+    await view(h, [probe(0)]);
 
     expect(h.site.requests).toHaveLength(2);
     expect(fs.readdirSync(h.cacheDir)).toEqual([]);
   });
 });
 
-/**
- * Registry lookups go through the test-only lookup probe until #4's view_screenshots
- * exists ("an image ID from a previous server instance works in view_screenshots").
- */
 describe("image registry", () => {
-  const lookup = (h: TestServer, imageIds: number[]) => h.callTool(IMAGE_LOOKUP_TOOL, { imageIds });
+  const view = (h: TestServer, images: number[]) => h.callTool("view_screenshots", { images });
+  const UNKNOWN = /never seen|not seen|unknown|has not seen/i;
 
-  it("resolves image IDs seen by a previous server instance, without asking the site", async () => {
-    const h = await createTestServer({ extraTools: registerImageProbeTool });
+  it("lets view_screenshots resolve an image ID seen by a previous server instance", async () => {
+    const h = await createTestServer();
     const game = await h.callTool("get_game", { gameId: 534 });
     const screen = game.structuredContent.sections[0].screens[0];
 
     const h2 = await h.restart();
-    const res = await lookup(h2, [screen.imageId, 1]);
+    const res = await view(h2, [screen.imageId]);
 
-    expect(res.structuredContent.images).toEqual([
-      {
-        imageId: screen.imageId,
-        gameId: 534,
-        gameName: "Hades",
-        thumbUrl: screen.thumbUrl,
-        imageUrl: screen.imageUrl,
-        width: screen.width,
-        height: screen.height,
-        isVideo: false,
-        screenTypes: screen.screenTypes,
-      },
-      null,
-    ]);
-    expect(h.site.requests).toHaveLength(1);
+    expect(res.isError, res.text).toBe(false);
+    expect(res.images).toHaveLength(1);
+    expect(res.structuredContent.images[0]).toMatchObject({
+      imageId: screen.imageId,
+      gameId: 534,
+      gameName: "Hades",
+      url: screen.thumbUrl,
+      screenTypes: screen.screenTypes,
+      permalink: screen.permalink,
+    });
+    // The game page was not fetched again: the ID came from the registry on disk.
+    expect(h.site.requests.map((r) => r.url)).toEqual([HADES_GAME, screen.thumbUrl]);
   });
 
   it("sees images recorded meanwhile by another server sharing the cache folder", async () => {
-    const a = await createTestServer({ extraTools: registerImageProbeTool });
+    const a = await createTestServer();
     const b = await a.restart(); // running at the same time as `a`
-    expect((await lookup(b, [19649])).structuredContent.images).toEqual([null]);
+    const before = await view(b, [19649]);
+    expect(before.isError).toBe(true);
+    expect(before.text).toMatch(UNKNOWN);
 
     await a.callTool("get_game", { gameId: 534 });
+    const after = await view(b, [19649]);
 
-    expect((await lookup(b, [19649])).structuredContent.images[0]).toMatchObject({ imageId: 19649, gameId: 534 });
+    expect(after.isError, after.text).toBe(false);
+    expect(after.structuredContent.images[0]).toMatchObject({ imageId: 19649, gameId: 534 });
   });
 
   it("is kept in memory only with GAMEUI_CACHE=off", async () => {
-    const h = await createTestServer({ extraTools: registerImageProbeTool, env: { GAMEUI_CACHE: "off" } });
+    const h = await createTestServer({ env: { GAMEUI_CACHE: "off" } });
     await h.callTool("get_game", { gameId: 534 });
-    expect((await lookup(h, [19649])).structuredContent.images[0]).toMatchObject({ imageId: 19649 });
+    expect((await view(h, [19649])).isError).toBe(false);
 
-    const h2 = await h.restart();
+    const res = await view(await h.restart(), [19649]);
 
-    expect((await lookup(h2, [19649])).structuredContent.images).toEqual([null]);
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(UNKNOWN);
     expect(fs.readdirSync(h.cacheDir)).toEqual([]);
   });
 
   it("is not removed by the size cap", async () => {
-    const h = await createTestServer({ extraTools: registerImageProbeTool, env: { GAMEUI_CACHE_MAX_MB: "0.001" } });
+    const h = await createTestServer({ env: { GAMEUI_CACHE_MAX_MB: "0.001" } });
     await h.callTool("get_game", { gameId: 534 });
     await h.callTool("search", { query: "Hades" });
 
-    const res = await lookup(await h.restart(), [19649]);
+    const res = await view(await h.restart(), [19649]);
 
+    expect(res.isError, res.text).toBe(false);
     expect(res.structuredContent.images[0]).toMatchObject({ imageId: 19649, gameId: 534 });
+  });
+});
+
+describe("get_screenshot_details", () => {
+  const INSPECTOR = `${SITE}/galleryscript/inspector.php?id=19649`;
+
+  it("is cached for 24 hours, honours refresh: true and falls back to stale data", async () => {
+    const h = await createTestServer();
+
+    const first = await h.callTool("get_screenshot_details", { imageId: 19649 });
+    const cached = await (await h.restart()).callTool("get_screenshot_details", { imageId: 19649 });
+    expect(h.site.requestsTo(INSPECTOR)).toHaveLength(1);
+    await h.callTool("get_screenshot_details", { imageId: 19649, refresh: true });
+    expect(h.site.requestsTo(INSPECTOR)).toHaveLength(2);
+    h.clock.advance(25 * HOUR);
+    h.site.always(INSPECTOR, responses.serverError(502));
+    const stale = await h.callTool("get_screenshot_details", { imageId: 19649 });
+
+    expect(first.isError, first.text).toBe(false);
+    expect(cached.structuredContent).toEqual(first.structuredContent);
+    expect(stale.isError, stale.text).toBe(false);
+    expect(stale.structuredContent).toMatchObject({ ...first.structuredContent, stale: true });
+    expect(h.site.requestsTo(INSPECTOR)).toHaveLength(3);
   });
 });

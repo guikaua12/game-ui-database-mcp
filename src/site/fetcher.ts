@@ -189,8 +189,9 @@ export class SiteFetcher {
   }
 
   /**
-   * A binary file, HTTP 200 only. Site images (`/uploads/`) are cached by URL for 30
-   * days (`image`), with the same refresh and stale rules as `cached`.
+   * A binary file, HTTP 200 only. Site images (`/uploads/` answers with an `image/*`
+   * content type) are cached by URL for 30 days (`image`), with the same refresh and
+   * stale rules as `cached`.
    */
   async getBinary(url: string, opts?: RequestOptions): Promise<SiteResponse<Buffer>> {
     const fetch = async () => {
@@ -206,7 +207,10 @@ export class SiteFetcher {
       () => cache?.getBinary("image", url),
       async () => {
         const res = await fetch();
-        cache?.putBinary("image", url, { status: res.status, headers: cacheableHeaders(res.headers), body: res.body });
+        // Only real images: a page served under /uploads/ must not stick for 30 days.
+        if (res.headers["content-type"]?.toLowerCase().startsWith("image/")) {
+          cache?.putBinary("image", url, { status: res.status, headers: cacheableHeaders(res.headers), body: res.body });
+        }
         return res;
       },
     );

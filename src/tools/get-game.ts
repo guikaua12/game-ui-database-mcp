@@ -71,7 +71,7 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
     },
     withToolErrors(async ({ gameId, refresh }) => {
       const fetcher = ctx.fetcher.forCall({ refresh });
-      const game = await fetchGameOverview(fetcher, gameId);
+      const game = await fetchGameOverview(fetcher, await ctx.taxonomy.get(), gameId);
       ctx.images.record(game.images);
       const result = buildResult(game, ctx.images);
       return cachedToolResult(formatGame(result), { ...result }, fetcher);

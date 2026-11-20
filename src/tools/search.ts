@@ -48,7 +48,7 @@ export function registerSearchTool(server: McpServer, ctx: ServerContext): void 
     },
     withToolErrors(async ({ query, refresh }) => {
       const fetcher = ctx.fetcher.forCall({ refresh });
-      const result = await searchSite(fetcher, query);
+      const result = await searchSite(fetcher, await ctx.taxonomy.get(), query);
       return cachedToolResult(formatSearch(result), { ...result }, fetcher);
     }),
   );

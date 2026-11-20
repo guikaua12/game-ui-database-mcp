@@ -6,8 +6,12 @@ import { PersistentImageRegistry } from "./images/persistent-registry.js";
 import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
+import { bundledTaxonomyProvider } from "./taxonomy/provider.js";
 import { registerGetGameTool } from "./tools/get-game.js";
+import { registerGetScreenshotDetailsTool } from "./tools/get-screenshot-details.js";
+import { registerListFiltersTool } from "./tools/list-filters.js";
 import { registerSearchTool } from "./tools/search.js";
+import { registerViewScreenshotsTool } from "./tools/view-screenshots.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
 export type { ServerOptions } from "./context.js";
@@ -32,6 +36,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   const cache = cacheSettings.dir ? new DiskCache({ dir: cacheSettings.dir, clock, maxBytes: cacheSettings.maxBytes }) : null;
   const ctx: ServerContext = {
     fetcher: new SiteFetcher({ transport, clock, sleep, cache }),
+    taxonomy: bundledTaxonomyProvider(),
     clock,
     sleep,
     cacheDir: cacheSettings.dir,
@@ -44,8 +49,9 @@ export function createServer(options: ServerOptions = {}): McpServer {
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
   registerGetGameTool(server, ctx);
-
-  options.extraTools?.(server, ctx);
+  registerViewScreenshotsTool(server, ctx);
+  registerGetScreenshotDetailsTool(server, ctx);
+  registerListFiltersTool(server, ctx);
 
   return server;
 }
