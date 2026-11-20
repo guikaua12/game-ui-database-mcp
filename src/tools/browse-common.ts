@@ -75,13 +75,12 @@ export interface ResolvedBrowse {
   applied(seriesNameFromPage?: string): AppliedFilter[];
 }
 
-/** Resolve every filter (names or IDs) and build the canonical listing query. */
-/** `fetcher`: the tool call's `ctx.fetcher.forCall({ refresh })` (a series name is looked up with search). */
-export async function resolveBrowse(
-  ctx: ServerContext,
-  args: BrowseArgs,
-  fetcher: SiteFetcher = ctx.fetcher,
-): Promise<ResolvedBrowse> {
+/**
+ * Resolve every filter (names or IDs) and build the canonical listing query. `fetcher` is the
+ * tool call's `ctx.fetcher.forCall({ refresh })`: a series name or a hex colour is looked up on
+ * the site, and those lookups must honour the call's `refresh` and report stale data.
+ */
+export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs, fetcher: SiteFetcher): Promise<ResolvedBrowse> {
   const screenTypes = args.screenType === undefined ? [] : [args.screenType].flat();
   const listedIds = screenTypes.flatMap((s) => (typeof s === "string" && /^\s*\d+(\s*,\s*\d+)+\s*$/.test(s) ? s.split(",") : [s]));
   if (listedIds.length > 1) {
