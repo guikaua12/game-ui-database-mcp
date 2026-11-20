@@ -191,6 +191,18 @@ describe("browse_screens", () => {
     ]);
   });
 
+  it("returns an empty listing (not an error) when nothing matches the screenshot text", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("browse_screens", { screenType: 71, text: "qxzjvwk zzqj" });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/?set=1&scrn=71&text=qxzjvwk%20zzqj`]);
+    expect(res.structuredContent).toMatchObject({ total: 0, items: [] });
+    expect(res.structuredContent.appliedFilters).toContainEqual({ dimension: "text", name: "qxzjvwk zzqj" });
+    expect(res.text).toContain("0 matches");
+  });
+
   it("follows the site's redirect to its canonical listing URL once", async () => {
     const h = await createTestServer();
     const sent = `${SITE}/?set=1&scrn=71&text=Respawn`;
