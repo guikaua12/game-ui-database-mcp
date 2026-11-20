@@ -57,7 +57,7 @@ describe("get_screenshot_details", () => {
 
   it("joins the game and permalink once get_game has shown the image", async () => {
     const h = await createTestServer();
-    await h.callTool("get_game", { gameId: 534 });
+    await h.callTool("get_game", { gameId: 534, include: ["overview"] });
 
     const res = await h.callTool("get_screenshot_details", { imageId: 19649 });
 

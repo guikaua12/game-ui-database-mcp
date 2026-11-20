@@ -14,6 +14,8 @@ import { createTestServer, type TestServer } from "./support/harness.js";
 const SITE = "https://www.gameuidatabase.com";
 const HADES = `${SITE}/search.php?t=Hades`;
 const HADES_GAME = `${SITE}/gameData.php?id=534`;
+/** get_game's default fetches: the game page, then its HUD and video tabs. */
+const HADES_GAME_PAGES = [HADES_GAME, `${SITE}/gameData_HUD.php?id=534&t=`, `${SITE}/gameData_video.php?id=534&t=`];
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 
@@ -44,7 +46,21 @@ describe("repeat calls", () => {
     expect(first.isError, first.text).toBe(false);
     expect(second.structuredContent).toEqual(first.structuredContent);
     expect(third.structuredContent).toEqual(first.structuredContent);
-    expect(h.site.requests.map((r) => r.url)).toEqual([HADES_GAME]);
+    expect(h.site.requests.map((r) => r.url)).toEqual(HADES_GAME_PAGES);
+  });
+
+  it("caches every get_game tab, videos included, across a restart", async () => {
+    const h = await createTestServer();
+
+    const first = await h.callTool("get_game", { gameId: 75 });
+    const again = await (await h.restart()).callTool("get_game", { gameId: 75 });
+
+    expect(first.isError, first.text).toBe(false);
+    expect(first.structuredContent.videos.length).toBeGreaterThan(0);
+    expect(first.structuredContent.hud.length).toBeGreaterThan(0);
+    expect(again.structuredContent).toEqual(first.structuredContent);
+    expect(again.text).toBe(first.text);
+    expect(h.site.requests).toHaveLength(3);
   });
 
   it("answers a cache hit without waiting for the page spacing", async () => {
@@ -80,12 +96,12 @@ describe("expiry", () => {
     await h.callTool("get_game", { gameId: 534 });
     h.clock.advance(6 * DAY);
     await h.callTool("get_game", { gameId: 534 });
-    expect(h.site.requests).toHaveLength(1);
+    expect(h.site.requests).toHaveLength(3);
 
     h.clock.advance(2 * DAY);
     await h.callTool("get_game", { gameId: 534 });
 
-    expect(h.site.requests.map((r) => r.url)).toEqual([HADES_GAME, HADES_GAME]);
+    expect(h.site.requests.map((r) => r.url)).toEqual([...HADES_GAME_PAGES, ...HADES_GAME_PAGES]);
   });
 });
 
@@ -128,6 +144,21 @@ describe("stale fallback", () => {
     expect(res.isError, res.text).toBe(false);
     expect(res.structuredContent).toEqual({ ...fresh.structuredContent, stale: true, fetchedAt: FETCHED_AT });
     expect(res.text).toMatch(/stale/i);
+  });
+
+  it("marks get_game stale when only one of its tabs had to come from the expired cache", async () => {
+    const h = await createTestServer();
+    const fresh = await h.callTool("get_game", { gameId: 534 });
+    h.clock.advance(8 * DAY);
+    h.site.always(HADES_GAME_PAGES[2]!, responses.serviceUnavailable());
+
+    const res = await h.callTool("get_game", { gameId: 534 });
+
+    expect(res.isError, res.text).toBe(false);
+    // fetchedAt: when that tab was fetched (a few page gaps after the game page).
+    expect(res.structuredContent).toEqual({ ...fresh.structuredContent, stale: true, fetchedAt: expect.any(String) });
+    expect(Date.parse(res.structuredContent.fetchedAt)).toBeLessThan(h.clock.now() - 7 * DAY);
+    expect(h.site.requestsTo(HADES_GAME)).toHaveLength(2);
   });
 
   it("asks the site again on the next call, and drops the stale marker once it answers", async () => {
@@ -255,7 +286,13 @@ describe("cache location and GAMEUI_CACHE=off", () => {
     await h2.callTool("search", { query: "Hades" });
 
     expect(again.isError, again.text).toBe(false);
-    expect(h.site.requests.map((r) => r.url)).toEqual([HADES, HADES, HADES_GAME, HADES_GAME, HADES]);
+    expect(h.site.requests.map((r) => r.url)).toEqual([
+      HADES,
+      HADES,
+      ...HADES_GAME_PAGES,
+      ...HADES_GAME_PAGES,
+      HADES,
+    ]);
     expect(fs.readdirSync(h.cacheDir).length).toBeGreaterThan(0); // the cache-on restart wrote
   });
 
@@ -299,7 +336,7 @@ describe("cache location and GAMEUI_CACHE=off", () => {
 
     expect(search.isError, search.text).toBe(false);
     expect(game.structuredContent).toEqual(fresh.structuredContent);
-    expect(h.site.requests.map((r) => r.url)).toEqual([HADES, HADES_GAME, HADES, HADES_GAME]);
+    expect(h.site.requests.map((r) => r.url)).toEqual([HADES, ...HADES_GAME_PAGES, HADES, ...HADES_GAME_PAGES]);
   });
 
   it.runIf(process.platform === "win32")("defaults to %LOCALAPPDATA%\\game-ui-database-mcp\\Cache", async () => {
@@ -464,7 +501,7 @@ describe("image registry", () => {
       permalink: screen.permalink,
     });
     // The game page was not fetched again: the ID came from the registry on disk.
-    expect(h.site.requests.map((r) => r.url)).toEqual([HADES_GAME, screen.thumbUrl]);
+    expect(h.site.requests.map((r) => r.url)).toEqual([...HADES_GAME_PAGES, screen.thumbUrl]);
   });
 
   it("sees images recorded meanwhile by another server sharing the cache folder", async () => {
