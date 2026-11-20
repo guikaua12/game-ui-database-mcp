@@ -2,6 +2,8 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ServerContext, ServerOptions } from "./context.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
+import { bundledTaxonomyProvider } from "./taxonomy/provider.js";
+import { registerListFiltersTool } from "./tools/list-filters.js";
 import { registerSearchTool } from "./tools/search.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
@@ -24,6 +26,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
   const ctx: ServerContext = {
     fetcher: new SiteFetcher({ transport, clock, sleep }),
+    taxonomy: bundledTaxonomyProvider(),
     clock,
     sleep,
     cacheDir: options.cacheDir ?? env.GAMEUI_CACHE_DIR,
@@ -34,6 +37,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
 
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
+  registerListFiltersTool(server, ctx);
 
   return server;
 }
