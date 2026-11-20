@@ -75,4 +75,114 @@ describe("live taxonomy refresh", () => {
       expect(res.text.replace(capturedAt, "DATE")).toBe(before[i]!.text.replace(_b.capturedAt, "DATE"));
     });
   });
+
+  it("keeps the refreshed taxonomy for 7 days, across restarts, then reads the homepage again", async () => {
+    const h = await createTestServer();
+    h.site.alter(HOME, (body) => body.replaceAll(MINIMAP, `${MINIMAP}
+    ${QUEST_BOARD}`));
+    await expireBundledTaxonomy(h);
+    await h.callTool("list_filters");
+
+    h.clock.advance(6 * DAY);
+    const h2 = await h.restart();
+    const resolved = await h2.callTool("list_filters", { resolve: { screenType: "quest board" } });
+    expect(resolved.structuredContent.resolved.screenType).toMatchObject({ id: 208, name: "Quest Board", known: true });
+    expect(h.site.requestsTo(HOME)).toHaveLength(1);
+
+    h.clock.advance(2 * DAY);
+    await h2.callTool("list_filters");
+    expect(h.site.requestsTo(HOME)).toHaveLength(2);
+  });
+
+  it("adds a new label of a known value as an alternative name", async () => {
+    const h = await createTestServer();
+    h.site.alter(HOME, (body) =>
+      body.replaceAll('href="index.php?&scrn=44">Pause</a>', 'href="index.php?&scrn=44">Pause Menu</a>'),
+    );
+    await expireBundledTaxonomy(h);
+
+    const res = await h.callTool("list_filters", { resolve: { screenType: "Pause Menu" } });
+    const old = await h.callTool("list_filters", { resolve: { screenType: "Pause" } });
+
+    expect(res.structuredContent.resolved.screenType).toMatchObject({ id: 44, name: "Pause", matchedBy: "alias" });
+    expect(old.structuredContent.resolved.screenType).toMatchObject({ id: 44, matchedBy: "name" });
+  });
+});
+
+describe("refresh failures keep the bundled taxonomy", () => {
+  const failures = {
+    "a page without the filter menus": responses.html("<html><body><h1>Down for maintenance</h1></body></html>"),
+    "implausibly few values": (() => ({ alter: (body: string) => body.replace(/scrn=\d+/g, "scrn=") }))(),
+    "a Cloudflare challenge": responses.challenge(),
+    "a network error": responses.networkError("ECONNRESET"),
+    "an HTTP 500": responses.serverError(500),
+  };
+
+  for (const [failure, response] of Object.entries(failures)) {
+    it(`returns the bundled taxonomy after ${failure}, logs it, and does not refetch on every call`, async () => {
+      const h = await createTestServer();
+      if ("alter" in response) h.site.alter(HOME, response.alter);
+      else h.site.always(HOME, response);
+      const bundled = await h.callTool("list_filters", { dimension: "screen_type" });
+      await expireBundledTaxonomy(h);
+
+      const res = await h.callTool("list_filters", { dimension: "screen_type" });
+      const again = await h.callTool("list_filters", { resolve: { screenType: "Minimap" } });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.structuredContent).toEqual(bundled.structuredContent);
+      expect(res.text).toBe(bundled.text);
+      expect(again.structuredContent.resolved.screenType).toMatchObject({ id: 135 });
+      expect(h.site.requestsTo(HOME)).toHaveLength(1);
+      expect(stderr).toHaveBeenCalledTimes(1);
+      expect(String(stderr.mock.calls[0]![0])).toMatch(/using the bundled snapshot/);
+    });
+  }
+
+  it("tries the homepage again 6 hours after a failure", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HOME, responses.networkError("ETIMEDOUT"));
+    h.site.alter(HOME, (body) => body.replaceAll(MINIMAP, `${MINIMAP}
+    ${QUEST_BOARD}`));
+    await expireBundledTaxonomy(h);
+    const failed = await h.callTool("list_filters", { query: "quest board" });
+
+    h.clock.advance(5 * HOUR);
+    await h.callTool("list_filters");
+    expect(h.site.requestsTo(HOME)).toHaveLength(1);
+    h.clock.advance(2 * HOUR);
+    const refreshed = await h.callTool("list_filters", { query: "quest board" });
+
+    expect(failed.structuredContent.matches).toEqual([]);
+    expect(refreshed.structuredContent.matches.map((m: any) => m.id)).toEqual([208]);
+    expect(h.site.requestsTo(HOME)).toHaveLength(2);
+  });
+
+  it("serves the expired homepage menus when the site is unreachable at the next refresh", async () => {
+    const h = await createTestServer();
+    h.site.alter(HOME, (body) => body.replaceAll(MINIMAP, `${MINIMAP}
+    ${QUEST_BOARD}`));
+    await expireBundledTaxonomy(h);
+    await h.callTool("list_filters");
+    h.clock.advance(8 * DAY);
+    h.site.always(HOME, responses.networkError("ECONNREFUSED"));
+
+    const res = await h.callTool("list_filters", { query: "quest board" });
+    await h.callTool("list_filters");
+
+    expect(res.structuredContent.matches.map((m: any) => m.id)).toEqual([208]);
+    expect(h.site.requestsTo(HOME)).toHaveLength(2);
+  });
+
+  it("lets browse tools resolve a refreshed value while the homepage request precedes the listing", async () => {
+    const h = await createTestServer();
+    h.site.alter(HOME, (body) => body.replaceAll(MINIMAP, `${MINIMAP}
+    ${QUEST_BOARD}`));
+    await expireBundledTaxonomy(h);
+
+    const res = await h.callTool("browse_screens", { screenType: "Inventory: Browse" });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(h.site.requests.map((r) => r.url)).toEqual([HOME, "https://www.gameuidatabase.com/?set=1&scrn=71"]);
+  });
 });
