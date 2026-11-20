@@ -20,6 +20,15 @@ describe("browse (live)", () => {
         imageUrl: expect.stringMatching(/^https:\/\/www\.gameuidatabase\.com\/uploads\/[^/]/),
       });
     }
+
+    // Page 2 through queryScreens.php (one more request).
+    const next = await h.callTool("browse_screens", { cursor: res.structuredContent.nextCursor });
+
+    expect(next.isError, next.text).toBe(false);
+    expect(next.structuredContent.items).toHaveLength(50);
+    const first = new Set(res.structuredContent.items.map((s: { imageId: number }) => s.imageId));
+    for (const s of next.structuredContent.items) expect(first.has(s.imageId)).toBe(false);
+    expect(next.structuredContent.nextCursor).toEqual(expect.any(String));
   });
 
   it("lists the games of a genre with logos", async () => {

@@ -122,6 +122,84 @@ describe("browse_games pagination", () => {
   });
 });
 
+describe("end of the list", () => {
+  it("handles an empty page past the end (the list shrank since page 1): no items, no cursor", async () => {
+    const h = await createTestServer();
+    // The site's real answer past the end: 200, no items, currScreen = the requested offset.
+    const pastEnd = h.site.fixture(CHAIN_NEXT(150));
+    h.site.always(CHAIN_NEXT(50), {
+      status: pastEnd.meta.status,
+      headers: { ...pastEnd.meta.headers },
+      body: pastEnd.body.toString("utf8"),
+    });
+
+    const p1 = await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] });
+    const p2 = await h.callTool("browse_screens", { cursor: p1.structuredContent.nextCursor });
+
+    expect(p2.isError, p2.text).toBe(false);
+    expect(p2.structuredContent.items).toEqual([]);
+    expect(p2.structuredContent.nextCursor).toBeNull();
+    expect(p2.text).toContain("End of the list.");
+  });
+
+  it("reports a later page without its offset as changed markup", async () => {
+    const h = await createTestServer();
+    h.site.alter(CHAIN_NEXT(50), (body) => body.replace(/var currScreen/g, "var renamed"));
+
+    const p1 = await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] });
+    const p2 = await h.callTool("browse_screens", { cursor: p1.structuredContent.nextCursor });
+
+    expect(p2.isError).toBe(true);
+    expect(p2.text).toMatch(/changed its markup/);
+  });
+});
+
+describe("cursor", () => {
+  it("rejects a malformed or modified cursor with a tool error, without asking the site", async () => {
+    const h = await createTestServer();
+    const cursor: string = (await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] })).structuredContent.nextCursor;
+    const mid = Math.floor(cursor.length / 3);
+    const flipped = cursor.slice(0, mid) + (cursor[mid] === "A" ? "B" : "A") + cursor.slice(mid + 1);
+    const requestsBefore = h.site.requests.length;
+
+    for (const bad of ["garbage", "e30", flipped, `x${cursor}`, cursor.slice(0, -1), `${cursor}.x`]) {
+      const res = await h.callTool("browse_screens", { cursor: bad });
+
+      expect(res.isError, bad).toBe(true);
+      expect(res.text).toMatch(/Invalid cursor/);
+    }
+    expect(h.site.requests).toHaveLength(requestsBefore);
+  });
+
+  it("still works after a server restart (it carries the whole query)", async () => {
+    const h = await createTestServer();
+    const cursor = (await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] })).structuredContent.nextCursor;
+
+    const h2 = await h.restart();
+    const res = await h2.callTool("browse_screens", { cursor });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.items).toHaveLength(50);
+    expect(h.site.requests.at(-1)!.url).toBe(CHAIN_NEXT(50));
+  });
+
+  it("rejects a browse_screens cursor in browse_games and the reverse", async () => {
+    const h = await createTestServer();
+    const screens = (await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] })).structuredContent.nextCursor;
+    const games = (await h.callTool("browse_games", {})).structuredContent.nextCursor;
+    const requestsBefore = h.site.requests.length;
+
+    const a = await h.callTool("browse_games", { cursor: screens });
+    const b = await h.callTool("browse_screens", { cursor: games });
+
+    expect(a.isError).toBe(true);
+    expect(a.text).toMatch(/belongs to browse_screens/);
+    expect(b.isError).toBe(true);
+    expect(b.text).toMatch(/belongs to browse_games/);
+    expect(h.site.requests).toHaveLength(requestsBefore);
+  });
+});
+
 describe("limit", () => {
   it("returns 10 items and a cursor that continues right after them, across the site's page boundary", async () => {
     const h = await createTestServer();

@@ -41,8 +41,8 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
         "Individual game UI screenshots and videos on gameuidatabase.com (unofficial), filtered by one screen " +
         "type plus any tags (AND), platform, series, on-screen text and sort. Filters take names or IDs " +
         "(list_filters shows them). Returns the total, 50 screens per call (image ID, game, image URLs, size, " +
-        "video flag, permalink), the filters as applied and nextCursor for the next 50 (`limit` returns fewer). Image IDs work with view_screenshots and " +
-        "get_screenshot_details.",
+        "video flag, permalink), the filters as applied and nextCursor for the next 50 (`limit` returns " +
+        "fewer). Image IDs work with view_screenshots and get_screenshot_details.",
       inputSchema: browseInputSchema,
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
