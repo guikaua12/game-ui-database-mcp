@@ -4,6 +4,8 @@ import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
 import { bundledTaxonomyProvider } from "./taxonomy/provider.js";
+import { registerBrowseGamesTool } from "./tools/browse-games.js";
+import { registerBrowseScreensTool } from "./tools/browse-screens.js";
 import { registerGetGameTool } from "./tools/get-game.js";
 import { registerListFiltersTool } from "./tools/list-filters.js";
 import { registerSearchTool } from "./tools/search.js";
@@ -42,6 +44,8 @@ export function createServer(options: ServerOptions = {}): McpServer {
   registerSearchTool(server, ctx);
   registerGetGameTool(server, ctx);
   registerListFiltersTool(server, ctx);
+  registerBrowseScreensTool(server, ctx);
+  registerBrowseGamesTool(server, ctx);
 
   options.extraTools?.(server, ctx);
 

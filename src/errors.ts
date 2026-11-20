@@ -137,3 +137,6 @@ export class UnknownFilterError extends ToolFacingError {
     );
   }
 }
+
+/** Tool arguments the schema accepts but the site cannot serve (e.g. two screen types). */
+export class InvalidArgumentError extends ToolFacingError {}
