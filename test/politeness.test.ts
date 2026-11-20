@@ -234,7 +234,10 @@ describe("image requests", () => {
  */
 describe("Cloudflare challenge", () => {
   const BLOCKED = /gameuidatabase\.com blocked this client \(Cloudflare challenge\)/;
-  const TOOLS: { tool: string; args: Record<string, unknown> }[] = [{ tool: "search", args: { query: "Hades" } }];
+  const TOOLS: { tool: string; args: Record<string, unknown> }[] = [
+    { tool: "search", args: { query: "Hades" } },
+    { tool: "get_game", args: { gameId: 534 } },
+  ];
 
   const variants = {
     "403 + cf-mitigated header": responses.challenge(),

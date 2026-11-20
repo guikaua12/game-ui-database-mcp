@@ -1,5 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { Clock, SiteFetcher, Sleep } from "./site/fetcher.js";
+import type { ImageRegistry } from "./images/registry.js";
 import type { SiteTransport } from "./site/transport.js";
 
 export type Env = Record<string, string | undefined>;
@@ -29,4 +30,6 @@ export interface ServerContext {
   sleep: Sleep;
   cacheDir: string | undefined;
   env: Env;
+  /** Image ID -> URLs, size, game, screen types; fed by every game page / listing parsed. */
+  images: ImageRegistry;
 }

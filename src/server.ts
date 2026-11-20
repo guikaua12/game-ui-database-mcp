@@ -1,7 +1,9 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { ServerContext, ServerOptions } from "./context.js";
+import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
+import { registerGetGameTool } from "./tools/get-game.js";
 import { registerSearchTool } from "./tools/search.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
@@ -28,12 +30,14 @@ export function createServer(options: ServerOptions = {}): McpServer {
     sleep,
     cacheDir: options.cacheDir ?? env.GAMEUI_CACHE_DIR,
     env,
+    images: new InMemoryImageRegistry(),
   };
 
   const server = new McpServer({ name: "game-ui-database-mcp", version: VERSION }, { instructions: INSTRUCTIONS });
 
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
+  registerGetGameTool(server, ctx);
 
   options.extraTools?.(server, ctx);
 

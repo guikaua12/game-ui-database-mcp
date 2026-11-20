@@ -78,3 +78,16 @@ export class RateLimitedError extends ToolFacingError {
     );
   }
 }
+
+/** No game with this ID on the site (the site redirects unknown IDs to its homepage). */
+export class UnknownGameError extends ToolFacingError {
+  constructor(
+    readonly gameId: number,
+    readonly url: string,
+  ) {
+    super(
+      `There is no game with ID ${gameId} on gameuidatabase.com (${url} redirects to the homepage). ` +
+        `Game IDs are sparse; use the search tool to find a game's ID by name.`,
+    );
+  }
+}
