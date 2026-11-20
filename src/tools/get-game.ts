@@ -69,7 +69,7 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async ({ gameId }) => {
-      const game = await fetchGameOverview(ctx.fetcher, gameId);
+      const game = await fetchGameOverview(ctx.fetcher, await ctx.taxonomy.get(), gameId);
       ctx.images.record(game.images);
       const result = buildResult(game, ctx.images);
       return toolResult(formatGame(result), { ...result });

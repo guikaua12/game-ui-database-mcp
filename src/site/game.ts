@@ -1,7 +1,7 @@
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError, UnknownGameError } from "../errors.js";
 import type { ImageRecord, ScreenTypeRef } from "../images/registry.js";
-import { dimensionOfTag } from "../taxonomy/tag-dimensions.js";
+import type { Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SiteFetcher } from "./fetcher.js";
 import { SITE_ORIGIN, absoluteUrl, gameUrl } from "./urls.js";
 
@@ -53,7 +53,12 @@ export function gamePageEndpoint(gameId: number): string {
   return gameUrl(gameId);
 }
 
-export async function fetchGameOverview(fetcher: SiteFetcher, gameId: number): Promise<GameOverview> {
+/** `taxonomy` names the dimension of tag badges the page does not label. */
+export async function fetchGameOverview(
+  fetcher: SiteFetcher,
+  taxonomy: Taxonomy,
+  gameId: number,
+): Promise<GameOverview> {
   const url = gamePageEndpoint(gameId);
   const res = await fetcher.getPage(url);
   // A nonexistent ID answers 302 -> index.php (never followed: /index.php is challenged).
@@ -61,7 +66,7 @@ export async function fetchGameOverview(fetcher: SiteFetcher, gameId: number): P
     throw new UnknownGameError(gameId, url);
   }
   if (res.status !== 200) throw new SiteHttpError(url, res.status);
-  return parseGamePage(res.body, gameId, url);
+  return parseGamePage(res.body, gameId, url, taxonomy);
 }
 
 /** True when a redirect points at the site's homepage (`index.php`, `/`). */
@@ -81,7 +86,7 @@ const BADGE_DIMENSIONS: Record<string, string> = {
   badge_6: "ui_style",
 };
 
-function parseGamePage(html: string, gameId: number, url: string): GameOverview {
+function parseGamePage(html: string, gameId: number, url: string, taxonomy: Taxonomy): GameOverview {
   const root = parse(html);
   const header = root.querySelector("#headerContent");
   const name = header?.querySelector("span.heading3")?.text.replace(/\s+/g, " ").trim();
@@ -123,7 +128,7 @@ function parseGamePage(html: string, gameId: number, url: string): GameOverview 
     game.contributor = { name: contributorName, ...(link ? { url: link } : {}) };
   }
 
-  game.tags = parseTags(root);
+  game.tags = parseTags(root, taxonomy);
   game.related = parseRelated(root);
 
   const youtubeSrc = root.querySelector("#content_youtube iframe")?.getAttribute("src") ?? "";
@@ -138,7 +143,8 @@ function parseGamePage(html: string, gameId: number, url: string): GameOverview 
   return game;
 }
 
-function parseTags(root: HTMLElement): Record<string, IdName[]> {
+function parseTags(root: HTMLElement, taxonomy: Taxonomy): Record<string, IdName[]> {
+  const dimensionOfTag = (id: number) => taxonomy.tagDimension(id);
   const container = root.querySelector(".gamedata_badgecontainer");
   const tags: Record<string, IdName[]> = {};
   if (!container) return tags;

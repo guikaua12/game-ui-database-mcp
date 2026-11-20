@@ -46,7 +46,7 @@ export function registerSearchTool(server: McpServer, ctx: ServerContext): void 
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async ({ query }) => {
-      const result = await searchSite(ctx.fetcher, query);
+      const result = await searchSite(ctx.fetcher, await ctx.taxonomy.get(), query);
       return toolResult(formatSearch(result), { ...result });
     }),
   );

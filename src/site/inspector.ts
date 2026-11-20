@@ -1,6 +1,6 @@
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
-import { dimensionOfTag } from "../taxonomy/tag-dimensions.js";
+import type { Taxonomy } from "../taxonomy/taxonomy.js";
 import type { SiteFetcher } from "./fetcher.js";
 import { SITE_ORIGIN, absoluteUrl } from "./urls.js";
 
@@ -22,6 +22,8 @@ export interface PaletteColour {
 
 export interface VisualTag {
   id: number;
+  /** The tag's filter name (from the taxonomy: the page itself names none), when known. */
+  name?: string;
   /** Taxonomy dimension of the tag (e.g. "ui_elements"), when known. */
   dimension?: string;
   description: string;
@@ -53,15 +55,22 @@ export function inspectorUrl(imageId: number): string {
   return `${SITE_ORIGIN}/galleryscript/inspector.php?id=${imageId}`;
 }
 
-/** `undefined` = the site has no image with this ID. */
-export async function fetchInspector(fetcher: SiteFetcher, imageId: number): Promise<InspectorDetails | undefined> {
+/**
+ * `undefined` = the site has no image with this ID. `taxonomy` names the visual-property
+ * tags (the page only links them by ID and describes them in a sentence).
+ */
+export async function fetchInspector(
+  fetcher: SiteFetcher,
+  taxonomy: Taxonomy,
+  imageId: number,
+): Promise<InspectorDetails | undefined> {
   const url = inspectorUrl(imageId);
   const res = await fetcher.getPage(url);
   if (res.status !== 200) throw new SiteHttpError(url, res.status);
-  return parseInspector(res.body, imageId, url);
+  return parseInspector(res.body, imageId, url, taxonomy);
 }
 
-function parseInspector(html: string, imageId: number, url: string): InspectorDetails | undefined {
+function parseInspector(html: string, imageId: number, url: string, taxonomy: Taxonomy): InspectorDetails | undefined {
   const root = parse(html);
   // Every real screen (still or video) has the screen-type container, possibly empty.
   // An unknown ID answers 200 with a still's page cut off right after the palette box opens.
@@ -76,7 +85,7 @@ function parseInspector(html: string, imageId: number, url: string): InspectorDe
     isVideo: !!root.querySelector(".alert .fa-film"),
     palette: parsePalette(root, url),
     ...parseHarmony(root),
-    visualTags: parseVisualTags(root),
+    visualTags: parseVisualTags(root, taxonomy),
     screenTypes: parseScreenTypes(root),
     text: parseText(root),
   };
@@ -113,14 +122,14 @@ function parseHarmony(root: HTMLElement): Pick<InspectorDetails, "harmony" | "ha
   return { ...(harmony ? { harmony } : {}), ...(description ? { harmonyDescription: description } : {}) };
 }
 
-function parseVisualTags(root: HTMLElement): VisualTag[] {
+function parseVisualTags(root: HTMLElement, taxonomy: Taxonomy): VisualTag[] {
   const tags: VisualTag[] = [];
   for (const el of root.querySelectorAll("#inspector_properties_data .inspectorlink")) {
     const id = numberParam(el.getAttribute("onclick"), "tag");
     const description = cleanText(el.querySelector("span"));
     if (id === undefined || tags.some((t) => t.id === id)) continue;
-    const dimension = dimensionOfTag(id);
-    tags.push({ id, ...(dimension ? { dimension } : {}), description });
+    const known = knownTag(taxonomy, id);
+    tags.push({ id, ...(known ? { name: known.name, dimension: known.dimension } : {}), description });
   }
   return tags;
 }
@@ -147,6 +156,15 @@ function parseText(root: HTMLElement): string {
     .map((line) => parse(line).text.replace(/\s+/g, " ").trim())
     .filter(Boolean)
     .join("\n");
+}
+
+function knownTag(taxonomy: Taxonomy, id: number): { name: string; dimension: string } | undefined {
+  try {
+    const tag = taxonomy.resolve(id, "tag");
+    return tag.known ? tag : undefined;
+  } catch {
+    return undefined; // an ID in several tag dimensions: leave it unnamed rather than guess
+  }
 }
 
 function cleanText(el: HTMLElement | null | undefined): string {

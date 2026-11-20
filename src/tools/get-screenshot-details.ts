@@ -30,6 +30,7 @@ const outputSchema = {
     .array(
       z.object({
         id: z.number().int().describe("Tag ID (browse filter tag=<id>)."),
+        name: z.string().optional().describe("The tag's filter name, e.g. 'List Menu'."),
         dimension: z.string().optional().describe("Taxonomy dimension of the tag, e.g. 'ui_elements'."),
         description: z.string(),
       }),
@@ -68,7 +69,7 @@ export function registerGetScreenshotDetailsTool(server: McpServer, ctx: ServerC
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async ({ imageId }) => {
-      const details = await fetchInspector(ctx.fetcher, imageId);
+      const details = await fetchInspector(ctx.fetcher, await ctx.taxonomy.get(), imageId);
       if (!details) throw new ImageNotOnSiteError(imageId, inspectorUrl(imageId));
       // The inspector page names no game: join it from what earlier tools recorded.
       const known = ctx.images.get(imageId);
@@ -97,7 +98,7 @@ function formatDetails(d: Result): string {
   }
   if (d.harmony) lines.push(`Harmony: ${d.harmony}${d.harmonyDescription ? ` (${d.harmonyDescription})` : ""}`);
   if (d.visualTags.length) {
-    lines.push("Visual properties:", ...d.visualTags.map((t) => `- ${t.description} [tag ${t.id}]`));
+    lines.push("Visual properties:", ...d.visualTags.map((t) => `- ${t.name ? `${t.name}: ` : ""}${t.description} [tag ${t.id}]`));
   }
   if (d.screenTypes.length) {
     lines.push(

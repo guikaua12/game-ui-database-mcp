@@ -24,7 +24,7 @@ describe("get_screenshot_details", () => {
     expect(details.harmony).toBe("Near-Tetradic");
     expect(details.harmonyDescription).toBe("Colours are on the corners of the colour wheel.");
     expect(details.visualTags).toEqual([
-      { id: 133, dimension: "ui_elements", description: "These menu elements are arranged in a list." },
+      { id: 133, name: "List Menu", dimension: "ui_elements", description: "These menu elements are arranged in a list." },
     ]);
     expect(details.screenTypes).toEqual([
       { id: 1, name: "Title Screen", description: "A small menu or button prompt, placed alongside the game's logo." },
@@ -85,9 +85,10 @@ describe("get_screenshot_details", () => {
     expect(details).toMatchObject({ imageId: 79362, isVideo: true, palette: [], text: "" });
     expect(details).not.toHaveProperty("harmony");
     expect(details.visualTags).toEqual([
-      { id: 220, dimension: "video_transition", description: "This video shows a menu being navigated." },
+      { id: 220, name: "Menu Navigation", dimension: "video_transition", description: "This video shows a menu being navigated." },
       {
         id: 238,
+        name: "Nav Cursor",
         dimension: "video_animation",
         description: "In gamepad-enabled menus, the navigational cursor is animated.",
       },
