@@ -142,7 +142,8 @@ export class RequestScheduler {
 
 function isImageUrl(url: string): boolean {
   try {
-    return new URL(url).pathname.startsWith("/uploads/");
+    // The site writes HUD crops as "//uploads/uxthumbs/...".
+    return /^\/+uploads\//.test(new URL(url).pathname);
   } catch {
     return false;
   }

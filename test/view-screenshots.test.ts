@@ -97,6 +97,92 @@ describe("view_screenshots", () => {
   });
 });
 
+describe("view_screenshots with URLs", () => {
+  it("shows a raw /uploads/ thumbnail URL without any prior lookup", async () => {
+    const h = await createTestServer();
+    const ashen = uploads("Ashen08302020-084024-44349_thumb.jpg");
+
+    const res = await h.callTool("view_screenshots", { images: [ashen] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.images).toEqual([{ data: base64Of(h, ashen), mimeType: "image/jpeg" }]);
+    expect(res.text).toContain(ashen);
+    expect(res.structuredContent.images).toEqual([{ url: ashen }]);
+    expect(h.site.requests.map((r) => r.url)).toEqual([ashen]);
+  });
+
+  it("labels a URL it has seen in get_game, and honours size for it", async () => {
+    const h = await createTestServer();
+    await hadesImageIds(h, []);
+
+    const res = await h.callTool("view_screenshots", { images: [HADES_THUMBS[0]], size: "full" });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.images).toEqual([
+      expect.objectContaining({ imageId: 19649, gameName: "Hades", url: uploads("Hades01242021-120214-69013.jpg") }),
+    ]);
+    expect(res.text).toContain(`${SITE}/gameData.php?id=534&autoload=19649`);
+  });
+
+  it("takes image IDs given as strings", async () => {
+    const h = await createTestServer();
+    await hadesImageIds(h, []);
+
+    const res = await h.callTool("view_screenshots", { images: ["19649"] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.images).toEqual([expect.objectContaining({ imageId: 19649, url: HADES_THUMBS[0] })]);
+  });
+
+  const notSiteImages = [
+    "https://example.com/uploads/Hades01242021-120214-69013_thumb.jpg",
+    "https://www.gameuidatabase.com.evil.example/uploads/x_thumb.jpg",
+    "https://www.gameuidatabase.com@evil.example/uploads/x_thumb.jpg",
+    "http://www.gameuidatabase.com/uploads/Hades01242021-120214-69013_thumb.jpg",
+    "https://www.gameuidatabase.com/gameData.php?id=534",
+    "https://www.gameuidatabase.com/uploads/../search.php?t=x",
+    "file:///etc/passwd",
+    "Hades title screen",
+  ];
+  for (const url of notSiteImages) {
+    it(`rejects ${url} without fetching anything`, async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("view_screenshots", { images: [uploads("Ashen08302020-084024-44349_thumb.jpg"), url] });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain("https://www.gameuidatabase.com/uploads/");
+      expect(h.site.requests).toEqual([]);
+    });
+  }
+
+  it("rejects an MP4 URL (it would download a whole video), pointing at the poster instead", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("view_screenshots", {
+      images: [uploads("video/A-Hat-in-Time07202024-111452-17964.mp4")],
+    });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(/poster/);
+    expect(h.site.requests).toEqual([]);
+  });
+
+  it("fetches HUD-crop URLs written with the site's double slash in the image lane", async () => {
+    const h = await createTestServer();
+    const crop = `${SITE}//uploads/uxthumbs/Hades_1.jpg`;
+    h.site.always(crop, responses.ok(h.site.fixture(HADES_THUMBS[0]!).body, "image/jpeg"));
+
+    await h.callTool("search", { query: "Hades" });
+    const res = await h.callTool("view_screenshots", { images: [crop] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.images).toHaveLength(1);
+    // No page spacing: the image did not wait behind the search request.
+    expect(h.clock.sleeps).toEqual([]);
+  });
+});
+
 /** Width and height from a JPEG's SOF marker. */
 function jpegSize(jpeg: Buffer): { width: number; height: number } {
   let at = 2;

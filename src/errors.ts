@@ -94,3 +94,16 @@ export class UnknownGameError extends ToolFacingError {
 
 /** The tool's arguments are invalid in a way its input schema cannot express. */
 export class InvalidArgumentsError extends ToolFacingError {}
+
+/** Image IDs this server has never seen: image URLs cannot be derived from an ID. */
+export class UnknownImageError extends ToolFacingError {
+  constructor(readonly imageIds: number[]) {
+    const ids = imageIds.join(", ");
+    super(
+      `Unknown image ID${imageIds.length > 1 ? "s" : ""} ${ids}: this server has not seen ` +
+        `${imageIds.length > 1 ? "them" : "it"} yet. Image IDs are learned from results, so browse screens or ` +
+        `call get_game first (for the game the image belongs to), then try again; or pass the image's ` +
+        `https://www.gameuidatabase.com/uploads/ URL instead.`,
+    );
+  }
+}
