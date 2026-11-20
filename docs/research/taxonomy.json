@@ -1,0 +1,3656 @@
+{
+ "platform": [
+  {
+   "id": 1,
+   "name": "PC & Console"
+  },
+  {
+   "id": 2,
+   "name": "Mobile & Tablet"
+  },
+  {
+   "id": 3,
+   "name": "Retro Handheld"
+  },
+  {
+   "id": 4,
+   "name": "Virtual Reality"
+  },
+  {
+   "id": 5,
+   "name": "Playdate"
+  }
+ ],
+ "genre": [
+  {
+   "id": 15,
+   "name": "Action"
+  },
+  {
+   "id": 14,
+   "name": "Card"
+  },
+  {
+   "id": 8,
+   "name": "Casual/Puzzle"
+  },
+  {
+   "id": 2,
+   "name": "Fighting"
+  },
+  {
+   "id": 3,
+   "name": "Flying"
+  },
+  {
+   "id": 17,
+   "name": "Free to Play"
+  },
+  {
+   "id": 31,
+   "name": "Management"
+  },
+  {
+   "id": 26,
+   "name": "Match 3 & Block"
+  },
+  {
+   "id": 6,
+   "name": "Music & Rhythm"
+  },
+  {
+   "id": 30,
+   "name": "Open World"
+  },
+  {
+   "id": 7,
+   "name": "Platformer"
+  },
+  {
+   "id": 27,
+   "name": "Point and Click"
+  },
+  {
+   "id": 4,
+   "name": "Racing"
+  },
+  {
+   "id": 13,
+   "name": "Roguelike"
+  },
+  {
+   "id": 9,
+   "name": "RPG"
+  },
+  {
+   "id": 1,
+   "name": "Shooter"
+  },
+  {
+   "id": 10,
+   "name": "Sport"
+  },
+  {
+   "id": 11,
+   "name": "Stealth"
+  },
+  {
+   "id": 12,
+   "name": "Strategy"
+  },
+  {
+   "id": 16,
+   "name": "Story/Novel"
+  },
+  {
+   "id": 18,
+   "name": "Survival"
+  },
+  {
+   "id": 19,
+   "name": "User Creation"
+  }
+ ],
+ "game_aesthetic": [
+  {
+   "id": 20,
+   "name": "2D Art"
+  },
+  {
+   "id": 22,
+   "name": "3D Realistic"
+  },
+  {
+   "id": 21,
+   "name": "3D Stylized"
+  },
+  {
+   "id": 24,
+   "name": "Low Poly"
+  },
+  {
+   "id": 25,
+   "name": "Retro"
+  }
+ ],
+ "camera": [
+  {
+   "id": 40,
+   "name": "First Person"
+  },
+  {
+   "id": 42,
+   "name": "Isometric/Grid"
+  },
+  {
+   "id": 44,
+   "name": "Side View"
+  },
+  {
+   "id": 41,
+   "name": "Third Person"
+  },
+  {
+   "id": 43,
+   "name": "Top Down"
+  }
+ ],
+ "theme": [
+  {
+   "id": 71,
+   "name": "Abstract"
+  },
+  {
+   "id": 54,
+   "name": "Ancient Greece"
+  },
+  {
+   "id": 60,
+   "name": "Asian"
+  },
+  {
+   "id": 61,
+   "name": "Cartoon"
+  },
+  {
+   "id": 50,
+   "name": "Criminal"
+  },
+  {
+   "id": 56,
+   "name": "Detective"
+  },
+  {
+   "id": 62,
+   "name": "Fantasy"
+  },
+  {
+   "id": 63,
+   "name": "Futuristic"
+  },
+  {
+   "id": 64,
+   "name": "Horror"
+  },
+  {
+   "id": 74,
+   "name": "Jungle & Ruins"
+  },
+  {
+   "id": 65,
+   "name": "Medieval"
+  },
+  {
+   "id": 98,
+   "name": "Paranormal"
+  },
+  {
+   "id": 66,
+   "name": "Pirate"
+  },
+  {
+   "id": 67,
+   "name": "Post-Apocalypse"
+  },
+  {
+   "id": 68,
+   "name": "Real World"
+  },
+  {
+   "id": 97,
+   "name": "Snowscape"
+  },
+  {
+   "id": 57,
+   "name": "Spy"
+  },
+  {
+   "id": 69,
+   "name": "Steampunk"
+  },
+  {
+   "id": 78,
+   "name": "Superhero"
+  },
+  {
+   "id": 72,
+   "name": "Underworld"
+  },
+  {
+   "id": 75,
+   "name": "Urban & City"
+  },
+  {
+   "id": 104,
+   "name": "Viking"
+  },
+  {
+   "id": 73,
+   "name": "War & Army"
+  },
+  {
+   "id": 70,
+   "name": "Western"
+  },
+  {
+   "id": 59,
+   "name": "Wholesome"
+  }
+ ],
+ "age_rating": [
+  {
+   "id": 28,
+   "name": "ESRB Everyone"
+  },
+  {
+   "id": 33,
+   "name": "ESRB Everyone 10+"
+  },
+  {
+   "id": 32,
+   "name": "ESRB Teen"
+  },
+  {
+   "id": 35,
+   "name": "ESRB Mature"
+  },
+  {
+   "id": 36,
+   "name": "PEGI 3"
+  },
+  {
+   "id": 37,
+   "name": "PEGI 7"
+  },
+  {
+   "id": 38,
+   "name": "PEGI 12"
+  },
+  {
+   "id": 39,
+   "name": "PEGI 16"
+  },
+  {
+   "id": 45,
+   "name": "PEGI 18"
+  }
+ ],
+ "ui_style": [
+  {
+   "id": 109,
+   "name": "Flat Styles (Combined)",
+   "note": "aggregate of all Flat styles (100,101,107,108?) - membership unverified"
+  },
+  {
+   "id": 102,
+   "name": "Skeuomorphic Styles",
+   "note": "labelled 'Skeuomorphic Styles' in menu, 'Skeuomorphic' on game badge"
+  },
+  {
+   "id": 105,
+   "name": "Art & Vector"
+  },
+  {
+   "id": 100,
+   "name": "Flat"
+  },
+  {
+   "id": 101,
+   "name": "Flat 2.0"
+  },
+  {
+   "id": 108,
+   "name": "Flat-Minimalist"
+  },
+  {
+   "id": 107,
+   "name": "Flat-Textured"
+  },
+  {
+   "id": 106,
+   "name": "Hand-Painted"
+  },
+  {
+   "id": 103,
+   "name": "Pixel"
+  }
+ ],
+ "ui_elements": [
+  {
+   "id": 120,
+   "name": "3D Space"
+  },
+  {
+   "id": 122,
+   "name": "Diegetic"
+  },
+  {
+   "id": 132,
+   "name": "Icons"
+  },
+  {
+   "id": 129,
+   "name": "Image Grid"
+  },
+  {
+   "id": 133,
+   "name": "List Menu"
+  },
+  {
+   "id": 130,
+   "name": "Radial Menu"
+  },
+  {
+   "id": 128,
+   "name": "Scroll Right"
+  },
+  {
+   "id": 127,
+   "name": "Side Menu"
+  },
+  {
+   "id": 131,
+   "name": "Tabs"
+  },
+  {
+   "id": 125,
+   "name": "Tile Menu"
+  },
+  {
+   "id": 136,
+   "name": "Tooltip"
+  }
+ ],
+ "shape_pattern": [
+  {
+   "id": 141,
+   "name": "Art Deco"
+  },
+  {
+   "id": 152,
+   "name": "Barcode & Tag"
+  },
+  {
+   "id": 154,
+   "name": "Blueprint/Chart"
+  },
+  {
+   "id": 155,
+   "name": "Border Pattern"
+  },
+  {
+   "id": 151,
+   "name": "Circles"
+  },
+  {
+   "id": 146,
+   "name": "Gothic"
+  },
+  {
+   "id": 145,
+   "name": "Halftone"
+  },
+  {
+   "id": 164,
+   "name": "Memphis"
+  },
+  {
+   "id": 168,
+   "name": "Nature"
+  },
+  {
+   "id": 148,
+   "name": "Nordic/Celtic"
+  },
+  {
+   "id": 143,
+   "name": "Ornate"
+  },
+  {
+   "id": 157,
+   "name": "Runes"
+  },
+  {
+   "id": 123,
+   "name": "Skew & Wonk"
+  },
+  {
+   "id": 150,
+   "name": "Stripes"
+  },
+  {
+   "id": 156,
+   "name": "Tiled Backdrop"
+  },
+  {
+   "id": 121,
+   "name": "Tilted"
+  },
+  {
+   "id": 144,
+   "name": "Tribal"
+  },
+  {
+   "id": 142,
+   "name": "Wavy Freehand"
+  }
+ ],
+ "material_texture": [
+  {
+   "id": 175,
+   "name": "Book & Folio"
+  },
+  {
+   "id": 169,
+   "name": "Brush Stroke"
+  },
+  {
+   "id": 170,
+   "name": "Distress"
+  },
+  {
+   "id": 171,
+   "name": "Glowing Edges"
+  },
+  {
+   "id": 166,
+   "name": "Grain/Noise"
+  },
+  {
+   "id": 163,
+   "name": "Grunge Brush"
+  },
+  {
+   "id": 176,
+   "name": "Linen & Textile"
+  },
+  {
+   "id": 162,
+   "name": "Metal Border"
+  },
+  {
+   "id": 160,
+   "name": "Paper"
+  },
+  {
+   "id": 149,
+   "name": "Pen & Pencil"
+  },
+  {
+   "id": 165,
+   "name": "Scanline/Grid"
+  },
+  {
+   "id": 172,
+   "name": "Splat"
+  },
+  {
+   "id": 167,
+   "name": "Stone"
+  },
+  {
+   "id": 161,
+   "name": "Wood"
+  }
+ ],
+ "video_transition": [
+  {
+   "id": 220,
+   "name": "Menu Navigation"
+  },
+  {
+   "id": null,
+   "name": "All Transitions",
+   "note": "menu link uses literal tag=X (placeholder, not a real ID)"
+  },
+  {
+   "id": 224,
+   "name": "Camera Pan"
+  },
+  {
+   "id": 226,
+   "name": "Cascade"
+  },
+  {
+   "id": 230,
+   "name": "Fade"
+  },
+  {
+   "id": 235,
+   "name": "Morph"
+  },
+  {
+   "id": 240,
+   "name": "Phase In & Out"
+  },
+  {
+   "id": 225,
+   "name": "Pop Up & Out"
+  },
+  {
+   "id": 221,
+   "name": "Screen Wipes"
+  },
+  {
+   "id": 223,
+   "name": "Sequence/Intro"
+  },
+  {
+   "id": 233,
+   "name": "Sideways Slide"
+  },
+  {
+   "id": 239,
+   "name": "Vertical Slide"
+  }
+ ],
+ "video_animation": [
+  {
+   "id": 231,
+   "name": "Backdrop"
+  },
+  {
+   "id": 222,
+   "name": "Panel Outline"
+  },
+  {
+   "id": 238,
+   "name": "Nav Cursor"
+  },
+  {
+   "id": 234,
+   "name": "VFX/Particles"
+  },
+  {
+   "id": 229,
+   "name": "Flicker & Distort"
+  },
+  {
+   "id": 236,
+   "name": "Parallax"
+  }
+ ],
+ "controls_display": [
+  {
+   "id": 80,
+   "name": "Gamepad",
+   "source": "gameData.php badge (badge_5), sibling-agent saved pages"
+  },
+  {
+   "id": 81,
+   "name": "Mouse",
+   "source": "search_default.php link index.php?&plat=1&tag=81&plat=1"
+  },
+  {
+   "id": 84,
+   "name": "Playstation",
+   "source": "gameData.php badge (badge_5), sibling-agent saved pages"
+  },
+  {
+   "id": 85,
+   "name": "Xbox",
+   "source": "gameData.php badge (badge_5), sibling-agent saved pages"
+  },
+  {
+   "id": 86,
+   "name": "Switch / WiiU",
+   "source": "gameData.php badge (badge_5), sibling-agent saved pages"
+  },
+  {
+   "id": 87,
+   "name": "Keyboard",
+   "source": "gameData.php?id=97 badge (badge_5)"
+  },
+  {
+   "id": 92,
+   "name": "Widescreen",
+   "source": "gameData.php?id=97 badge (badge_5)"
+  }
+ ],
+ "colour_hue": [
+  {
+   "id": 31,
+   "name": "All Warm Hues",
+   "hex_param": "31-1-0-0"
+  },
+  {
+   "id": 32,
+   "name": "All Cool Hues",
+   "hex_param": "32-1-0-0"
+  },
+  {
+   "id": 1,
+   "name": "Red",
+   "hex_param": "1-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 2,
+   "name": "Amber",
+   "hex_param": "2-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 3,
+   "name": "Bronze",
+   "hex_param": "3-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 4,
+   "name": "Orange",
+   "hex_param": "4-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 5,
+   "name": "Yellow",
+   "hex_param": "5-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 6,
+   "name": "Lime",
+   "hex_param": "6-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 7,
+   "name": "Green",
+   "hex_param": "7-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 8,
+   "name": "Teal",
+   "hex_param": "8-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 9,
+   "name": "Aqua",
+   "hex_param": "9-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 10,
+   "name": "Blue",
+   "hex_param": "10-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 11,
+   "name": "Purple",
+   "hex_param": "11-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 12,
+   "name": "Magenta",
+   "hex_param": "12-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 13,
+   "name": "Pink",
+   "hex_param": "13-1-0-0",
+   "note": "menu link; may be Neon shade only (unverified)"
+  },
+  {
+   "id": 0,
+   "name": "Neutral (White/Grey/Charcoal/Black)",
+   "note": "hexColourID 0 returned by tooltip_getColourInfo.php for zero-saturation colours; no menu link uses it"
+  }
+ ],
+ "colour_shade": [
+  {
+   "id": 0,
+   "name": "Neutral",
+   "note": "names for hexColourID 0 by brightness: White(100) Grey(75) Dark Grey(50) Charcoal(25) Black(0)"
+  },
+  {
+   "id": 1,
+   "name": "Neon",
+   "example_hex": "FF1A1A",
+   "example_hsb": [
+    0,
+    90,
+    100
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Pure",
+   "example_hex": "FF6666",
+   "example_hsb": [
+    0,
+    60,
+    100
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Deep",
+   "example_hex": "E61717",
+   "example_hsb": [
+    0,
+    90,
+    90
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Bright Pastel",
+   "example_hex": "FF8C8C",
+   "example_hsb": [
+    0,
+    45,
+    100
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Light Pastel",
+   "example_hex": "FFB3B3",
+   "example_hsb": [
+    0,
+    30,
+    100
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Pale",
+   "example_hex": "FFE6E6",
+   "example_hsb": [
+    0,
+    10,
+    100
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Deep Pastel",
+   "example_hex": "E65C5C",
+   "example_hsb": [
+    0,
+    60,
+    90
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Dark Pastel",
+   "example_hex": "E6A1A1",
+   "example_hsb": [
+    0,
+    30,
+    90
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Grey",
+   "example_hex": "B3A1A1",
+   "example_hsb": [
+    0,
+    10,
+    70
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Dark",
+   "example_hex": "801010",
+   "example_hsb": [
+    0,
+    88,
+    50
+   ]
+  },
+  {
+   "id": 11,
+   "name": "Dull",
+   "example_hex": "803333",
+   "example_hsb": [
+    0,
+    60,
+    50
+   ]
+  },
+  {
+   "id": 12,
+   "name": "Charcoal",
+   "example_hex": "805A5A",
+   "example_hsb": [
+    0,
+    30,
+    50
+   ]
+  },
+  {
+   "id": 13,
+   "name": "Light Grey",
+   "example_hex": "E6CFCF",
+   "example_hsb": [
+    0,
+    10,
+    90
+   ]
+  },
+  {
+   "id": 14,
+   "name": "Dark Grey",
+   "example_hex": "807373",
+   "example_hsb": [
+    0,
+    10,
+    50
+   ]
+  },
+  {
+   "id": 15,
+   "name": "Near-Black",
+   "example_hex": "4D4545",
+   "example_hsb": [
+    0,
+    10,
+    30
+   ]
+  },
+  {
+   "id": 16,
+   "name": "Dark Charcoal",
+   "example_hex": "4D3636",
+   "example_hsb": [
+    0,
+    30,
+    30
+   ]
+  },
+  {
+   "id": 17,
+   "name": "Dullest",
+   "example_hex": "4D1F1F",
+   "example_hsb": [
+    0,
+    60,
+    30
+   ]
+  },
+  {
+   "id": 18,
+   "name": "Darkest",
+   "example_hex": "4D0A0A",
+   "example_hsb": [
+    0,
+    87,
+    30
+   ]
+  }
+ ],
+ "screen_type": [
+  {
+   "id": 904,
+   "name": "All Gameplay & HUDs",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Screen Categories",
+     "section": null,
+     "dropdown": null,
+     "label": "All Gameplay & HUDs"
+    }
+   ],
+   "aggregate": true
+  },
+  {
+   "id": 905,
+   "name": "Maps",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Screen Categories",
+     "section": null,
+     "dropdown": null,
+     "label": "Maps"
+    }
+   ],
+   "aggregate": true
+  },
+  {
+   "id": 906,
+   "name": "Items & Unlocks",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Screen Categories",
+     "section": null,
+     "dropdown": null,
+     "label": "Items & Unlocks"
+    }
+   ],
+   "aggregate": true
+  },
+  {
+   "id": 903,
+   "name": "Tutorials",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Screen Categories",
+     "section": null,
+     "dropdown": null,
+     "label": "Tutorials"
+    }
+   ],
+   "aggregate": true
+  },
+  {
+   "id": 907,
+   "name": "Buttons & Controls",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Screen Categories",
+     "section": null,
+     "dropdown": null,
+     "label": "Buttons & Controls"
+    }
+   ],
+   "aggregate": true
+  },
+  {
+   "id": 1,
+   "name": "Title Screen",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "TITLE",
+     "dropdown": null,
+     "label": "Title Screen"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Mode & Screen Select",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "TITLE",
+     "dropdown": null,
+     "label": "Mode & Screen Select"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Mode Selection",
+     "source": "search_default.php curated quick link (shorthand)"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Game Difficulty",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "TITLE",
+     "dropdown": null,
+     "label": "Game Difficulty"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Difficulty",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "name": "Load/Save",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "TITLE",
+     "dropdown": null,
+     "label": "Load/Save"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Loading Screen",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "TITLE",
+     "dropdown": null,
+     "label": "Loading Screen"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Credits",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "TITLE",
+     "dropdown": null,
+     "label": "Credits"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "name": "Settings Menu",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": null,
+     "label": "Settings Menu"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Settings: Menu",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "name": "All Settings Options",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": "Settings Options",
+     "label": "All Settings Options"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Settings Options"
+  },
+  {
+   "id": 35,
+   "name": "Gameplay",
+   "parent": 21,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": "Settings Options",
+     "label": "Gameplay"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Settings: Gameplay",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "name": "Display",
+   "parent": 21,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": "Settings Options",
+     "label": "Display"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Settings: Display",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "name": "Audio",
+   "parent": 21,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": "Settings Options",
+     "label": "Audio"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Settings: Audio",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "name": "UI & Accessibility",
+   "parent": 21,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": "Settings Options",
+     "label": "UI & Accessibility"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Settings: UI & Accessibility",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "name": "Language",
+   "parent": 21,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": "Settings Options",
+     "label": "Language"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "name": "Button Layouts",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "SETTINGS",
+     "dropdown": null,
+     "label": "Button Layouts"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "name": "Cutscenes & Story",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": null,
+     "label": "Cutscenes & Story"
+    }
+   ]
+  },
+  {
+   "id": 162,
+   "name": "Dialogue & Speech",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": null,
+     "label": "Dialogue & Speech"
+    }
+   ]
+  },
+  {
+   "id": 152,
+   "name": "Guided Tutorial",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": null,
+     "label": "Guided Tutorial"
+    }
+   ]
+  },
+  {
+   "id": 902,
+   "name": "All Modals & Popups",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": "Modals & Popups",
+     "label": "All Modals & Popups"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Modals & Popups",
+   "aggregate": true
+  },
+  {
+   "id": 5,
+   "name": "Dialogue Choice",
+   "parent": 902,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": "Modals & Popups",
+     "label": "Dialogue Choice"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "name": "Item Get",
+   "parent": 902,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": "Modals & Popups",
+     "label": "Item Get"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Modal: Item Get",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "name": "Info & Tutorial",
+   "parent": 902,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": "Modals & Popups",
+     "label": "Info & Tutorial"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Modal: Info & Tutorial",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "name": "Option & Menu",
+   "parent": 902,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": "Modals & Popups",
+     "label": "Option & Menu"
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "name": "Character Intro",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": null,
+     "label": "Character Intro"
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "name": "Progress/Feature Unlocked",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Title & System Menus",
+     "section": "MODALS AND OVERLAYS",
+     "dropdown": null,
+     "label": "Progress/Feature Unlocked"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "name": "Character Select",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": null,
+     "label": "Character Select"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "name": "All Stage/Level Select",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Stage/Level Select",
+     "label": "All Stage/Level Select"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Stage/Level Select",
+   "aliases": [
+    {
+     "name": "Stage/Level Select",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "name": "World Map",
+   "parent": 42,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Stage/Level Select",
+     "label": "World Map"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "name": "All Custom Game Rules",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Game Setup",
+     "label": "All Custom Game Rules"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Game Setup"
+  },
+  {
+   "id": 8,
+   "name": "Choose Players",
+   "parent": 45,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Game Setup",
+     "label": "Choose Players"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "name": "Level/Round Difficulty",
+   "parent": 45,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Game Setup",
+     "label": "Level/Round Difficulty"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "name": "All Pre-Game Menu",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Pre-Game Menu",
+     "label": "All Pre-Game Menu"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Pre-Game Menu",
+   "aliases": [
+    {
+     "name": "Pre-Game & Lobby",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "name": "Loadout",
+   "parent": 43,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "PRE-GAME",
+     "dropdown": "Pre-Game Menu",
+     "label": "Loadout"
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "name": "Stage Intro",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "MID-GAME",
+     "dropdown": null,
+     "label": "Stage Intro"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "name": "Pause",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "MID-GAME",
+     "dropdown": null,
+     "label": "Pause"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "name": "Change Class/Party",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "MID-GAME",
+     "dropdown": null,
+     "label": "Change Class/Party"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "name": "Mid-Game Mission Accept",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "MID-GAME",
+     "dropdown": null,
+     "label": "Mid-Game Mission Accept"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "name": "Loot Selection",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "MID-GAME",
+     "dropdown": null,
+     "label": "Loot Selection"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "name": "Failure & Game Over",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "GAME END",
+     "dropdown": null,
+     "label": "Failure & Game Over"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Failure",
+     "source": "search_default.php curated quick link (shorthand)"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "name": "Level Complete",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "GAME END",
+     "dropdown": null,
+     "label": "Level Complete"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Success",
+     "source": "search_default.php curated quick link (shorthand)"
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "name": "Results Screen",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "GAME END",
+     "dropdown": null,
+     "label": "Results Screen"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "name": "Rewards and Experience",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "GAME END",
+     "dropdown": null,
+     "label": "Rewards and Experience"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "name": "Leaderboards & Ranking",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "GAME END",
+     "dropdown": null,
+     "label": "Leaderboards & Ranking"
+    },
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": null,
+     "label": "Leaderboards & Ranking"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "name": "Post-Game Menu",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Game States",
+     "section": "GAME END",
+     "dropdown": null,
+     "label": "Post-Game Menu"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "name": "All Player Menus",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": "Player Menus",
+     "label": "All Player Menus"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Player Menus"
+  },
+  {
+   "id": 66,
+   "name": "Action Menu",
+   "parent": 61,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": "Player Menus",
+     "label": "Action Menu"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "name": "View Collection",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": "Unlocked Units",
+     "label": "View Collection"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "name": "Unit Sub-Screens",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": "Unlocked Units",
+     "label": "Unit Sub-Screens"
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "name": "Team Summary",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": null,
+     "label": "Team Summary"
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "name": "Overview & Stats",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": null,
+     "label": "Overview & Stats"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "name": "Ability List",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": null,
+     "label": "Ability List"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "name": "Maintenance & Management",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "STATS",
+     "dropdown": null,
+     "label": "Maintenance & Management"
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "name": "All Inventory",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Inventory",
+     "label": "All Inventory"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Inventory",
+   "aliases": [
+    {
+     "name": "Inventory",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "name": "Browse",
+   "parent": 100,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Inventory",
+     "label": "Browse"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Inventory: Browse",
+     "source": "image tag label (gameData.php / search.php)"
+    },
+    {
+     "name": "Inventory",
+     "source": "search_default.php curated quick link (shorthand)"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "name": "Transfer",
+   "parent": 100,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Inventory",
+     "label": "Transfer"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Inventory (Transfer)",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "name": "Inspect Item",
+   "parent": 100,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Inventory",
+     "label": "Inspect Item"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Inventory: Inspect Item",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "name": "All Equipping",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Equipping",
+     "label": "All Equipping"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Equipping"
+  },
+  {
+   "id": 79,
+   "name": "Loadout Overview",
+   "parent": 76,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Equipping",
+     "label": "Loadout Overview"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Equipping: Overview & Loadout",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "name": "Selection",
+   "parent": 76,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Equipping",
+     "label": "Selection"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Equipping: Selection",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "name": "All Buying & Trading",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Buying & Trading",
+     "label": "All Buying & Trading"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Buying & Trading"
+  },
+  {
+   "id": 85,
+   "name": "Browse",
+   "parent": 72,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Buying & Trading",
+     "label": "Browse"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Buying & Trading: Browsing",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "name": "Confirm Purchase",
+   "parent": 72,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Buying & Trading",
+     "label": "Confirm Purchase"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "name": "Change Skin or Accessory",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": null,
+     "label": "Change Skin or Accessory"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "name": "All Character Editing",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Character Customization",
+     "label": "All Character Editing"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Character Customization"
+  },
+  {
+   "id": 58,
+   "name": "Name Entry",
+   "parent": 38,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Character Customization",
+     "label": "Name Entry"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "name": "Select Preset",
+   "parent": 38,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Character Customization",
+     "label": "Select Preset"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "name": "Gender & Body Selection",
+   "parent": 38,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Character Customization",
+     "label": "Gender & Body Selection"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "name": "Set Class, Stats & Information",
+   "parent": 38,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Character Customization",
+     "label": "Set Class, Stats & Information"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "name": "Confirm Character",
+   "parent": 38,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": "Character Customization",
+     "label": "Confirm Character"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "name": "Sub-Equip & Tweak",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": null,
+     "label": "Sub-Equip & Tweak"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "name": "World Customization",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "RESOURCE MANAGEMENT",
+     "dropdown": null,
+     "label": "World Customization"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "name": "All Upgrading & Ranking Up",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Upgrading & Ranking Up",
+     "label": "All Upgrading & Ranking Up"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Upgrading & Ranking Up"
+  },
+  {
+   "id": 89,
+   "name": "Browse",
+   "parent": 73,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Upgrading & Ranking Up",
+     "label": "Browse"
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "name": "Inspect & Confirm",
+   "parent": 73,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Upgrading & Ranking Up",
+     "label": "Inspect & Confirm"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "name": "Choose Stat",
+   "parent": 73,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Upgrading & Ranking Up",
+     "label": "Choose Stat"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Upgrade: Choose Stat",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "name": "All Unlockable Upgrades",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Unlockable Upgrades",
+     "label": "All Unlockable Upgrades"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Unlockable Upgrades"
+  },
+  {
+   "id": 64,
+   "name": "Skill Tree",
+   "parent": 99,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Unlockable Upgrades",
+     "label": "Skill Tree"
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "name": "Purchase Upgrades",
+   "parent": 99,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": "Unlockable Upgrades",
+     "label": "Purchase Upgrades"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "name": "Crafting",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": null,
+     "label": "Crafting"
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "name": "Choose Boon/Upgrade",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Stats and Resources",
+     "section": "UPGRADES AND UNLOCKS",
+     "dropdown": null,
+     "label": "Choose Boon/Upgrade"
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "name": "Codex & Journal",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": null,
+     "label": "Codex & Journal"
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "name": "All Tutorials and Guides",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": "Tutorials and Guides",
+     "label": "All Tutorials and Guides"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Tutorials and Guides",
+   "aliases": [
+    {
+     "name": "Tutorials and Guides",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "name": "Directory",
+   "parent": 93,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": "Tutorials and Guides",
+     "label": "Directory"
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "name": "Slides",
+   "parent": 93,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": "Tutorials and Guides",
+     "label": "Slides"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Tutorials and Guides: Slides",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "name": "All Logs and History",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": "Logs and History",
+     "label": "All Logs and History"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Logs and History",
+   "aliases": [
+    {
+     "name": "Logs and History",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "name": "Inbox & Outbox",
+   "parent": 104,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": "Logs and History",
+     "label": "Inbox & Outbox"
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "name": "Calendar",
+   "parent": 104,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "KNOWLEDGE",
+     "dropdown": "Logs and History",
+     "label": "Calendar"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "name": "Information Hub",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "PROGRESS",
+     "dropdown": null,
+     "label": "Information Hub"
+    }
+   ],
+   "hidden_in_menu": true
+  },
+  {
+   "id": 91,
+   "name": "Area Map",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "PROGRESS",
+     "dropdown": null,
+     "label": "Area Map"
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "name": "Missions and Quests",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "PROGRESS",
+     "dropdown": null,
+     "label": "Missions and Quests"
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "name": "Challenges & Achievements",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "PROGRESS",
+     "dropdown": null,
+     "label": "Challenges & Achievements"
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "name": "Profile & Game Totals",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "PROGRESS",
+     "dropdown": null,
+     "label": "Profile & Game Totals"
+    },
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Friends & Players",
+     "label": "Player Profiles"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Game Totals and Progress",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "name": "Collection & Extras Hub",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": null,
+     "label": "Collection & Extras Hub"
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "name": "Collectables Menu",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": null,
+     "label": "Collectables Menu"
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "name": "Gallery Menu",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": null,
+     "label": "Gallery Menu"
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "name": "All Collectible Types",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": "Collectable Viewers",
+     "label": "All Collectible Types"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Collectable Viewers"
+  },
+  {
+   "id": 127,
+   "name": "Gallery & Concept Viewer",
+   "parent": 95,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": "Collectable Viewers",
+     "label": "Gallery & Concept Viewer"
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "name": "3D Model Viewer",
+   "parent": 95,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": "Collectable Viewers",
+     "label": "3D Model Viewer"
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "name": "Video Player",
+   "parent": 95,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": "Collectable Viewers",
+     "label": "Video Player"
+    }
+   ],
+   "hidden_in_menu": true
+  },
+  {
+   "id": 120,
+   "name": "Notes, Documents, Intel",
+   "parent": 95,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": "Collectable Viewers",
+     "label": "Notes, Documents, Intel"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Documents and Intel",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "name": "User-Generated Image",
+   "parent": 95,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": "Collectable Viewers",
+     "label": "User-Generated Image"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "name": "Sound & Music Player",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Information",
+     "section": "COLLECTION",
+     "dropdown": null,
+     "label": "Sound & Music Player"
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "name": "Updates, News & Notifications",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": null,
+     "label": "Updates, News & Notifications"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "News/Updates & Notifications",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "name": "Profile Customization",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": null,
+     "label": "Profile Customization"
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "name": "Friends List & Invite",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Friends & Players",
+     "label": "Friends List & Invite"
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "name": "Session/Party Player List",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Friends & Players",
+     "label": "Session/Party Player List"
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "name": "Report Player",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Friends & Players",
+     "label": "Report Player"
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "name": "Chat Shortcuts & Emotes",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Chat & Communication",
+     "label": "Chat Shortcuts & Emotes"
+    },
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": null,
+     "label": "Chat Shortcuts & Emotes"
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "name": "Edit Chat Shortcuts",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Chat & Communication",
+     "label": "Edit Chat Shortcuts"
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "name": "Chat Screen",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Chat & Communication",
+     "label": "Chat Screen"
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "name": "Construct Message",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Chat & Communication",
+     "label": "Construct Message"
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "name": "Hub Menu",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Online Play",
+     "label": "Hub Menu"
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "name": "Create Custom Game",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Online Play",
+     "label": "Create Custom Game"
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "name": "Matchmaking Lobby",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Online Play",
+     "label": "Matchmaking Lobby"
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "name": "Map Voting",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Online Play",
+     "label": "Map Voting"
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "name": "Server/Player Browser",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Online Play",
+     "label": "Server/Player Browser"
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "name": "Matchmaking Search",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "SERVICE & SOCIAL",
+     "dropdown": "Online Play",
+     "label": "Matchmaking Search"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "name": "Photo & Camera Mode",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": null,
+     "label": "Photo & Camera Mode"
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "name": "Home/Directory",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Level Editor",
+     "label": "Home/Directory"
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "name": "Create New Level",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Level Editor",
+     "label": "Create New Level"
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "name": "Select Part",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Level Editor",
+     "label": "Select Part"
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "name": "Level Options",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Level Editor",
+     "label": "Level Options"
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "name": "Home/Directory",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Decals & Liveries",
+     "label": "Home/Directory"
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "name": "Decal & Livery Editor",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Decals & Liveries",
+     "label": "Decal & Livery Editor"
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "name": "Choose Material",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Decals & Liveries",
+     "label": "Choose Material"
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "name": "Decal Placement",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Decals & Liveries",
+     "label": "Decal Placement"
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "name": "Browse Character Edits",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Decals & Liveries",
+     "label": "Browse Character Edits"
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "name": "Browse Player Content",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Content Discovery",
+     "label": "Browse Player Content"
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "name": "Level Browser",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Content Discovery",
+     "label": "Level Browser"
+    }
+   ]
+  },
+  {
+   "id": 144,
+   "name": "Level Profile",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "CONTENT CREATION",
+     "dropdown": "Content Discovery",
+     "label": "Level Profile"
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "name": "Premium Store (IAP/DLC)",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": null,
+     "label": "Premium Store (IAP/DLC)"
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "name": "Offers & Bundles",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": null,
+     "label": "Offers & Bundles"
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "name": "Currency Store",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": null,
+     "label": "Currency Store"
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "name": "Daily and Timed Rewards",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": null,
+     "label": "Daily and Timed Rewards"
+    }
+   ]
+  },
+  {
+   "id": 175,
+   "name": "All Season Pass & Events",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Season Pass & Events",
+     "label": "All Season Pass & Events"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Season Pass & Events"
+  },
+  {
+   "id": 176,
+   "name": "Registration & Info",
+   "parent": 175,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Season Pass & Events",
+     "label": "Registration & Info"
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "name": "Rewards Ladder",
+   "parent": 175,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Season Pass & Events",
+     "label": "Rewards Ladder"
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "name": "All Gachas, Crates & Boosters",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Gachas, Crates & Boosters",
+     "label": "All Gachas, Crates & Boosters"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Gachas, Crates & Boosters"
+  },
+  {
+   "id": 177,
+   "name": "Purchase & Selection",
+   "parent": 125,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Gachas, Crates & Boosters",
+     "label": "Purchase & Selection"
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "name": "Reveal",
+   "parent": 125,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Gachas, Crates & Boosters",
+     "label": "Reveal"
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "name": "Prizes & Rewards",
+   "parent": 125,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": "Gachas, Crates & Boosters",
+     "label": "Prizes & Rewards"
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "name": "Upcoming Unlocks",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Meta-Game Features",
+     "section": "MONETISATION",
+     "dropdown": null,
+     "label": "Upcoming Unlocks"
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "name": "Player Vitals",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "STATS & RESOURCES",
+     "dropdown": null,
+     "label": "Player Vitals"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Health and Vitals",
+     "source": "search_default.php curated quick link (shorthand)"
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "name": "Equipped Items & Abilities",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "STATS & RESOURCES",
+     "dropdown": null,
+     "label": "Equipped Items & Abilities"
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "name": "Collection Counters",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "STATS & RESOURCES",
+     "dropdown": null,
+     "label": "Collection Counters"
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "name": "Rank & Position",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "STATS & RESOURCES",
+     "dropdown": null,
+     "label": "Rank & Position"
+    }
+   ]
+  },
+  {
+   "id": 143,
+   "name": "Enemy Health & Damage",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "STATS & RESOURCES",
+     "dropdown": null,
+     "label": "Enemy Health & Damage"
+    }
+   ]
+  },
+  {
+   "id": 145,
+   "name": "All Info and Notifications",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "All Info and Notifications"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Info and Notifications"
+  },
+  {
+   "id": 159,
+   "name": "Tutorials & Hints",
+   "parent": 145,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "Tutorials & Hints"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Notification: Tutorials & Hints",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 157,
+   "name": "Game State",
+   "parent": 145,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "Game State"
+    }
+   ]
+  },
+  {
+   "id": 156,
+   "name": "Objective",
+   "parent": 145,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "Objective"
+    },
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": "Objectives & Goals",
+     "label": "Notification"
+    }
+   ]
+  },
+  {
+   "id": 158,
+   "name": "Unlocks & Achievements",
+   "parent": 145,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "Unlocks & Achievements"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Notification: Unlocks & Achievements",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "name": "Skill Use",
+   "parent": 145,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "Skill Use"
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "name": "Game/Combat Log",
+   "parent": 145,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": "Info and Notifications",
+     "label": "Game/Combat Log"
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "name": "Area/Level Name",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": null,
+     "label": "Area/Level Name"
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "name": "Loot & Exp Log",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": null,
+     "label": "Loot & Exp Log"
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "name": "Scoring & Combos",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "HUD MESSAGES",
+     "dropdown": null,
+     "label": "Scoring & Combos"
+    }
+   ]
+  },
+  {
+   "id": 137,
+   "name": "Clock & Timer",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": null,
+     "label": "Clock & Timer"
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "name": "All Objectives & Goals",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": "Objectives & Goals",
+     "label": "All Objectives & Goals"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Objectives & Goals"
+  },
+  {
+   "id": 155,
+   "name": "Pinned Mission",
+   "parent": 153,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": "Objectives & Goals",
+     "label": "Pinned Mission"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Objectives: Pinned Mission",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "name": "Waypoints and Markers",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": null,
+     "label": "Waypoints and Markers"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Waypoints",
+     "source": "search_default.php curated quick link (shorthand)"
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "name": "Minimap",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": null,
+     "label": "Minimap"
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "name": "Compass",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "HUD: Info & Notifications",
+     "section": "GOAL & NAVIGATION",
+     "dropdown": null,
+     "label": "Compass"
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "name": "All Item & Ability Menus",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": "Item & Ability Menus",
+     "label": "All Item & Ability Menus"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Item & Ability Menus"
+  },
+  {
+   "id": 168,
+   "name": "Weapon Wheel",
+   "parent": 132,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": "Item & Ability Menus",
+     "label": "Weapon Wheel"
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "name": "Selection Menu",
+   "parent": 132,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": "Item & Ability Menus",
+     "label": "Selection Menu"
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "name": "Cross Menu",
+   "parent": 132,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": "Item & Ability Menus",
+     "label": "Cross Menu"
+    }
+   ],
+   "aliases": [
+    {
+     "name": "Item/Ability: Cross Menu",
+     "source": "image tag label (gameData.php / search.php)"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "name": "All Selection & Targeting",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": "Selection & Targeting",
+     "label": "All Selection & Targeting"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Selection & Targeting"
+  },
+  {
+   "id": 171,
+   "name": "Lock On Target",
+   "parent": 47,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": "Selection & Targeting",
+     "label": "Lock On Target"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "name": "Object & Player Placement",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "OVERLAY MENUS",
+     "dropdown": null,
+     "label": "Object & Player Placement"
+    }
+   ]
+  },
+  {
+   "id": 151,
+   "name": "Button Prompts (Contextual)",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "CONTROLS",
+     "dropdown": null,
+     "label": "Button Prompts (Contextual)"
+    }
+   ]
+  },
+  {
+   "id": 154,
+   "name": "Weapon Pickup Prompt",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "CONTROLS",
+     "dropdown": null,
+     "label": "Weapon Pickup Prompt"
+    }
+   ]
+  },
+  {
+   "id": 150,
+   "name": "Quick Time Event",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "CONTROLS",
+     "dropdown": null,
+     "label": "Quick Time Event"
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "name": "Controls Reference",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "CONTROLS",
+     "dropdown": null,
+     "label": "Controls Reference"
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "name": "Item & Ability Buttons",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "CONTROLS",
+     "dropdown": null,
+     "label": "Item & Ability Buttons"
+    }
+   ]
+  },
+  {
+   "id": 147,
+   "name": "Mobile Controls",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "CONTROLS",
+     "dropdown": null,
+     "label": "Mobile Controls"
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "name": "Spectral Vision",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "MISC",
+     "dropdown": null,
+     "label": "Spectral Vision"
+    }
+   ]
+  },
+  {
+   "id": 170,
+   "name": "All Weapon Reticles",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "MISC",
+     "dropdown": "Weapon Reticles",
+     "label": "All Weapon Reticles"
+    }
+   ],
+   "is_group": true,
+   "group_name": "Weapon Reticles"
+  },
+  {
+   "id": 173,
+   "name": "Throwing Arc",
+   "parent": 170,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "MISC",
+     "dropdown": "Weapon Reticles",
+     "label": "Throwing Arc"
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "name": "Object/NPC Information",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "MISC",
+     "dropdown": null,
+     "label": "Object/NPC Information"
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "name": "Minigames",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "MISC",
+     "dropdown": null,
+     "label": "Minigames"
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "name": "Hacking and Lockpicking",
+   "parent": null,
+   "placements": [
+    {
+     "top_group": "Gameplay & Controls",
+     "section": "MISC",
+     "dropdown": null,
+     "label": "Hacking and Lockpicking"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "name": "Inventory: Home & Directory",
+   "parent": null,
+   "placements": [],
+   "not_in_menu": true,
+   "source": "search.php?t=inventory"
+  },
+  {
+   "id": 166,
+   "name": "Enemy Indicators",
+   "parent": null,
+   "placements": [],
+   "not_in_menu": true,
+   "source": "gameData.php image tag button"
+  }
+ ],
+ "content_set": [
+  {
+   "id": 0,
+   "name": "Games"
+  },
+  {
+   "id": 1,
+   "name": "Screenshots"
+  }
+ ],
+ "video_toggle": [
+  {
+   "id": 0,
+   "name": "guess: images / videos not prioritised"
+  },
+  {
+   "id": 1,
+   "name": "guess: videos (only or first; checkbox class is 'videofirst')"
+  }
+ ],
+ "sort": [
+  {
+   "id": 1,
+   "name": "guess: recently added/updated (used by 'Daily Updates' / 'Browse All')"
+  },
+  {
+   "id": 2,
+   "name": "guess: release date (used by 'New Game Releases' and series links)"
+  }
+ ]
+}

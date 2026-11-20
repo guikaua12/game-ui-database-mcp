@@ -1,0 +1,144 @@
+{
+ "source": "https://www.gameuidatabase.com/ (homepage nav, sidebar screen menu, mobile filter modal, about.php, search_default.php, search.php, gameData.php?id=97, tooltip_getColourInfo.php)",
+ "fetched": "2026-11-20",
+ "request_template": "https://www.gameuidatabase.com/index.php?set=<0|1>&<param>=<id>  (see each dimension's 'param'; 'tag' accepts comma-separated IDs)",
+ "notes": [
+  "count: no per-value counts are rendered in any fetched page; field omitted.",
+  "Only site-wide totals seen on homepage: 2002 games, 79940 screens, 2572 videos.",
+  "index.php?<filters> listing pages returned a Cloudflare managed challenge (HTTP 403) to plain curl; IDs/params were taken from links, not from verified listing responses."
+ ],
+ "dimensions": {
+  "platform": {
+   "param": "plat",
+   "scope": "game",
+   "groupID": 5,
+   "multi": "unknown"
+  },
+  "genre": {
+   "param": "tag",
+   "scope": "game",
+   "groupID": 1,
+   "set": null,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "game_aesthetic": {
+   "param": "tag",
+   "scope": "game",
+   "groupID": 2,
+   "set": null,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "camera": {
+   "param": "tag",
+   "scope": "game",
+   "groupID": 3,
+   "set": null,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "theme": {
+   "param": "tag",
+   "scope": "game",
+   "groupID": 4,
+   "set": null,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "age_rating": {
+   "param": "tag",
+   "scope": "game",
+   "groupID": null,
+   "set": null,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "ui_style": {
+   "param": "tag",
+   "scope": "screen",
+   "groupID": 6,
+   "set": 1,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "ui_elements": {
+   "param": "tag",
+   "scope": "screen",
+   "groupID": 7,
+   "set": 1,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "shape_pattern": {
+   "param": "tag",
+   "scope": "screen",
+   "groupID": 8,
+   "set": 1,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "material_texture": {
+   "param": "tag",
+   "scope": "screen",
+   "groupID": 9,
+   "set": 1,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "video_transition": {
+   "param": "tag",
+   "scope": "video",
+   "groupID": 12,
+   "set": 1,
+   "multi": "comma-separated tag list (verified in removeFilter JS)",
+   "extra": "menu links add set=1; video results likely also need vid=1 (unverified)"
+  },
+  "video_animation": {
+   "param": "tag",
+   "scope": "video",
+   "groupID": 13,
+   "set": 1,
+   "multi": "comma-separated tag list (verified in removeFilter JS)"
+  },
+  "controls_display": {
+   "param": "tag",
+   "scope": "game",
+   "groupID": 5,
+   "complete": false,
+   "note": "PARTIAL: only IDs seen incidentally; no menu lists this group. Other values (gamepad/touch/aspect ratios) likely exist."
+  },
+  "colour_hue": {
+   "param": "hex",
+   "scope": "screen",
+   "groupID": 20,
+   "templates_seen": {
+    "C-1-0-0": "menu hue links, e.g. hex=1-1-0-0 labelled 'Red'; 31/32 = all warm/cool. UNVERIFIED whether this means the whole hue family or only shade group 1 (Neon): it is the same string the picker would produce for Red (Neon)",
+    "C-G-0-0": "colour picker group button: hexColourID-hexGroupID-0-0",
+    "C-G-2": "search_default / image colour submenu, e.g. hex=8-3-2 = 'Teal (Deep)'",
+    "C-G-0 / C-G-1": "image inspector palette links, e.g. hex=1-16-0, hex=1-3-1",
+    "RRGGBB-1-2": "free hex search (#hexSearchButton)",
+    "RRGGBB-0-2": "image colour submenu 'search this hex'"
+   },
+   "note": "Meaning of trailing fields is NOT verified (guess: match mode / tolerance)."
+  },
+  "colour_shade": {
+   "param": "hex (2nd field)",
+   "source": "tooltip_getColourInfo.php?hex=RRGGBB JSON (hexGroupID), sampled at hue 0",
+   "note": "Name is the parenthesised suffix of colourName, e.g. 'Purple (Deep Pastel)'."
+  },
+  "screen_type": {
+   "param": "scrn",
+   "scope": "screen",
+   "multi": "unknown (single value in every link seen)",
+   "note": "Menu-listed list plus IDs seen elsewhere (not_in_menu). IDs >= 900 are aggregate categories. 'parent' = the dropdown's 'All ...' ID when one exists; otherwise see placements[].dropdown. Some IDs appear in several places / under several labels (see placements, aliases)."
+  },
+  "content_set": {
+   "param": "set"
+  },
+  "video_toggle": {
+   "param": "vid"
+  },
+  "sort": {
+   "param": "sort",
+   "note": "labels are guesses"
+  },
+  "other_params": {
+   "text": "free-text OCR/screenshot search: index.php?text=<word>&set=1",
+   "series": "index.php?series=<seriesID>&plat=0&sort=2 (e.g. 147 = Blasphemous series)",
+   "autoload": "index.php?...&autoload=<imageID> opens the inspector on that image",
+   "game": "gameData.php?id=<gameID> (game page, plain HTML, not challenged)"
+  }
+ }
+}
