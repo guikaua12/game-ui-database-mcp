@@ -1,7 +1,7 @@
 import type { CacheEntry, CacheType, DiskCache } from "../cache/disk-cache.js";
 import { NetworkError, RateLimitedError, SiteBlockedError, SiteHttpError } from "../errors.js";
 import { RequestScheduler, isImageUrl, type Clock, type PolitenessOptions, type Sleep } from "./scheduler.js";
-import type { RequestOptions, SiteResponse, SiteTransport } from "./transport.js";
+import type { SiteResponse, SiteTransport } from "./transport.js";
 import { SITE_ORIGIN } from "./urls.js";
 
 export type { Clock, Sleep } from "./scheduler.js";
@@ -83,7 +83,7 @@ interface FetcherCore {
  *    this fetcher and parses) and its result is stored.
  *  - Every transport call goes through the polite `RequestScheduler` (spacing, image
  *    concurrency, 429/503 backoff, challenge detection).
- *  - `getPage` returns any non-blocked, non-rate-limited response; `getHtml`/`getJson`/
+ *  - `getPage` returns any non-blocked, non-rate-limited response; `getHtml` and
  *    `getBinary` also require HTTP 200. `getBinary` caches images by itself.
  *
  * Tool handlers pass `ctx.fetcher.forCall({ refresh })` to the site modules and read
@@ -181,18 +181,14 @@ export class SiteFetcher {
     if (!this.staleServed || fetchedAt < this.staleServed.fetchedAt) this.staleServed = { fetchedAt, reason };
   }
 
-  getPage(url: string, opts?: RequestOptions): Promise<SiteResponse<string>> {
-    return this.core.scheduler.request(url, () => this.core.transport.getText(url, opts));
+  getPage(url: string): Promise<SiteResponse<string>> {
+    return this.core.scheduler.request(url, () => this.core.transport.getText(url));
   }
 
-  async getHtml(url: string, opts?: RequestOptions): Promise<string> {
-    const res = await this.getPage(url, opts);
+  async getHtml(url: string): Promise<string> {
+    const res = await this.getPage(url);
     if (res.status !== 200) throw new SiteHttpError(url, res.status);
     return res.body;
-  }
-
-  async getJson<T = unknown>(url: string, opts?: RequestOptions): Promise<T> {
-    return JSON.parse(await this.getHtml(url, opts)) as T;
   }
 
   /**
@@ -200,9 +196,9 @@ export class SiteFetcher {
    * content type) are cached by URL for 30 days (`image`), with the same refresh and
    * stale rules as `cached`.
    */
-  async getBinary(url: string, opts?: RequestOptions): Promise<SiteResponse<Buffer>> {
+  async getBinary(url: string): Promise<SiteResponse<Buffer>> {
     const load = async () => {
-      const res = await this.core.scheduler.request(url, () => this.core.transport.getBinary(url, opts));
+      const res = await this.core.scheduler.request(url, () => this.core.transport.getBinary(url));
       if (res.status !== 200) throw new SiteHttpError(url, res.status);
       return res;
     };

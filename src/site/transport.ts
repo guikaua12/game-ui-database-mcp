@@ -19,13 +19,9 @@ export interface SiteResponse<B> {
   body: B;
 }
 
-export interface RequestOptions {
-  headers?: Record<string, string>;
-}
-
 export interface SiteTransport {
-  getText(url: string, opts?: RequestOptions): Promise<SiteResponse<string>>;
-  getBinary(url: string, opts?: RequestOptions): Promise<SiteResponse<Buffer>>;
+  getText(url: string): Promise<SiteResponse<string>>;
+  getBinary(url: string): Promise<SiteResponse<Buffer>>;
 }
 
 export interface HttpsTransportOptions {
@@ -36,7 +32,7 @@ export interface HttpsTransportOptions {
 export function createHttpsTransport(options: HttpsTransportOptions): SiteTransport {
   const timeoutMs = options.timeoutMs ?? 30_000;
 
-  function request(url: string, opts: RequestOptions | undefined): Promise<SiteResponse<Buffer>> {
+  function request(url: string): Promise<SiteResponse<Buffer>> {
     return new Promise((resolve, reject) => {
       const req = https.request(
         url,
@@ -46,7 +42,6 @@ export function createHttpsTransport(options: HttpsTransportOptions): SiteTransp
             "User-Agent": options.userAgent,
             "Accept-Encoding": "gzip, deflate, br",
             Accept: "*/*",
-            ...opts?.headers,
           },
           timeout: timeoutMs,
         },
@@ -76,8 +71,8 @@ export function createHttpsTransport(options: HttpsTransportOptions): SiteTransp
   }
 
   return {
-    async getText(url, opts) {
-      const res = await request(url, opts);
+    async getText(url) {
+      const res = await request(url);
       return { ...res, body: res.body.toString("utf8") };
     },
     getBinary: request,

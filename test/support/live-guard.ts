@@ -96,7 +96,7 @@ export function createLiveTransport(options: { minGapMs?: number; userAgent?: st
 
   return {
     requestLog,
-    getText: (url, opts) => guarded(url, () => inner.getText(url, opts)),
-    getBinary: (url, opts) => guarded(url, () => inner.getBinary(url, opts)),
+    getText: (url) => guarded(url, () => inner.getText(url)),
+    getBinary: (url) => guarded(url, () => inner.getBinary(url)),
   };
 }

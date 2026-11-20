@@ -2,7 +2,7 @@
  * Fake gameuidatabase.com: a SiteTransport for createServer({ transport }).
  *
  *  - Serves recorded fixtures (test/fixtures/site) by URL (path + sorted non-empty params).
- *  - Logs every request verbatim in `requests` (url, kind, headers, fake-clock time,
+ *  - Logs every request verbatim in `requests` (url, kind, fake-clock time,
  *    number of requests in flight), so tests can assert canonical URLs, spacing,
  *    concurrency and cache hits.
  *  - Scripts failures per URL: `enqueue` (one-shot, FIFO, then back to the fixture)
@@ -12,14 +12,13 @@
  *    from a scripted network error) and is listed in `misses`.
  */
 import { NetworkError } from "../../src/errors.js";
-import type { RequestOptions, SiteResponse, SiteTransport } from "../../src/site/transport.js";
+import type { SiteResponse, SiteTransport } from "../../src/site/transport.js";
 import type { FakeClock } from "./fake-clock.js";
 import { SITE_ORIGIN, fixtureKey, recordedFixtures, syntheticFixture, type Fixture } from "./fixtures.js";
 
 export interface FakeRequest {
   url: string;
   kind: "text" | "binary";
-  headers: Record<string, string>;
   /** Fake-clock time when the request started. */
   at: number;
   /** Requests in flight when this one started (including itself). */
@@ -138,20 +137,19 @@ export class FakeSite implements SiteTransport {
     return this.requests.filter((r) => matches(matcher, r.url));
   }
 
-  getText(url: string, opts?: RequestOptions): Promise<SiteResponse<string>> {
-    return this.handle(url, "text", opts).then((r) => ({ ...r, body: r.body.toString("utf8") }));
+  getText(url: string): Promise<SiteResponse<string>> {
+    return this.handle(url, "text").then((r) => ({ ...r, body: r.body.toString("utf8") }));
   }
 
-  getBinary(url: string, opts?: RequestOptions): Promise<SiteResponse<Buffer>> {
-    return this.handle(url, "binary", opts);
+  getBinary(url: string): Promise<SiteResponse<Buffer>> {
+    return this.handle(url, "binary");
   }
 
-  private async handle(url: string, kind: "text" | "binary", opts?: RequestOptions): Promise<SiteResponse<Buffer>> {
+  private async handle(url: string, kind: "text" | "binary"): Promise<SiteResponse<Buffer>> {
     this.inFlight++;
     const req: FakeRequest = {
       url,
       kind,
-      headers: { ...opts?.headers },
       at: this.clock?.now() ?? Date.now(),
       inFlight: this.inFlight,
     };

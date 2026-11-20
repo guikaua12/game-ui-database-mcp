@@ -35,10 +35,6 @@ export function bundledTaxonomy(): Taxonomy {
   return (bundled ??= Taxonomy.fromSnapshot(BUNDLED_SNAPSHOT));
 }
 
-export function bundledTaxonomyProvider(): TaxonomyProvider {
-  return { get: async () => bundledTaxonomy() };
-}
-
 /** Fetch and parse the homepage menus; throws unless they are plausible next to `base`. */
 export async function loadHomepageMenus(fetcher: SiteFetcher, clock: Clock, base: TaxonomySnapshot): Promise<HomepageMenus> {
   const fetchedAt = clock.now();
