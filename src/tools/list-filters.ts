@@ -86,7 +86,8 @@ export function registerListFiltersTool(server: McpServer, ctx: ServerContext): 
         "colours, sort, ...) with their values, site IDs and the URL parameter each maps to. No arguments: " +
         "every dimension with its value count. `dimension`: all values of one dimension (screen types as " +
         "their menu tree). `query`: values whose name, alternative name or menu path matches. `resolve`: " +
-        "check how names or IDs resolve for the browse tools (errors list candidates or suggestions).",
+        "check how names or IDs resolve for the browse tools (errors list candidates or suggestions). " +
+        "The taxonomy is bundled and refreshed from the site's homepage menus at most once a week.",
       inputSchema: {
         dimension: z
           .string()
@@ -112,7 +113,7 @@ export function registerListFiltersTool(server: McpServer, ctx: ServerContext): 
           .describe("Names or IDs to resolve exactly as the browse tools will."),
       },
       outputSchema,
-      annotations: { readOnlyHint: true, openWorldHint: false },
+      annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async ({ dimension, query, resolve }) => {
       const taxonomy = await ctx.taxonomy.get();

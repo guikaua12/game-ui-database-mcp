@@ -7,9 +7,14 @@
  * page's mobile screen-type bar. Research notes, guessed labels and the broken
  * "All Transitions" (`tag=X`) link are left out.
  *
- * Data only: the live refresh (#13) produces the same shape. Containers (no `id`) are the
- * site's menu groups, sections and dropdowns; leaves carry the site ID. An ID may appear
- * under several containers (the site lists it in several menus).
+ * Regenerate with `npm run taxonomy:regenerate` (scripts/regenerate-taxonomy.ts): it overlays
+ * the live homepage menus on this file and rewrites everything below this comment, keeping
+ * the values and aliases the homepage doesn't show. The server does the same overlay at run
+ * time every 7 days (src/taxonomy/provider.ts).
+ *
+ * Data only. Containers (no `id`) are the site's menu groups, sections and dropdowns; leaves
+ * carry the site ID. An ID may appear under several containers (the site lists it in several
+ * menus).
  */
 import type { TaxonomySnapshot } from "./types.js";
 

@@ -23,7 +23,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "test:live": "vitest run --config vitest.live.config.ts",
-    "fixtures:record": "tsx test/support/record-fixtures.ts"
+    "fixtures:record": "tsx test/support/record-fixtures.ts",
+    "taxonomy:regenerate": "tsx scripts/regenerate-taxonomy.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
