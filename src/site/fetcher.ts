@@ -52,7 +52,7 @@ function isSiteImage(url: string): boolean {
 /** Response headers worth keeping with a cached image. */
 function cacheableHeaders(headers: Record<string, string>): Record<string, string> {
   const kept: Record<string, string> = {};
-  for (const name of ["content-type", "content-length", "last-modified", "etag"]) {
+  for (const name of ["content-type", "last-modified", "etag"]) {
     if (headers[name] !== undefined) kept[name] = headers[name];
   }
   return kept;
