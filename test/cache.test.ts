@@ -386,6 +386,18 @@ describe("images (view_screenshots)", () => {
     expect(res.text).toMatch(/stale/i);
   });
 
+  it("caches HUD crops written with a double slash (//uploads/...) under the same entry", async () => {
+    const h = await createTestServer();
+    h.site.always(/\/uploads\/uxthumbs\/Crop_thumb\.jpg$/, responses.ok(h.site.fixture(THUMB).body, "image/jpeg"));
+
+    const first = await view(h, [`${SITE}//uploads/uxthumbs/Crop_thumb.jpg`]);
+    const second = await view(h, [`${SITE}//uploads/uxthumbs/Crop_thumb.jpg`]);
+    const single = await view(h, [`${SITE}/uploads/uxthumbs/Crop_thumb.jpg`]);
+
+    for (const res of [first, second, single]) expect(res.isError, res.text).toBe(false);
+    expect(h.site.requests).toHaveLength(1);
+  });
+
   it("does not keep a non-image answer", async () => {
     const h = await createTestServer();
     h.site.enqueue(probe(0), responses.html("<html><body>not an image</body></html>"));

@@ -1,6 +1,6 @@
 import type { CacheEntry, CacheType, DiskCache } from "../cache/disk-cache.js";
 import { NetworkError, RateLimitedError, SiteBlockedError, SiteHttpError } from "../errors.js";
-import { RequestScheduler, type Clock, type PolitenessOptions, type Sleep } from "./scheduler.js";
+import { RequestScheduler, isImageUrl, type Clock, type PolitenessOptions, type Sleep } from "./scheduler.js";
 import type { RequestOptions, SiteResponse, SiteTransport } from "./transport.js";
 import { SITE_ORIGIN } from "./urls.js";
 
@@ -42,11 +42,17 @@ function isSiteUnavailable(err: unknown): err is Error {
 
 function isSiteImage(url: string): boolean {
   try {
-    const u = new URL(url);
-    return u.origin === SITE_ORIGIN && u.pathname.startsWith("/uploads/");
+    return new URL(url).origin === SITE_ORIGIN && isImageUrl(url);
   } catch {
     return false;
   }
+}
+
+/** Cache key of an upload: "//uploads/x" (as the site writes HUD crops) and "/uploads/x" are one file. */
+function imageCacheKey(url: string): string {
+  const u = new URL(url);
+  u.pathname = u.pathname.replace(/^\/{2,}/, "/");
+  return u.toString();
 }
 
 /** Response headers worth keeping with a cached image. */
@@ -139,7 +145,8 @@ export class SiteFetcher {
       () => cache?.get<T>(type, key),
       async () => {
         const value = await load();
-        cache?.put(type, key, value);
+        // `undefined` (e.g. "no such image") is an answer, not data: nothing to keep.
+        if (value !== undefined) cache?.put(type, key, value);
         return value;
       },
     );
@@ -201,15 +208,16 @@ export class SiteFetcher {
     };
     const cache = this.core.cache;
     if (!isSiteImage(url)) return fetch();
+    const key = imageCacheKey(url);
     return this.withCache(
       "image",
-      url,
-      () => cache?.getBinary("image", url),
+      key,
+      () => cache?.getBinary("image", key),
       async () => {
         const res = await fetch();
         // Only real images: a page served under /uploads/ must not stick for 30 days.
         if (res.headers["content-type"]?.toLowerCase().startsWith("image/")) {
-          cache?.putBinary("image", url, { status: res.status, headers: cacheableHeaders(res.headers), body: res.body });
+          cache?.putBinary("image", key, { status: res.status, headers: cacheableHeaders(res.headers), body: res.body });
         }
         return res;
       },
