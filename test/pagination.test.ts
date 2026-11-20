@@ -121,3 +121,56 @@ describe("browse_games pagination", () => {
     expect(res.text).toContain("End of the list.");
   });
 });
+
+describe("limit", () => {
+  it("returns 10 items and a cursor that continues right after them, across the site's page boundary", async () => {
+    const h = await createTestServer();
+    const full1 = imageIds(await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] }));
+
+    const seen: number[] = [];
+    const texts: string[] = [];
+    let res = await h.callTool("browse_screens", { screenType: 71, tags: [9, 15], limit: 10 });
+    for (;;) {
+      expect(res.isError, res.text).toBe(false);
+      seen.push(...imageIds(res));
+      texts.push(res.text);
+      if (!res.structuredContent.nextCursor) break;
+      res = await h.callTool("browse_screens", { cursor: res.structuredContent.nextCursor, limit: 10 });
+    }
+
+    // 5 calls of 10 on page 1, 5 on page 2, then the last 7.
+    expect(texts).toHaveLength(11);
+    expect(seen.slice(0, 10)).toEqual(full1.slice(0, 10));
+    expect(seen.slice(0, 50)).toEqual(full1);
+    expect(seen).toHaveLength(107);
+    expect(new Set(seen).size).toBe(107);
+    expect(texts[0]).toContain("showing 1-10.");
+    expect(texts[1]).toContain("showing 11-20.");
+    expect(texts[5]).toContain("showing 51-60.");
+    expect(texts[10]).toContain("showing 101-107.");
+    // Only URLs the site's own "load more" uses: page 1 on /?, then curr=50 and curr=100.
+    expect(new Set(h.site.requests.map((r) => r.url))).toEqual(new Set([CHAIN, CHAIN_NEXT(50), CHAIN_NEXT(100)]));
+  });
+
+  it("trims a games page too", async () => {
+    const h = await createTestServer();
+
+    const p1 = await h.callTool("browse_games", { tags: [13], limit: 30 });
+    const p2 = await h.callTool("browse_games", { cursor: p1.structuredContent.nextCursor, limit: 30 });
+
+    expect(p1.structuredContent.items).toHaveLength(30);
+    expect(p2.structuredContent.items).toHaveLength(7);
+    expect(p2.structuredContent.nextCursor).toBeNull();
+    expect(p2.structuredContent.total).toBe(37);
+  });
+
+  it("rejects a limit outside 1-50", async () => {
+    const h = await createTestServer();
+
+    for (const limit of [0, 51, 2.5]) {
+      const res = await h.callTool("browse_screens", { screenType: 71, limit });
+      expect(res.isError).toBe(true);
+    }
+    expect(h.site.requests).toEqual([]);
+  });
+});
