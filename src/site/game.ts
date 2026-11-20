@@ -55,13 +55,15 @@ export function gamePageEndpoint(gameId: number): string {
 
 export async function fetchGameOverview(fetcher: SiteFetcher, gameId: number): Promise<GameOverview> {
   const url = gamePageEndpoint(gameId);
-  const res = await fetcher.getPage(url);
-  // A nonexistent ID answers 302 -> index.php (never followed: /index.php is challenged).
-  if (res.status === 404 || (res.status >= 300 && res.status < 400 && redirectsHome(res.headers.location))) {
-    throw new UnknownGameError(gameId, url);
-  }
-  if (res.status !== 200) throw new SiteHttpError(url, res.status);
-  return parseGamePage(res.body, gameId, url);
+  return fetcher.cached("game", url, async () => {
+    const res = await fetcher.getPage(url);
+    // A nonexistent ID answers 302 -> index.php (never followed: /index.php is challenged).
+    if (res.status === 404 || (res.status >= 300 && res.status < 400 && redirectsHome(res.headers.location))) {
+      throw new UnknownGameError(gameId, url);
+    }
+    if (res.status !== 200) throw new SiteHttpError(url, res.status);
+    return parseGamePage(res.body, gameId, url);
+  });
 }
 
 /** True when a redirect points at the site's homepage (`index.php`, `/`). */

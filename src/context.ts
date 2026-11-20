@@ -28,6 +28,7 @@ export interface ServerContext {
   fetcher: SiteFetcher;
   clock: Clock;
   sleep: Sleep;
+  /** Resolved cache directory; `undefined` when the cache is off (`GAMEUI_CACHE=off`). */
   cacheDir: string | undefined;
   env: Env;
   /** Image ID -> URLs, size, game, screen types; fed by every game page / listing parsed. */

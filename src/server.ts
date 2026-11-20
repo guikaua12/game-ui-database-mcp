@@ -1,4 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { resolveCacheSettings } from "./cache/config.js";
+import { DiskCache } from "./cache/disk-cache.js";
 import type { ServerContext, ServerOptions } from "./context.js";
 import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
@@ -24,11 +26,14 @@ export function createServer(options: ServerOptions = {}): McpServer {
     options.transport ?? createHttpsTransport({ userAgent: env.GAMEUI_USER_AGENT?.trim() || DEFAULT_USER_AGENT });
   const clock = options.clock ?? { now: () => Date.now() };
   const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  // Nothing touches the disk until the first cache write.
+  const cacheSettings = resolveCacheSettings(env, options.cacheDir);
+  const cache = cacheSettings.dir ? new DiskCache({ dir: cacheSettings.dir, clock, maxBytes: cacheSettings.maxBytes }) : null;
   const ctx: ServerContext = {
-    fetcher: new SiteFetcher({ transport, clock, sleep }),
+    fetcher: new SiteFetcher({ transport, clock, sleep, cache }),
     clock,
     sleep,
-    cacheDir: options.cacheDir ?? env.GAMEUI_CACHE_DIR,
+    cacheDir: cacheSettings.dir,
     env,
     images: new InMemoryImageRegistry(),
   };

@@ -62,12 +62,14 @@ export function searchEndpoint(query: string): string {
 export async function searchSite(fetcher: SiteFetcher, rawQuery: string): Promise<SearchResult> {
   const query = normaliseSearchQuery(rawQuery);
   const url = searchEndpoint(query);
-  const res = await fetcher.getPage(url);
-  // Hex queries currently answer HTTP 500 after printing their colour rows; accept any
-  // body that parses as search results, reject other non-200s.
-  const parsed = parseSearchHtml(res.body, url, query, res.status === 200);
-  if (!parsed) throw new SiteHttpError(url, res.status);
-  return parsed;
+  return fetcher.cached("search", url, async () => {
+    const res = await fetcher.getPage(url);
+    // Hex queries currently answer HTTP 500 after printing their colour rows; accept any
+    // body that parses as search results (and cache it like any result), reject other non-200s.
+    const parsed = parseSearchHtml(res.body, url, query, res.status === 200);
+    if (!parsed) throw new SiteHttpError(url, res.status);
+    return parsed;
+  });
 }
 
 /**

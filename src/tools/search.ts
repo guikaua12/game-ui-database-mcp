@@ -2,7 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { searchSite, type SearchResult } from "../site/search.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const namedLink = { id: z.number().int(), name: z.string(), url: z.string() };
 
@@ -26,6 +26,7 @@ const outputSchema = {
   ),
   textMatchCount: z.number().int(),
   searchUrl: z.string(),
+  ...freshnessOutput,
 };
 
 export function registerSearchTool(server: McpServer, ctx: ServerContext): void {
@@ -45,9 +46,10 @@ export function registerSearchTool(server: McpServer, ctx: ServerContext): void 
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    withToolErrors(async ({ query }) => {
-      const result = await searchSite(ctx.fetcher, query);
-      return toolResult(formatSearch(result), { ...result });
+    withToolErrors(async ({ query, refresh }) => {
+      const fetcher = ctx.fetcher.forCall({ refresh });
+      const result = await searchSite(fetcher, query);
+      return cachedToolResult(formatSearch(result), { ...result }, fetcher);
     }),
   );
 }

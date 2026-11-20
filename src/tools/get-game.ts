@@ -4,7 +4,7 @@ import type { ServerContext } from "../context.js";
 import type { ImageRegistry, ScreenTypeRef } from "../images/registry.js";
 import { fetchGameOverview, type GameOverview } from "../site/game.js";
 import { screenPermalink } from "../site/urls.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const idName = z.object({ id: z.number().int(), name: z.string() });
 
@@ -44,6 +44,7 @@ const outputSchema = {
         .describe("Screens already returned under an earlier section, with the screen types this section gives them."),
     }),
   ),
+  ...freshnessOutput,
 };
 
 type Screen = z.infer<typeof screenSchema>;
@@ -68,11 +69,12 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
-    withToolErrors(async ({ gameId }) => {
-      const game = await fetchGameOverview(ctx.fetcher, gameId);
+    withToolErrors(async ({ gameId, refresh }) => {
+      const fetcher = ctx.fetcher.forCall({ refresh });
+      const game = await fetchGameOverview(fetcher, gameId);
       ctx.images.record(game.images);
       const result = buildResult(game, ctx.images);
-      return toolResult(formatGame(result), { ...result });
+      return cachedToolResult(formatGame(result), { ...result }, fetcher);
     }),
   );
 }
