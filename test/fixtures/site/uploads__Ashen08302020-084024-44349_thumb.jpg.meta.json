@@ -1,0 +1,14 @@
+{
+  "url": "https://www.gameuidatabase.com/uploads/Ashen08302020-084024-44349_thumb.jpg",
+  "status": 200,
+  "headers": {
+    "content-type": "image/jpeg",
+    "cache-control": "max-age=14400",
+    "cf-cache-status": "HIT",
+    "last-modified": "Tue, 08 Dec 2020 12:29:56 GMT",
+    "etag": "\"5fcf71c4-24b4\""
+  },
+  "recordedAt": "2026-11-20T17:07:11.061Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "uploads__Ashen08302020-084024-44349_thumb.jpg"
+}

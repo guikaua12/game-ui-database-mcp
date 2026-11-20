@@ -1,0 +1,23 @@
+/**
+ * Public gameuidatabase.com URLs. Listing links always use `/?…` (never `/index.php?…`,
+ * which Cloudflare always challenges) with `set` first.
+ */
+export const SITE_ORIGIN = "https://www.gameuidatabase.com";
+
+/** Absolute URL for a site-relative link as it appears in site markup. */
+export function absoluteUrl(href: string): string {
+  return new URL(href, `${SITE_ORIGIN}/`).toString();
+}
+
+export function gameUrl(gameId: number): string {
+  return `${SITE_ORIGIN}/gameData.php?id=${gameId}`;
+}
+
+export function screenPermalink(gameId: number, imageId: number): string {
+  return `${SITE_ORIGIN}/gameData.php?id=${gameId}&autoload=${imageId}`;
+}
+
+/** A human-facing listing link, e.g. listingLink(1, "scrn=71"). */
+export function listingLink(set: 0 | 1, query: string): string {
+  return `${SITE_ORIGIN}/?set=${set}${query ? `&${query}` : ""}`;
+}

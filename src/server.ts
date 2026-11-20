@@ -1,0 +1,39 @@
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { ServerContext, ServerOptions } from "./context.js";
+import { SiteFetcher } from "./site/fetcher.js";
+import { createHttpsTransport } from "./site/transport.js";
+import { registerSearchTool } from "./tools/search.js";
+import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
+
+export type { ServerOptions } from "./context.js";
+
+const INSTRUCTIONS =
+  "Unofficial MCP server for Game UI Database (https://www.gameuidatabase.com/), made with the blessing of " +
+  "its creator, Edd Coates. Use it as a visual reference for game UI. Please cite gameuidatabase.com links " +
+  "when you use its content, and respect the site: it is for reference only.";
+
+/**
+ * Build the MCP server. Every dependency can be injected (tests pass a fake site,
+ * fake clock/sleep and a temp cache dir); omitted ones get production defaults.
+ */
+export function createServer(options: ServerOptions = {}): McpServer {
+  const env = options.env ?? process.env;
+  const transport =
+    options.transport ?? createHttpsTransport({ userAgent: env.GAMEUI_USER_AGENT?.trim() || DEFAULT_USER_AGENT });
+  const clock = options.clock ?? { now: () => Date.now() };
+  const sleep = options.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  const ctx: ServerContext = {
+    fetcher: new SiteFetcher({ transport, clock, sleep }),
+    clock,
+    sleep,
+    cacheDir: options.cacheDir ?? env.GAMEUI_CACHE_DIR,
+    env,
+  };
+
+  const server = new McpServer({ name: "game-ui-database-mcp", version: VERSION }, { instructions: INSTRUCTIONS });
+
+  // One line per tool; each tool lives in its own file under src/tools/.
+  registerSearchTool(server, ctx);
+
+  return server;
+}

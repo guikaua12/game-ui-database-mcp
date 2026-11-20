@@ -1,0 +1,25 @@
+import type { Clock, SiteFetcher, Sleep } from "./site/fetcher.js";
+import type { SiteTransport } from "./site/transport.js";
+
+export type Env = Record<string, string | undefined>;
+
+/** Dependencies `createServer` accepts; anything omitted gets the production default. */
+export interface ServerOptions {
+  /** Site transport (production: node:https with the honest User-Agent). */
+  transport?: SiteTransport;
+  clock?: Clock;
+  sleep?: Sleep;
+  /** Cache directory (production: GAMEUI_CACHE_DIR or the OS cache dir). */
+  cacheDir?: string;
+  /** Environment variables (production: process.env). */
+  env?: Env;
+}
+
+/** What every tool registration receives. Tools reach the site only via `fetcher`. */
+export interface ServerContext {
+  fetcher: SiteFetcher;
+  clock: Clock;
+  sleep: Sleep;
+  cacheDir: string | undefined;
+  env: Env;
+}

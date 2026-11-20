@@ -1,0 +1,39 @@
+{
+  "name": "game-ui-database-mcp",
+  "version": "0.1.0",
+  "description": "Unofficial MCP server for gameuidatabase.com, made with the creator's blessing.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/guikaua12/game-ui-database-mcp.git"
+  },
+  "homepage": "https://github.com/guikaua12/game-ui-database-mcp",
+  "bin": {
+    "game-ui-database-mcp": "dist/cli.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run --config vitest.live.config.ts",
+    "fixtures:record": "tsx test/support/record-fixtures.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "node-html-parser": "^7.1.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}
