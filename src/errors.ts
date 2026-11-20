@@ -138,6 +138,22 @@ export class UnknownFilterError extends ToolFacingError {
   }
 }
 
+/**
+ * The site has no image with this ID (its inspector page breaks off before any data).
+ * Not to be confused with an image ID this server has not seen yet.
+ */
+export class ImageNotOnSiteError extends ToolFacingError {
+  constructor(
+    readonly imageId: number,
+    readonly url: string,
+  ) {
+    super(
+      `There is no image with ID ${imageId} on gameuidatabase.com (${url} returned no screen data). ` +
+        `Take image IDs from get_game (or the browse tools), e.g. the imageId of a screen in a game's sections.`,
+    );
+  }
+}
+
 /** The tool's arguments are invalid in a way its input schema cannot express. */
 export class InvalidArgumentsError extends ToolFacingError {}
 

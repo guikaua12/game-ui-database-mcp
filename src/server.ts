@@ -5,6 +5,7 @@ import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
 import { bundledTaxonomyProvider } from "./taxonomy/provider.js";
 import { registerGetGameTool } from "./tools/get-game.js";
+import { registerGetScreenshotDetailsTool } from "./tools/get-screenshot-details.js";
 import { registerListFiltersTool } from "./tools/list-filters.js";
 import { registerSearchTool } from "./tools/search.js";
 import { registerViewScreenshotsTool } from "./tools/view-screenshots.js";
@@ -43,6 +44,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   registerSearchTool(server, ctx);
   registerGetGameTool(server, ctx);
   registerViewScreenshotsTool(server, ctx);
+  registerGetScreenshotDetailsTool(server, ctx);
   registerListFiltersTool(server, ctx);
 
   return server;
