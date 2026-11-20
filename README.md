@@ -250,7 +250,7 @@ Development needs **Node.js 22.12 or later** (Vitest 5 supports `^22.12 || ^24 |
 npm ci
 npm test            # offline: recorded site responses, never contacts the site
 npm run build
-npm run test:pack   # packs the tarball, installs it, lists the tools through npx (npm registry only)
+npm run test:pack   # builds, starts dist/cli.js, packs the tarball, installs it, lists the tools through npx (npm registry only)
 ```
 
 - `npm run test:live` runs a small smoke test against the real site. Use it sparingly.
