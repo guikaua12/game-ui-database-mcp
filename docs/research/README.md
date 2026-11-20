@@ -58,3 +58,14 @@ Ticket #10 (`get_screenshot_details`, 2026-11-20) found:
 - **Video IDs get a different inspector page** (`inspector.php?id=79362`, A Hat in Time's menu-flow video, 12 KB). It has no `#pills-tabContent`, palette, harmony or text. Its hint box uses `fa-film` ("scrub through frames") instead of `fa-font`. It has visual properties (video tags such as 220 and 238) and screen types, and each screen type carries an `<img>` frame still (`…_<seconds>_thumb.jpg`). The tool's rule: `#inspector_screentypes_data` present means a real screen; otherwise `#pills-tabContent` present means an unknown ID; otherwise the markup changed.
 - **Visual-property tags carry no name.** Each is only a `tag=<id>` link, a badge icon and a sentence ("These menu elements are arranged in a **list**."). The tool takes the name and dimension from the bundled taxonomy (tag 133 = "List Menu", `ui_elements`) and omits them for a tag ID the taxonomy does not know.
 - **OCR text lines are separated by `<br>`.** The tool returns them joined with newlines.
+
+Persistent cache (ticket #12, no live requests made). Decisions beyond the spec:
+
+- **`RateLimitedError` triggers the stale fallback**, like a network error, a 5xx or a Cloudflare challenge. After the scheduler's retries the site is still saying "back off", and serving the expired copy (marked `stale: true`) is better for the agent and for the site than an error that invites another retry.
+- **`refresh: true` never falls back to stale data.** It skips cache reads, as the spec says, so a refresh that fails returns the error.
+- **A response the caller rejects is never cached.** The cache stores what the site module returns after parsing, so an unknown game (302), an unknown inspector ID, changed markup (`ParseError`) or a non-image answer under `/uploads/` is not stored. The hex search's HTTP 500 parses as a valid result, so it is cached and refreshed like any other search and does not count as a failure.
+- **Stale results also carry `fetchedAt`** (ISO 8601) next to `stale: true`, and the text says why the site could not answer.
+- **The image registry is not a cache entry.** It lives in `<cacheDir>/image-registry.jsonl`, never expires and does not count towards `GAMEUI_CACHE_MAX_MB`. With `GAMEUI_CACHE=off` it stays in memory.
+- **Cached parsed results are keyed by package version.** A release never reads results parsed by older code, so every upgrade refetches JSON entries. Image bytes are kept across versions.
+- **Identical concurrent calls share one request.**
+
