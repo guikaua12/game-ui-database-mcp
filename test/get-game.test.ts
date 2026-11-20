@@ -136,6 +136,12 @@ describe("get_game", () => {
     const loading = screens.find((s: any) => s.imageId === 79368);
     expect(loading.sections).toEqual(["Title and Settings", "Game States", "HUD and Overlays"]);
     expect(loading.screenTypes.map((t: any) => t.id)).toEqual([3, 52, 54, 159]);
+    expect(loading.timestamp).toBe(24.764902);
+    expect(hud.repeats).toContainEqual({
+      imageId: 79368,
+      screenTypes: [{ id: 159, name: "Notification: Tutorials & Hints" }],
+      timestamp: 1.348769,
+    });
   });
 
   it("resolves every Overview image ID through the image registry, with URLs, size and game", async () => {
@@ -210,6 +216,17 @@ describe("get_game", () => {
       expect(res.text).toContain("no game with ID 999999");
       expect(res.text).toMatch(/search/);
       expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=999999`]);
+    });
+
+    it("reports an unexpected redirect as an HTTP error, not as a missing game", async () => {
+      const h = await createTestServer();
+      h.site.enqueue(HADES, { status: 301, headers: { location: "https://example.com/elsewhere" }, body: "" });
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError).toBe(true);
+      expect(res.text).toContain("HTTP 301");
+      expect(res.text).not.toContain("no game with ID");
     });
 
     it("rejects a non-integer game ID as invalid input", async () => {

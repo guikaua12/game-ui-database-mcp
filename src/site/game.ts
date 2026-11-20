@@ -3,7 +3,7 @@ import { ParseError, SiteHttpError, UnknownGameError } from "../errors.js";
 import type { ImageRecord, ScreenTypeRef } from "../images/registry.js";
 import { dimensionOfTag } from "../taxonomy/tag-dimensions.js";
 import type { SiteFetcher } from "./fetcher.js";
-import { absoluteUrl, gameUrl } from "./urls.js";
+import { SITE_ORIGIN, absoluteUrl, gameUrl } from "./urls.js";
 
 export interface IdName {
   id: number;
@@ -57,9 +57,18 @@ export async function fetchGameOverview(fetcher: SiteFetcher, gameId: number): P
   const url = gamePageEndpoint(gameId);
   const res = await fetcher.getPage(url);
   // A nonexistent ID answers 302 -> index.php (never followed: /index.php is challenged).
-  if ((res.status >= 300 && res.status < 400) || res.status === 404) throw new UnknownGameError(gameId, url);
+  if (res.status === 404 || (res.status >= 300 && res.status < 400 && redirectsHome(res.headers.location))) {
+    throw new UnknownGameError(gameId, url);
+  }
   if (res.status !== 200) throw new SiteHttpError(url, res.status);
   return parseGamePage(res.body, gameId, url);
+}
+
+/** True when a redirect points at the site's homepage (`index.php`, `/`). */
+function redirectsHome(location: string | undefined): boolean {
+  if (!location) return false;
+  const target = new URL(location, `${SITE_ORIGIN}/`);
+  return target.origin === SITE_ORIGIN && /^\/(index\.php)?$/.test(target.pathname);
 }
 
 /** Badge CSS class -> taxonomy dimension (same keys as the taxonomy). */
