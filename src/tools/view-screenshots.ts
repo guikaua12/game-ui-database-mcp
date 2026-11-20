@@ -61,14 +61,16 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
         "label: game, screen types and permalink. Pass image IDs seen in get_game or a listing (an ID this " +
         "server has not seen yet is an error), or https://www.gameuidatabase.com/uploads/ URLs. Video screens " +
         "show their poster frame; the label gives the MP4 link. Thumbnails (500x281, default) are cheap: up " +
-        "to 8 per call. Full size (1920x1080) only when you need detail: up to 3 per call.",
+        "to 8 per call. Full size (1920x1080) only when you need detail: up to 3 per call. An /uploads/ URL " +
+        "this server has not seen is fetched as given and counts as full size unless it is a \"_thumb\" " +
+        "thumbnail, a HUD crop or a logo.",
       inputSchema: {
         images: z
           .array(z.union([z.number().int().positive(), z.string()]))
           .min(1)
           .describe(
             "Image IDs and/or /uploads/ URLs. `size` applies to IDs and to URLs this server has seen; " +
-              "other URLs are fetched as given.",
+              "other URLs are fetched as given (full-size files among them count towards the 3 full-size images).",
           ),
         size: z
           .enum(["thumb", "full"])
@@ -88,6 +90,14 @@ export function registerViewScreenshotsTool(server: McpServer, ctx: ServerContex
         );
       }
       const targets = resolveTargets(images, size, ctx.images);
+      const fullSize = targets.filter((t) => !isThumbnailSized(t.url)).length;
+      if (fullSize > MAX_IMAGES.full) {
+        throw new InvalidArgumentsError(
+          `view_screenshots shows at most ${MAX_IMAGES.full} full-size images per call; ${fullSize} of these are ` +
+            `full-size files (/uploads/ URLs other than "_thumb" thumbnails, HUD crops and logos count as full ` +
+            `size, whatever \`size\` says). Split them over several calls, or pass image IDs to get thumbnails.`,
+        );
+      }
       // All at once: the scheduler's image lane caps concurrency and skips page spacing.
       const fetcher = ctx.fetcher.forCall();
       const files = await Promise.allSettled(targets.map((t) => fetchImage(fetcher, t.url)));
@@ -176,28 +186,46 @@ function siteImageUrl(input: string): string {
   } catch {
     // not a URL
   }
-  // The site writes some upload links with a double slash (//uploads/uxthumbs/...).
-  const path = url?.pathname.replace(/^\/{2,}/, "/");
   if (
     !url ||
     url.protocol !== "https:" ||
     url.host !== UPLOADS_HOST ||
     url.username ||
     url.password ||
-    !path!.startsWith("/uploads/")
+    !normaliseUploadUrl(url).pathname.startsWith("/uploads/")
   ) {
     throw new InvalidArgumentsError(
       `"${input}" is neither an image ID nor a gameuidatabase.com image URL. view_screenshots only fetches ` +
         `${SITE_ORIGIN}/uploads/ files; pass image IDs from get_game or a listing, or their thumbUrl/imageUrl.`,
     );
   }
-  return url.toString();
+  return normaliseUploadUrl(url).toString();
+}
+
+/**
+ * One spelling per file: the site writes some upload links with a double slash
+ * (`//uploads/uxthumbs/…`), and a query string or fragment does not change a static file.
+ */
+function normaliseUploadUrl(input: string | URL): URL {
+  const url = new URL(input);
+  url.pathname = url.pathname.replace(/\/{2,}/g, "/");
+  url.search = "";
+  url.hash = "";
+  return url;
+}
+
+/** Thumbnails (`_thumb.jpg`, video posters too), HUD-element crops and logos: small files. */
+function isThumbnailSized(url: string): boolean {
+  const path = new URL(url).pathname;
+  return /_thumb\.[a-z]+$/i.test(path) || /^\/uploads\/(uxthumbs|logo)\//.test(path);
 }
 
 function indexByUrl(registry: ImageRegistry): Map<string, ImageRecord> {
   const index = new Map<string, ImageRecord>();
   for (const record of registry.entries()) {
-    for (const url of [record.thumbUrl, record.imageUrl, record.videoUrl]) if (url) index.set(url, record);
+    for (const url of [record.thumbUrl, record.imageUrl, record.videoUrl]) {
+      if (url) index.set(normaliseUploadUrl(url).toString(), record);
+    }
   }
   return index;
 }

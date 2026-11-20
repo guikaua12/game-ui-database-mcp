@@ -183,6 +183,60 @@ describe("view_screenshots with URLs", () => {
     expect(res.text).toContain(`${SITE}/gameData.php?id=534&autoload=19649`);
   });
 
+  it("recognises a known image's URL written with the site's double slash or a query string", async () => {
+    const h = await createTestServer();
+    await hadesImageIds(h, []);
+    const [thumb] = HADES_THUMBS as [string];
+
+    const res = await h.callTool("view_screenshots", {
+      images: [thumb.replace(`${SITE}/uploads/`, `${SITE}//uploads/`), `${thumb}?v=2#top`],
+    });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.images).toEqual([
+      expect.objectContaining({ imageId: 19649, gameName: "Hades", url: thumb }),
+      expect.objectContaining({ imageId: 19649, gameName: "Hades", url: thumb }),
+    ]);
+    // One file, fetched once by its canonical URL.
+    expect(h.site.requestsTo(/\/uploads\//).map((r) => r.url)).toEqual([thumb]);
+  });
+
+  it("counts unknown full-size URLs against the 3 full-size images, whatever the size asked for", async () => {
+    const h = await createTestServer();
+    const fullUrls = [1, 2, 3, 4].map((n) => uploads(`Game0${n}012020-000000-0000${n}.jpg`));
+
+    const res = await h.callTool("view_screenshots", { images: [...fullUrls, uploads("Ashen08302020-084024-44349_thumb.jpg")] });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(/at most 3 full-size images/);
+    expect(res.text).toContain("4 of these");
+    expect(h.site.requests).toEqual([]);
+  });
+
+  it("shows a known image's full-size URL as its thumbnail under size thumb, so it is not capped as full", async () => {
+    const h = await createTestServer();
+    await hadesImageIds(h, []);
+    const full = uploads("Hades01242021-120214-69013.jpg");
+
+    const res = await h.callTool("view_screenshots", { images: [full, full, full, full] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.images.map((i: any) => i.url)).toEqual(Array(4).fill(HADES_THUMBS[0]));
+    expect(h.site.requestsTo(full)).toEqual([]);
+  });
+
+  it("treats thumbnails and HUD crops as thumbnail-sized: 8 per call", async () => {
+    const h = await createTestServer();
+    const jpeg = h.site.fixture(HADES_THUMBS[0]!).body;
+    h.site.always(/\/uploads\/uxthumbs\//, responses.ok(jpeg, "image/jpeg"));
+    const crops = [1, 2, 3, 4, 5, 6].map((n) => `${SITE}//uploads/uxthumbs/Hades_${n}.jpg`);
+
+    const res = await h.callTool("view_screenshots", { images: [...crops, ...HADES_THUMBS.slice(0, 2)] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.images).toHaveLength(8);
+  });
+
   it("takes image IDs given as strings", async () => {
     const h = await createTestServer();
     await hadesImageIds(h, []);
