@@ -1,7 +1,8 @@
-import type { CacheType, DiskCache } from "../cache/disk-cache.js";
+import type { CacheEntry, CacheType, DiskCache } from "../cache/disk-cache.js";
 import { NetworkError, RateLimitedError, SiteBlockedError, SiteHttpError } from "../errors.js";
 import { RequestScheduler, type Clock, type PolitenessOptions, type Sleep } from "./scheduler.js";
 import type { RequestOptions, SiteResponse, SiteTransport } from "./transport.js";
+import { SITE_ORIGIN } from "./urls.js";
 
 export type { Clock, Sleep } from "./scheduler.js";
 export type { CacheType } from "../cache/disk-cache.js";
@@ -39,12 +40,32 @@ function isSiteUnavailable(err: unknown): err is Error {
   );
 }
 
+function isSiteImage(url: string): boolean {
+  try {
+    const u = new URL(url);
+    return u.origin === SITE_ORIGIN && u.pathname.startsWith("/uploads/");
+  } catch {
+    return false;
+  }
+}
+
+/** Response headers worth keeping with a cached image. */
+function cacheableHeaders(headers: Record<string, string>): Record<string, string> {
+  const kept: Record<string, string> = {};
+  for (const name of ["content-type", "content-length", "last-modified", "etag"]) {
+    if (headers[name] !== undefined) kept[name] = headers[name];
+  }
+  return kept;
+}
+
 /** State shared by the server-wide fetcher and every per-call view of it. */
 interface FetcherCore {
   transport: SiteTransport;
   clock: Clock;
   scheduler: RequestScheduler;
   cache: DiskCache | null;
+  /** Loads in progress by cache key: identical concurrent calls share one request. */
+  inFlight: Map<string, Promise<unknown>>;
 }
 
 /**
@@ -79,6 +100,7 @@ export class SiteFetcher {
             clock: deps.clock,
             scheduler: new RequestScheduler(deps.clock, deps.sleep, deps.politeness),
             cache: deps.cache ?? null,
+            inFlight: new Map(),
           };
     this.refresh = call.refresh === true;
   }
@@ -109,21 +131,43 @@ export class SiteFetcher {
    * requests), the expired value is returned and `stale` is set. `refresh` skips cache
    * reads entirely, so a refresh that fails reports the error.
    */
-  async cached<T>(type: CacheType, key: string, load: () => Promise<T>): Promise<T> {
+  cached<T>(type: CacheType, key: string, load: () => Promise<T>): Promise<T> {
     const cache = this.core.cache;
-    if (!cache) return load();
-    const hit = this.refresh ? undefined : cache.get<T>(type, key);
+    return this.withCache(
+      type,
+      key,
+      () => cache?.get<T>(type, key),
+      async () => {
+        const value = await load();
+        cache?.put(type, key, value);
+        return value;
+      },
+    );
+  }
+
+  /** Fresh hit, else one shared load per key, else (load failed for lack of a site) stale. */
+  private async withCache<T>(
+    type: CacheType,
+    key: string,
+    read: () => CacheEntry<T> | undefined,
+    loadAndStore: () => Promise<T>,
+  ): Promise<T> {
+    const hit = this.refresh ? undefined : read();
     if (hit && !hit.expired) return hit.value;
-    let value: T;
+
+    const flightKey = JSON.stringify([type, key]);
+    let flight = this.core.inFlight.get(flightKey) as Promise<T> | undefined;
+    if (!flight) {
+      flight = loadAndStore().finally(() => this.core.inFlight.delete(flightKey));
+      this.core.inFlight.set(flightKey, flight);
+    }
     try {
-      value = await load();
+      return await flight;
     } catch (err) {
       if (!hit || !isSiteUnavailable(err)) throw err;
       this.markStale(hit.fetchedAt, err.message);
       return hit.value;
     }
-    cache.put(type, key, value);
-    return value;
   }
 
   private markStale(fetchedAt: number, reason: string): void {
@@ -144,9 +188,27 @@ export class SiteFetcher {
     return JSON.parse(await this.getHtml(url, opts)) as T;
   }
 
+  /**
+   * A binary file, HTTP 200 only. Site images (`/uploads/`) are cached by URL for 30
+   * days (`image`), with the same refresh and stale rules as `cached`.
+   */
   async getBinary(url: string, opts?: RequestOptions): Promise<SiteResponse<Buffer>> {
-    const res = await this.core.scheduler.request(url, () => this.core.transport.getBinary(url, opts));
-    if (res.status !== 200) throw new SiteHttpError(url, res.status);
-    return res;
+    const fetch = async () => {
+      const res = await this.core.scheduler.request(url, () => this.core.transport.getBinary(url, opts));
+      if (res.status !== 200) throw new SiteHttpError(url, res.status);
+      return res;
+    };
+    const cache = this.core.cache;
+    if (!isSiteImage(url)) return fetch();
+    return this.withCache(
+      "image",
+      url,
+      () => cache?.getBinary("image", url),
+      async () => {
+        const res = await fetch();
+        cache?.putBinary("image", url, { status: res.status, headers: cacheableHeaders(res.headers), body: res.body });
+        return res;
+      },
+    );
   }
 }

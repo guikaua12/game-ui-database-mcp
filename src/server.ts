@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { resolveCacheSettings } from "./cache/config.js";
 import { DiskCache } from "./cache/disk-cache.js";
 import type { ServerContext, ServerOptions } from "./context.js";
+import { PersistentImageRegistry } from "./images/persistent-registry.js";
 import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
@@ -35,7 +36,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
     sleep,
     cacheDir: cacheSettings.dir,
     env,
-    images: new InMemoryImageRegistry(),
+    images: cacheSettings.dir ? PersistentImageRegistry.inCacheDir(cacheSettings.dir) : new InMemoryImageRegistry(),
   };
 
   const server = new McpServer({ name: "game-ui-database-mcp", version: VERSION }, { instructions: INSTRUCTIONS });

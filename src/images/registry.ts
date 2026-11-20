@@ -6,9 +6,9 @@
  * listing (browse_screens) or a game tab — is recorded here, and tools that take image
  * IDs (view_screenshots, get_screenshot_details) look them up here.
  *
- * Records are plain JSON so a persistent implementation (disk cache, #12) can store
- * them as-is: implement `ImageRegistry` (or seed an `InMemoryImageRegistry` from disk
- * with `record(saved)` and persist `entries()`).
+ * Records are plain JSON. With the cache on, the server uses `PersistentImageRegistry`
+ * (persistent-registry.ts), which keeps them on disk across sessions; with
+ * `GAMEUI_CACHE=off`, this in-memory one.
  */
 
 export interface ScreenTypeRef {
