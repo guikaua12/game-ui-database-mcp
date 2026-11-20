@@ -28,8 +28,8 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { SiteFetcher, type Clock, type Sleep } from "../src/site/fetcher.js";
 import type { SiteTransport } from "../src/site/transport.js";
-import { HOMEPAGE_DIMENSIONS, assertPlausible, leafIds, parseHomepageMenus, type HomepageMenus } from "../src/taxonomy/homepage.js";
-import { overlayHomepageMenus } from "../src/taxonomy/overlay.js";
+import { HOMEPAGE_DIMENSIONS, parseHomepageMenus, type HomepageMenus } from "../src/site/homepage.js";
+import { assertPlausible, leafIds, overlayHomepageMenus } from "../src/taxonomy/overlay.js";
 import { loadHomepageMenus } from "../src/taxonomy/provider.js";
 import type { SnapshotNode, TaxonomySnapshot } from "../src/taxonomy/types.js";
 

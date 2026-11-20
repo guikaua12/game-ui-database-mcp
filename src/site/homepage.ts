@@ -1,6 +1,6 @@
 /**
- * The filter menus of the live homepage (`/`), parsed into the snapshot shape so they can
- * be overlaid on the bundled snapshot (overlay.ts). The homepage lists screen types (the
+ * The filter menus of the live homepage (`/`), parsed into the snapshot shape so the
+ * taxonomy can overlay them on the bundled snapshot (taxonomy/overlay.ts). The homepage lists screen types (the
  * left sidebar `#screenmenu`, read once: the page repeats it) and the tag, platform and
  * colour-hue menus of the desktop navbar (`a.dropdown-item.submenu` + the `div` after it).
  * It does NOT list controls/display tags, sort orders, colour shades, `scrn=901` or the
@@ -8,12 +8,13 @@
  */
 import { HTMLElement, parse } from "node-html-parser";
 import { ParseError } from "../errors.js";
-import { cleanText as text } from "../site/markup.js";
-import { SITE_ORIGIN } from "../site/urls.js";
-import { normalize } from "./taxonomy.js";
-import type { SnapshotNode, TaxonomySnapshot } from "./types.js";
+import { normalize } from "../taxonomy/taxonomy.js";
+import type { SnapshotNode } from "../taxonomy/types.js";
+import type { Clock, SiteFetcher } from "./fetcher.js";
+import { cleanText as text } from "./markup.js";
+import { SITE_HOME } from "./urls.js";
 
-export const HOMEPAGE_URL = `${SITE_ORIGIN}/`;
+export const HOMEPAGE_URL = SITE_HOME;
 
 /** What one homepage parse found: per dimension key, its menu tree. Plain JSON (cached as is). */
 export interface HomepageMenus {
@@ -42,12 +43,11 @@ const NAVBAR_MENUS: { label: string; key: string; id: RegExp }[] = [
 /** Every dimension a complete homepage parse covers. */
 export const HOMEPAGE_DIMENSIONS = ["screen_type", ...NAVBAR_MENUS.map((m) => m.key)];
 
-/**
- * A homepage parse is plausible when every menu dimension is there with at least this
- * share of the values the bundled snapshot has for it (anything less is a markup change,
- * a maintenance page or a partial response, and must not replace the menus for 7 days).
- */
-const MIN_SHARE_OF_BUNDLED = 0.6;
+/** Fetch the homepage (HTTP 200 only) and parse its filter menus; `fetchedAt` is now. */
+export async function fetchHomepageMenus(fetcher: SiteFetcher, clock: Clock): Promise<HomepageMenus> {
+  const fetchedAt = clock.now();
+  return parseHomepageMenus(await fetcher.getHtml(HOMEPAGE_URL), fetchedAt);
+}
 
 /** Parse the homepage's filter menus. Throws `ParseError` when the menus are not there. */
 export function parseHomepageMenus(html: string, fetchedAt: number, url = HOMEPAGE_URL): HomepageMenus {
@@ -68,31 +68,6 @@ export function parseHomepageMenus(html: string, fetchedAt: number, url = HOMEPA
     dimensions.push({ key: menu.key, values: parseNavbarMenu(list, menu.id) });
   }
   return { fetchedAt, dimensions };
-}
-
-/**
- * Throw `ParseError` unless every homepage dimension is present with a plausible number
- * of values compared with `bundled`.
- */
-export function assertPlausible(menus: HomepageMenus, bundled: TaxonomySnapshot, url = HOMEPAGE_URL): void {
-  const problems: string[] = [];
-  for (const key of HOMEPAGE_DIMENSIONS) {
-    const base = bundled.dimensions.find((d) => d.key === key);
-    if (!base) continue;
-    const found = menus.dimensions.find((d) => d.key === key);
-    const count = found ? leafIds(found.values).size : 0;
-    const expected = leafIds(base.values).size;
-    if (count < Math.ceil(expected * MIN_SHARE_OF_BUNDLED)) problems.push(`${key}: ${count} of ~${expected} values`);
-  }
-  if (problems.length) throw new ParseError(url, `implausible filter menus (${problems.join("; ")})`);
-}
-
-export function leafIds(nodes: SnapshotNode[], into = new Set<number>()): Set<number> {
-  for (const n of nodes) {
-    if (n.id !== undefined) into.add(n.id);
-    if (n.children) leafIds(n.children, into);
-  }
-  return into;
 }
 
 /** `#screenmenu`: group cards > `span.headingSmall` sections > `a.dropdown` + `div.screenmenu_sub` > links. */

@@ -15,8 +15,8 @@
  */
 import { CACHE_TTL_MS } from "../cache/disk-cache.js";
 import type { Clock, SiteFetcher } from "../site/fetcher.js";
-import { HOMEPAGE_URL, assertPlausible, parseHomepageMenus, type HomepageMenus } from "./homepage.js";
-import { overlayHomepageMenus } from "./overlay.js";
+import { HOMEPAGE_URL, fetchHomepageMenus, type HomepageMenus } from "../site/homepage.js";
+import { assertPlausible, overlayHomepageMenus } from "./overlay.js";
 import { BUNDLED_SNAPSHOT } from "./snapshot.js";
 import { Taxonomy } from "./taxonomy.js";
 import type { TaxonomySnapshot } from "./types.js";
@@ -37,8 +37,7 @@ export function bundledTaxonomy(): Taxonomy {
 
 /** Fetch and parse the homepage menus; throws unless they are plausible next to `base`. */
 export async function loadHomepageMenus(fetcher: SiteFetcher, clock: Clock, base: TaxonomySnapshot): Promise<HomepageMenus> {
-  const fetchedAt = clock.now();
-  const menus = parseHomepageMenus(await fetcher.getHtml(HOMEPAGE_URL), fetchedAt);
+  const menus = await fetchHomepageMenus(fetcher, clock);
   assertPlausible(menus, base);
   return menus;
 }

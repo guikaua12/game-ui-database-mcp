@@ -15,9 +15,42 @@
  * Nothing is removed or renamed: a value missing from the homepage may simply be one the
  * menus never listed. Overlaying the homepage the base was built from changes nothing.
  */
+import { ParseError } from "../errors.js";
+import { HOMEPAGE_DIMENSIONS, HOMEPAGE_URL, type HomepageMenus } from "../site/homepage.js";
 import { normalize } from "./taxonomy.js";
 import type { SnapshotDimension, SnapshotNode, TaxonomySnapshot } from "./types.js";
-import type { HomepageMenus } from "./homepage.js";
+
+/**
+ * A homepage parse is plausible when every menu dimension is there with at least this
+ * share of the values the bundled snapshot has for it (anything less is a markup change,
+ * a maintenance page or a partial response, and must not replace the menus for 7 days).
+ */
+const MIN_SHARE_OF_BUNDLED = 0.6;
+
+/**
+ * Throw `ParseError` unless every homepage dimension is present with a plausible number
+ * of values compared with `bundled`.
+ */
+export function assertPlausible(menus: HomepageMenus, bundled: TaxonomySnapshot, url = HOMEPAGE_URL): void {
+  const problems: string[] = [];
+  for (const key of HOMEPAGE_DIMENSIONS) {
+    const base = bundled.dimensions.find((d) => d.key === key);
+    if (!base) continue;
+    const found = menus.dimensions.find((d) => d.key === key);
+    const count = found ? leafIds(found.values).size : 0;
+    const expected = leafIds(base.values).size;
+    if (count < Math.ceil(expected * MIN_SHARE_OF_BUNDLED)) problems.push(`${key}: ${count} of ~${expected} values`);
+  }
+  if (problems.length) throw new ParseError(url, `implausible filter menus (${problems.join("; ")})`);
+}
+
+export function leafIds(nodes: SnapshotNode[], into = new Set<number>()): Set<number> {
+  for (const n of nodes) {
+    if (n.id !== undefined) into.add(n.id);
+    if (n.children) leafIds(n.children, into);
+  }
+  return into;
+}
 
 /** One change an overlay made, for the regeneration script's report. */
 export interface OverlayChange {
