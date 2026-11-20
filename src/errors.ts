@@ -138,5 +138,34 @@ export class UnknownFilterError extends ToolFacingError {
   }
 }
 
-/** Tool arguments the schema accepts but the site cannot serve (e.g. two screen types). */
-export class InvalidArgumentError extends ToolFacingError {}
+/**
+ * The site has no image with this ID (its inspector page breaks off before any data).
+ * Not to be confused with an image ID this server has not seen yet.
+ */
+export class ImageNotOnSiteError extends ToolFacingError {
+  constructor(
+    readonly imageId: number,
+    readonly url: string,
+  ) {
+    super(
+      `There is no image with ID ${imageId} on gameuidatabase.com (${url} returned no screen data). ` +
+        `Take image IDs from get_game (or the browse tools), e.g. the imageId of a screen in a game's sections.`,
+    );
+  }
+}
+
+/** The tool's arguments are invalid in a way its input schema cannot express. */
+export class InvalidArgumentsError extends ToolFacingError {}
+
+/** Image IDs this server has never seen: image URLs cannot be derived from an ID. */
+export class UnknownImageError extends ToolFacingError {
+  constructor(readonly imageIds: number[]) {
+    const ids = imageIds.join(", ");
+    super(
+      `Unknown image ID${imageIds.length > 1 ? "s" : ""} ${ids}: this server has not seen ` +
+        `${imageIds.length > 1 ? "them" : "it"} yet. Image IDs are learned from results, so browse screens or ` +
+        `call get_game first (for the game the image belongs to), then try again; or pass the image's ` +
+        `https://www.gameuidatabase.com/uploads/ URL instead.`,
+    );
+  }
+}

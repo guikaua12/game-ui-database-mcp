@@ -38,6 +38,16 @@ Ticket #3 (`get_game` overview, 2026-11-20) found:
 
 The reports' taxonomy for `controls_display` (`taxonomy.json` has 7) is incomplete; `01-network-map.md` §3.3 lists 17 values. Sort has 6 values (0–5), see §3.1.
 
+Ticket #9 (`get_game` HUD + video tabs, 2026-11-20, one live request: the crop fixture below):
+
+- **The tabs carry no game metadata.** `gameData_HUD.php` / `gameData_video.php` answer a bare `.gallery` fragment (no name, no unknown-game signal), so `get_game` always fetches the main page first and `include` decides which of Overview sections, HUD and videos are returned; each tab costs one extra (spaced) request. `include: ["overview"]` makes exactly one request.
+- **HUD categories are screen types.** Each `h4.gamedata_category` has `id="ux_<scrn id>"` (e.g. `ux_139` Collection Counters). Cards link to the full screenshot (`href`, `data-thumb`, `data-imageid` = the screenshot's image ID); the crop is the card's `img` src. One screenshot can hold several crops (in different categories).
+- **Crop URLs have a double slash** (`https://www.gameuidatabase.com//uploads/uxthumbs/Hades_26888.jpg`); the single-slash URL serves the same JPEG (verified, recorded as a fixture). `get_game` normalises it so `view_screenshots` accepts it.
+- **Not every HUD card has a crop.** Some show the screenshot's `_thumb.jpg` (one card in Hades; every card in game 2600). Video cards in the HUD tab show a timestamped frame (`…_<seconds>_thumb.jpg`, `data-timestamp`) while `data-thumb` is the whole-video poster. `get_game` reports `cropped: false` for these.
+- **The video tab has three sections:** "Menu Navigation" (one card per video, no timestamp, `scrn=` buttons) and "Screen Transitions" / "Looping Effects" (one card per documented moment: `data-timestamp`, a timestamped poster as `data-thumb`, and one `tag=` button from the video transition/animation dimensions). The same video appears up to 6 times; `get_game` returns each video once with its sections and moments. A game without videos (534, 2600) returns the "Menu Navigation" heading with no cards.
+- **The video tab's screen-type buttons are mispaired.** They list the labels alphabetically and the `scrn=` IDs numerically (A Hat in Time 79364: `scrn=6` labelled "Button Prompts (Contextual)"; the Overview and taxonomy say 6 = World Map). `get_game` ignores them and takes video screen types from the main page.
+- **The video fragment has stray closing `</div>`s**; cards are collected from the whole fragment, not from inside `.gallery`.
+
 Polite scheduler (ticket #11, no live requests made):
 
 - **Page spacing is 3 s, not "about 1 second".** The spec asks for page requests at least ~1 s apart; given the 429 above (1.5 s finish-to-start, no `Retry-After`), the scheduler waits `pageGapMs` = 3 s between the *end* of one page request and the start of the next (the only spacing never rate-limited so far). It is a constant in `src/site/scheduler.ts` (`DEFAULT_POLITENESS`) and can be lowered if live use shows 1–2 s is safe. Without `Retry-After`, 429/503 back off 5 s, 10 s, 20 s.
@@ -56,3 +66,13 @@ Browse tools for ticket #6 (2026-11-20, 8 live requests through the recorder) fo
 - **The total is `var totalimages`; the page also has `var total`** (same value) and `SHOWING <span>N SCREENS</span>`. When everything fits on page 1, `var currScreen` equals the total (`set=0&tag=13`: 37 and 37).
 - **Every listing page carries the full series menu** (`a.filterDiv_series_opt[href*="series=<id>"]`, about 190 series, each listed twice). The homepage does not, hence no series in the bundled taxonomy. `browse_*` take a series ID as is (named from that menu) and resolve a series NAME through `search.php` `SERIES` rows.
 - **Video posters in listings use a doubled slash** (`https://www.gameuidatabase.com//uploads/video/…_<timestamp>_thumb.jpg`), as `01-network-map.md` §3.6 notes; the MCP collapses it. Listing posters carry the timestamp in the file name, unlike some game-page posters.
+
+Ticket #10 (`get_screenshot_details`, 2026-11-20) found:
+
+- **Palette percentages do not add up to 100.** Image 19649's four swatches carry `data-percent` 13.34, 1.2, 1.3 and 0.1 (about 16 in total). What `data-percent` measures is unverified. The tool returns the site's values unchanged and does not rescale them. Ticket #10's acceptance criterion ("add up to about 100") was written before this was known.
+- **Read the palette from the bar, not the rows.** The `.hexSquare_Inspector` swatches carry the right `data-hexColourName` / `data-hexGroupName` (Aqua / Dullest). The `#inspector_hexrows` list below them has `data-hexGroupName="Pure"` on every row and colour names shifted by one row. `data-colourid` is the hue ID and `data-groupid` the shade ID (row link `hex=9-17-0`). Hex case is mixed (`091315`, `F1B645`); the tool lowercases it.
+- **Neutral swatches have no names.** `e5e5e5` has `colourid=0`, `groupid=0` and empty name attributes.
+- **An unknown image ID answers `200`** (`inspector.php?id=99999999`, 5.4 KB). The page stops right after the palette box opens: no harmony, visual properties, screen types or text containers.
+- **Video IDs get a different inspector page** (`inspector.php?id=79362`, A Hat in Time's menu-flow video, 12 KB). It has no `#pills-tabContent`, palette, harmony or text. Its hint box uses `fa-film` ("scrub through frames") instead of `fa-font`. It has visual properties (video tags such as 220 and 238) and screen types, and each screen type carries an `<img>` frame still (`…_<seconds>_thumb.jpg`). The tool's rule: `#inspector_screentypes_data` present means a real screen; otherwise `#pills-tabContent` present means an unknown ID; otherwise the markup changed.
+- **Visual-property tags carry no name.** Each is only a `tag=<id>` link, a badge icon and a sentence ("These menu elements are arranged in a **list**."). The tool takes the name and dimension from the bundled taxonomy (tag 133 = "List Menu", `ui_elements`) and omits them for a tag ID the taxonomy does not know.
+- **OCR text lines are separated by `<br>`.** The tool returns them joined with newlines.

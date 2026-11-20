@@ -1,0 +1,183 @@
+
+
+
+<style>
+    .guidbGallery_grey { color: hsl(deg 0% 60%); }.guidbGallery_ltgrey { color: hsl(deg 0% 80%); }.guidbGallery_border { border: 1px solid hsl(deg 0% 80% / 38%);}
+	.searchHighlight {
+		position: absolute;
+		outline: 3px solid #ff3941;
+		outline-offset: 3px;
+		z-index: 10;
+        opacity: 0;
+		padding: 15px 20px 15px 10px;
+		cursor: pointer;
+		margin-top: -5px;
+	}
+
+	.searchHighlight_small {
+		padding: 10px 15px 10px 10px;
+	}
+
+	.searchHighlight:hover {
+		opacity:1 !important;
+	}
+
+	.inspectorlink {
+		padding-top: 5px !important;
+		padding-bottom: 5px !important;
+	}
+
+	.inspectorlink:hover {
+        color: white !important
+	}
+
+    .inspectorlink:hover .description {
+        color: #9e88b3 !important
+	}
+
+	.inspectorlinkColour {
+		width: 49% !important;
+		display: inline !important;
+	}
+
+    .colourWheelOutlineHighlight {
+        fill: none;
+        stroke: #fff !important;
+        stroke-width: 2px !important;
+    }
+
+    .colourWheelOutline {
+        stroke-width: 1px;
+        fill: none;
+        stroke: hsl(0deg 0% 100% / 20%);
+    }
+
+    .guidbGallery_grey { color: hsl(0deg 0% 60%); }
+    .guidbGallery_ltgrey { color: hsl(0deg 0% 80%); }
+    .guidbGallery_border { border: 1px solid hsl(0deg 0% 80% / 38%) }
+
+
+    .harmonyContainer {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .harmonyContainer div {
+        margin-left: 20px;
+        flex: 1;
+    }
+
+    .harmonyContainer .harmonyDescription {
+        font-size: 13px;
+        display: block;
+    }
+
+    .harmonyContainer .harmonyWheel {
+        width: 100px;
+    }
+
+    #inspector_text {
+        padding: 20px;
+        color: #FFF;
+        max-height: 500px; 
+        background: #3d3742;
+        overflow-y: scroll;
+        user-select: text;
+        margin: 44px 52px;
+    }
+
+    #inspector_harmony {
+        margin: 0 40px;
+    }
+
+    #inspector_hexrows {
+        margin: 0px 40px;
+    }
+
+    @media (max-width: 1500px) {
+        .guidbGallery_inspector {
+            padding: 20px !important
+        }
+
+        #inspector_screentypes_data {
+            padding-left: 30px !important;
+        }
+
+        #inspector_hexrows {
+            margin: 0px 20px;
+        }
+
+        #inspector_properties_data {
+            padding-left: 30px !important
+        }
+
+        #inspector_text {
+            margin: 44px 30px !important
+        }
+
+        #inspector_harmony {
+            margin: 0 20px;
+        }
+
+        .harmonyContainer .harmonyWheel {
+            width: 70px;
+        }
+    }
+
+</style>
+
+
+
+<style>
+
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+    color: black;
+    background-color: #FFF;
+}
+
+.nav-link {
+    color: #FFF;
+}
+
+.nav-link:focus, .nav-link:hover {
+    color: white
+}
+
+.gamedata_category.inspector {
+    margin-top: 0px;
+    font-size: 16px;
+    line-height: 27px;
+    color: #8C7A9E;
+    border-bottom: 1px dashed #7a4fa970 !important;
+    font-weight: 600;
+}
+
+.wheelActive {
+    stroke: #fff !important;
+    stroke-width: 2px !important;
+}
+
+</style>
+
+
+
+            <div class="alert alert-secondary" role="alert" style="color: #9B89BA; --bs-alert-border-color: #55476F; --bs-alert-bg: #221c28; display: flex; justify-content: flex-start; line-height: 25px;">
+            <i class="fa fa-font" aria-hidden="true" style="font-size: 55px; margin-right: 20px;"></i>
+            <div>
+                <span style="margin-top: 5px"><span style="color: white">Hover over words</span> to detect font size</span><br>
+                <span><span style="color: white">Drag and Select</span> to copy or translate</span>
+            </div>
+        </div>
+        <br>
+        <br>
+    
+    <div class="tab-content" id="pills-tabContent">
+
+        
+            <div id="inspector_colour" style="position: relative;">        
+                <h4 class="font_roboto_header_lg gamedata_category inspector guidbGallery_grey" style="margin-bottom: 21px;">PALETTE</h4><br>
+                
+                <div style="margin: 0px 40px 0px 40px; border-radius: 4px; overflow: hidden;" class="guidbGallery_border">
+                    <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5d92bf3fe70f1d6',t:'MTc5NTE5NTcxMg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5d92bf3fe70f1d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>

@@ -1,0 +1,12 @@
+{
+  "url": "https://www.gameuidatabase.com/galleryscript/inspector.php?id=99999999",
+  "status": 200,
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC"
+  },
+  "recordedAt": "2026-11-20T17:28:31.199Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "galleryscript__inspector.php--id=99999999.html"
+}

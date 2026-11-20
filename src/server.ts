@@ -7,8 +7,10 @@ import { bundledTaxonomyProvider } from "./taxonomy/provider.js";
 import { registerBrowseGamesTool } from "./tools/browse-games.js";
 import { registerBrowseScreensTool } from "./tools/browse-screens.js";
 import { registerGetGameTool } from "./tools/get-game.js";
+import { registerGetScreenshotDetailsTool } from "./tools/get-screenshot-details.js";
 import { registerListFiltersTool } from "./tools/list-filters.js";
 import { registerSearchTool } from "./tools/search.js";
+import { registerViewScreenshotsTool } from "./tools/view-screenshots.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
 export type { ServerOptions } from "./context.js";
@@ -43,11 +45,11 @@ export function createServer(options: ServerOptions = {}): McpServer {
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
   registerGetGameTool(server, ctx);
+  registerViewScreenshotsTool(server, ctx);
+  registerGetScreenshotDetailsTool(server, ctx);
   registerListFiltersTool(server, ctx);
   registerBrowseScreensTool(server, ctx);
   registerBrowseGamesTool(server, ctx);
-
-  options.extraTools?.(server, ctx);
 
   return server;
 }

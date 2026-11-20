@@ -1,0 +1,14 @@
+{
+  "url": "https://www.gameuidatabase.com/uploads/Hades01242021-120214-69013.jpg",
+  "status": 200,
+  "headers": {
+    "content-type": "image/jpeg",
+    "cache-control": "max-age=14400",
+    "cf-cache-status": "HIT",
+    "last-modified": "Sun, 24 Jan 2021 12:02:14 GMT",
+    "etag": "\"600d61c6-43b41\""
+  },
+  "recordedAt": "2026-11-20T17:30:12.829Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "uploads__Hades01242021-120214-69013.jpg"
+}

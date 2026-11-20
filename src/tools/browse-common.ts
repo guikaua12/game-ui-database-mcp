@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import { InvalidArgumentError } from "../errors.js";
+import { InvalidArgumentsError } from "../errors.js";
 import type { ListingQuery } from "../site/listing.js";
 import { canonicalTags } from "../site/listing.js";
 import { resolveSeries, type ResolvedSeries } from "../site/series.js";
@@ -61,7 +61,7 @@ export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs): Promi
   const screenTypes = args.screenType === undefined ? [] : [args.screenType].flat();
   const listedIds = screenTypes.flatMap((s) => (typeof s === "string" && /^\s*\d+(\s*,\s*\d+)+\s*$/.test(s) ? s.split(",") : [s]));
   if (listedIds.length > 1) {
-    throw new InvalidArgumentError(
+    throw new InvalidArgumentsError(
       `browse takes ONE screen type, got ${listedIds.length} (${listedIds.map((s) => JSON.stringify(s)).join(", ")}). ` +
         "gameuidatabase.com filters by a single screen type; run one query per screen type.",
     );

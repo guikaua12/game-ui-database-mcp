@@ -104,18 +104,25 @@ describe("browse_screens", () => {
     expect(res.text).toContain("81261 [video]: Cat Quest III");
   });
 
-  // Runs once view_screenshots (#4) is registered; skipped before that.
-  it("hands its image IDs straight to view_screenshots", async ({ skip }) => {
+  it("hands its image IDs straight to view_screenshots", async () => {
     const h = await createTestServer();
-    const { tools } = await h.client.listTools();
-    if (!tools.some((t) => t.name === "view_screenshots")) skip("view_screenshots (#4) is not registered yet");
 
     await h.callTool("browse_screens", { screenType: 71, tags: [9, 15] });
     const res = await h.callTool("view_screenshots", { images: [9822] });
 
     expect(res.isError, res.text).toBe(false);
     expect(res.images).toHaveLength(1);
+    expect(res.text).toContain("Ashen");
     expect(h.site.requests.at(-1)!.url).toBe(`${SITE}/uploads/Ashen08302020-084024-44349_thumb.jpg`);
+  });
+
+  it("is needed before view_screenshots knows a listed image ID", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("view_screenshots", { images: [9822] });
+
+    expect(res.isError).toBe(true);
+    expect(h.site.requests).toEqual([]);
   });
 
   it("rejects two screen types (the site filters by one)", async () => {
