@@ -5,6 +5,7 @@ import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
 import { registerGetGameTool } from "./tools/get-game.js";
 import { registerSearchTool } from "./tools/search.js";
+import { registerViewScreenshotsTool } from "./tools/view-screenshots.js";
 import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 
 export type { ServerOptions } from "./context.js";
@@ -38,6 +39,7 @@ export function createServer(options: ServerOptions = {}): McpServer {
   // One line per tool; each tool lives in its own file under src/tools/.
   registerSearchTool(server, ctx);
   registerGetGameTool(server, ctx);
+  registerViewScreenshotsTool(server, ctx);
 
   options.extraTools?.(server, ctx);
 
