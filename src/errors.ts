@@ -55,3 +55,26 @@ export class NetworkError extends ToolFacingError {
     super(`Could not reach gameuidatabase.com (${code}) for ${url}.`);
   }
 }
+
+/**
+ * The site kept answering 429/503 after the scheduler's retries, or asked for a
+ * longer wait (Retry-After) than a tool call can afford.
+ */
+export class RateLimitedError extends ToolFacingError {
+  constructor(
+    readonly url: string,
+    readonly status: number,
+    readonly attempts: number,
+    /** The site's requested wait, when it was too long to honour. */
+    readonly retryAfterMs?: number,
+  ) {
+    const why =
+      retryAfterMs !== undefined
+        ? `it asked to wait ${Math.ceil(retryAfterMs / 1000)} s before retrying`
+        : `still refused after ${attempts} attempts with backoff`;
+    super(
+      `gameuidatabase.com is rate-limiting this client (HTTP ${status}) for ${url}: ${why}. ` +
+        `Please slow down and try again in a minute or two.`,
+    );
+  }
+}

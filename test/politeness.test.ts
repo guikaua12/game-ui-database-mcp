@@ -52,6 +52,107 @@ describe("page request spacing", () => {
   });
 });
 
+describe("429 / 503 backoff", () => {
+  it("retries a 429 after its Retry-After delay, then succeeds", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(7));
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(false);
+    expect(res.structuredContent.games[0].name).toBe("Hades");
+    const [first, retry] = h.site.requestsTo(HADES);
+    expect(h.site.requests).toHaveLength(2);
+    expect(retry!.at - first!.at).toBeGreaterThanOrEqual(7000);
+    expect(h.clock.sleeps).toContain(7000);
+  });
+
+  it("accepts Retry-After as an HTTP date", async () => {
+    const h = await createTestServer();
+    const retryAt = new Date(h.clock.now() + 9000).toUTCString();
+    h.site.enqueue(HADES, { status: 429, headers: { "retry-after": retryAt }, body: "slow down" });
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(false);
+    const [first, retry] = h.site.requestsTo(HADES);
+    expect(retry!.at - first!.at).toBeGreaterThanOrEqual(9000);
+  });
+
+  it("backs off exponentially on a 429 without Retry-After", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(), responses.tooManyRequests(), responses.tooManyRequests());
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(false);
+    const at = startTimes(h.site.requestsTo(HADES));
+    expect(at).toHaveLength(4);
+    const waits = at.slice(1).map((t, i) => t - at[i]!);
+    expect(waits[0]).toBeGreaterThanOrEqual(1000);
+    expect(waits[1]).toBe(2 * waits[0]!);
+    expect(waits[2]).toBe(2 * waits[1]!);
+  });
+
+  it("returns the rate-limited error after four 429s in a row", async () => {
+    const h = await createTestServer();
+    h.site.always(HADES, responses.tooManyRequests(2));
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(/rate-limit/i);
+    expect(res.text).toContain("HTTP 429");
+    expect(res.text).toContain(HADES);
+    expect(h.site.requests).toHaveLength(4);
+  });
+
+  it("retries a 503 the same way", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.serviceUnavailable(), responses.serviceUnavailable(4));
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(false);
+    expect(h.site.requests).toHaveLength(3);
+  });
+
+  it("gives up at once, naming the wait, when Retry-After is too long to wait for", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(600));
+
+    const res = await h.callTool("search", { query: "Hades" });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toMatch(/rate-limit/i);
+    expect(res.text).toContain("600");
+    expect(h.site.requests).toHaveLength(1);
+    expect(h.clock.sleeps).toEqual([]);
+  });
+
+  it("holds back other page requests while backing off", async () => {
+    const h = await createTestServer();
+    h.site.enqueue(HADES, responses.tooManyRequests(10));
+
+    await Promise.all([h.callTool("search", { query: "Hades" }), h.callTool("search", { query: "inventory" })]);
+
+    const [, hadesRetry] = h.site.requestsTo(HADES);
+    const [inventory] = h.site.requestsTo(INVENTORY);
+    expect(inventory!.at - hadesRetry!.at).toBeGreaterThanOrEqual(1000);
+    expect(maxInFlight(h.site.requests)).toBe(1);
+  });
+
+  it("does not retry the hex search's HTTP 500", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("search", { query: "ff0000" });
+
+    expect(res.isError).toBe(false);
+    expect(h.site.requests).toHaveLength(1);
+    expect(h.clock.sleeps).toEqual([]);
+  });
+});
+
 describe("image requests", () => {
   // Real recorded thumbnail bytes, served under 8 distinct /uploads/ URLs.
   const THUMB = `${SITE}/uploads/Hades01242021-120214-69013_thumb.jpg`;
