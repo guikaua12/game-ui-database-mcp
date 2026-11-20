@@ -2,7 +2,7 @@
 
 An **unofficial** [MCP](https://modelcontextprotocol.io/) server for [Game UI Database](https://www.gameuidatabase.com/), **made with the creator's blessing**.
 
-Game UI Database is created and run by **Edd Coates**. It is the best collection of game interface screenshots on the web: about 2,000 games and 80,000 screens and videos, tagged by screen type, genre, theme, art style, UI style, colour and the text inside each screenshot. All the content belongs to the site and its contributors. This project is not part of Game UI Database, and Edd does not maintain or support it. Edd asked for an unofficial MCP and gave it his blessing; that is the only connection. Please report problems [here](https://github.com/guikaua12/game-ui-database-mcp/issues), not to the site.
+Game UI Database is created and run by **Edd Coates**. It is the best collection of game interface screenshots on the web: about 2,000 games and 80,000 screens and videos, tagged by screen type, genre, theme, art style, UI style, colour and the text inside each screenshot. All the content belongs to the site and its contributors. This project is not part of Game UI Database, and Edd does not maintain or support it; it was made with his blessing. Please report problems [here](https://github.com/guikaua12/game-ui-database-mcp/issues), not to the site.
 
 ## What it does
 
@@ -26,15 +26,17 @@ Every result links back to gameuidatabase.com. It is a local stdio server and re
 
 Requires **Node.js 18 or later**. The package is run with `npx`.
 
-> When installing on Node 18, npm may print an `EBADENGINE` warning for `@hono/node-server`. That is a dependency of the MCP SDK used only by HTTP transports. This server is stdio only and never loads it.
-
 ### Claude Code
 
 ```sh
 claude mcp add game-ui-database -- npx -y game-ui-database-mcp
 ```
 
-Add `--scope user` to make it available in every project, and `-e NAME=value` (before the `--`) to set an [environment variable](#configuration).
+Add `--scope user` to make it available in every project. To set an [environment variable](#configuration), put `-e` after the server name:
+
+```sh
+claude mcp add game-ui-database -e GAMEUI_CACHE_MAX_MB=200 -- npx -y game-ui-database-mcp
+```
 
 ### Claude Desktop
 
@@ -69,11 +71,11 @@ Add to `.cursor/mcp.json` in your project, or to `~/.cursor/mcp.json` for every 
 
 ### VS Code
 
-Add to `.vscode/mcp.json` in your workspace (or run **MCP: Add Server** from the Command Palette):
+Add to `.mcp.json` at the root of your workspace (or run **MCP: Add Server** from the Command Palette):
 
 ```json
 {
-  "servers": {
+  "mcpServers": {
     "game-ui-database": {
       "type": "stdio",
       "command": "npx",
@@ -82,6 +84,8 @@ Add to `.vscode/mcp.json` in your workspace (or run **MCP: Add Server** from the
   }
 }
 ```
+
+Older setups that use `.vscode/mcp.json` take the same server entry under a `"servers"` key instead of `"mcpServers"`.
 
 Environment variables go in an `"env": { ... }` object next to `"args"` in any of the JSON snippets.
 
