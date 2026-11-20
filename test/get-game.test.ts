@@ -60,7 +60,9 @@ describe("get_game", () => {
     expect(h.site.requests.map((r) => r.url)).toEqual([
       `${SITE}/gameData.php?id=534`,
       `${SITE}/gameData_HUD.php?id=534&t=`,
+      `${SITE}/gameData_video.php?id=534&t=`,
     ]);
+    expect(h.clock.sleeps).toEqual([3000, 3000]);
   });
 
   it("groups Hades' Overview screens under the site's sections, with screen types from the buttons", async () => {
@@ -251,6 +253,130 @@ describe("get_game", () => {
       });
       expect(res.text).toContain("## HUD: Collection Counters (1)");
       expect(res.text).toContain(`- 19690: crop ${SITE}/uploads/uxthumbs/Hades_26888.jpg`);
+    });
+  });
+
+  describe("video tab", () => {
+    const VIDEO = `${SITE}/uploads/video/A-Hat-in-Time07202024-111452`;
+
+    it("lists each video once with its MP4, poster and the documented transition/animation moments", async () => {
+      const h = await createTestServer();
+
+      // A Hat in Time: 31 cards (6 Menu Navigation, 13 Screen Transitions, 12 Looping Effects) for 12 videos.
+      const res = await h.callTool("get_game", { gameId: 75 });
+
+      expect(res.isError, res.text).toBe(false);
+      const { videos } = res.structuredContent;
+      expect(videos.map((v: any) => v.imageId)).toEqual([
+        79362, 79364, 79365, 79369, 79370, 79371, 79368, 79372, 79373, 79374, 79363, 79367,
+      ]);
+      expect(videos[0]).toMatchObject({
+        imageId: 79362,
+        videoUrl: `${VIDEO}-17964.mp4`,
+        posterUrl: `${VIDEO}-17964_thumb.jpg`,
+        width: 1920,
+        height: 1080,
+        sections: ["Menu Navigation", "Looping Effects"],
+        moments: [
+          {
+            section: "Looping Effects",
+            timestamp: 14.184197,
+            posterUrl: `${VIDEO}-17964_14.184197_thumb.jpg`,
+            tags: [{ id: 238, name: "Animated Nav Cursor" }],
+          },
+        ],
+        permalink: `${SITE}/gameData.php?id=75&autoload=79362`,
+      });
+      const cameraWork = videos.find((v: any) => v.imageId === 79364);
+      expect(cameraWork.moments.map((m: any) => [m.section, m.timestamp, m.tags[0].id])).toEqual([
+        ["Screen Transitions", 2.892381, 221],
+        ["Screen Transitions", 2.091414, 224],
+        ["Looping Effects", 5.273033, 231],
+        ["Looping Effects", 6.563481, 236],
+        ["Looping Effects", 6.407947, 238],
+      ]);
+      // A video documented only by its moments still gets a poster.
+      const particles = videos.find((v: any) => v.imageId === 79367);
+      expect(particles).toMatchObject({
+        videoUrl: `${VIDEO}-12145.mp4`,
+        sections: ["Looping Effects"],
+        posterUrl: expect.stringMatching(/^https:\/\/www\.gameuidatabase\.com\/uploads\/video\/.+_thumb\.jpg$/),
+      });
+      for (const v of videos) expect(v.posterUrl).not.toMatch(/\.mp4$/);
+      expect(res.text).toContain("12 videos");
+      expect(res.text).toContain(`- 79362: ${VIDEO}-17964.mp4 (poster ${VIDEO}-17964_thumb.jpg)`);
+      expect(res.text).toContain("Animated Nav Cursor @ 14.2s");
+    });
+
+    it("returns an empty video list for a game without videos", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 534 });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.structuredContent.videos).toEqual([]);
+      expect(res.text).toContain("No Menu Flow & Animation videos");
+    });
+
+    it("takes a video's screen types from the Overview, not from the video tab's mispaired buttons", async () => {
+      const h = await createTestServer();
+
+      // The video tab lists button labels alphabetically but scrn IDs numerically: its card
+      // for 79364 labels scrn=6 "Button Prompts (Contextual)". The main page (always fetched)
+      // pairs them correctly, even when its Overview is not returned.
+      const res = await h.callTool("get_game", { gameId: 75, include: ["videos"] });
+
+      expect(res.isError, res.text).toBe(false);
+      const worldMap = res.structuredContent.videos.find((v: any) => v.imageId === 79364);
+      expect(worldMap.screenTypes).toEqual([
+        { id: 6, name: "Level Select: World Map" },
+        { id: 103, name: "Stage Intro" },
+        { id: 151, name: "Button Prompts (Contextual)" },
+      ]);
+      const titleVideo = res.structuredContent.videos.find((v: any) => v.imageId === 79362);
+      expect(titleVideo.screenTypes).toContainEqual({ id: 1, name: "Title Screen" });
+      expect(titleVideo.screenTypes).not.toContainEqual({ id: 1, name: "Mode & Screen Select" });
+    });
+  });
+
+  describe("include", () => {
+    it('fetches only the main page for include: ["overview"]', async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 75, include: ["overview"] });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=75`]);
+      expect(res.structuredContent.sections.length).toBeGreaterThan(0);
+      expect(res.structuredContent).not.toHaveProperty("hud");
+      expect(res.structuredContent).not.toHaveProperty("videos");
+    });
+
+    it("fetches the main page for the metadata and only the requested tabs, spaced like any page", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 75, include: ["videos"] });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(h.site.requests.map((r) => r.url)).toEqual([
+        `${SITE}/gameData.php?id=75`,
+        `${SITE}/gameData_video.php?id=75&t=`,
+      ]);
+      expect(h.clock.sleeps).toEqual([3000]);
+      expect(res.structuredContent).toMatchObject({ id: 75, name: "A Hat in Time" });
+      expect(res.structuredContent.videos).toHaveLength(12);
+      expect(res.structuredContent).not.toHaveProperty("sections");
+      expect(res.structuredContent).not.toHaveProperty("hud");
+      expect(res.text).not.toContain("Overview screens");
+    });
+
+    it("rejects an unknown part name as invalid input", async () => {
+      const h = await createTestServer();
+
+      const res = await h.callTool("get_game", { gameId: 534, include: ["screens"] });
+
+      expect(res.isError).toBe(true);
+      expect(h.site.requests).toEqual([]);
     });
   });
 

@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import type { ImageRegistry, ScreenTypeRef } from "../images/registry.js";
 import { fetchGameOverview, type GameOverview } from "../site/game.js";
-import { fetchGameHud, type HudTab } from "../site/game-tabs.js";
+import { fetchGameHud, fetchGameVideos, type HudTab, type VideoTab } from "../site/game-tabs.js";
 import { screenPermalink } from "../site/urls.js";
 import { toolResult, withToolErrors } from "./result.js";
 
@@ -34,7 +34,28 @@ const hudItemSchema = z.object({
   permalink: z.string(),
 });
 
-const TABS = ["overview", "hud"] as const;
+const videoSchema = z.object({
+  imageId: z.number().int(),
+  videoUrl: z.string().describe("MP4."),
+  posterUrl: z.string().describe("Poster frame (JPEG); view it with view_screenshots by image ID."),
+  width: z.number().int().optional(),
+  height: z.number().int().optional(),
+  screenTypes: z.array(idName).optional().describe("From the game's Overview; absent when unknown."),
+  sections: z.array(z.string()).describe('Tab sections it appears in ("Menu Navigation", "Screen Transitions", ...).'),
+  moments: z
+    .array(
+      z.object({
+        section: z.string(),
+        timestamp: z.number().describe("Seconds into the video."),
+        posterUrl: z.string().describe("Frame at that moment."),
+        tags: z.array(idName).describe("Video transition/animation tags (tag IDs)."),
+      }),
+    )
+    .describe("Documented transitions and animations, each at a point in the video."),
+  permalink: z.string(),
+});
+
+const TABS = ["overview", "hud", "videos"] as const;
 type Tab = (typeof TABS)[number];
 
 const outputSchema = {
@@ -69,6 +90,10 @@ const outputSchema = {
     )
     .optional()
     .describe('HUD & Gameplay tab: HUD-element crops by HUD category (include "hud").'),
+  videos: z
+    .array(videoSchema)
+    .optional()
+    .describe('Menu Flow & Animation tab: each video once (include "videos"); [] when the game has none.'),
 };
 
 type Screen = z.infer<typeof screenSchema>;
@@ -82,9 +107,11 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
       title: "Get a game from Game UI Database",
       description:
         "A game's page on gameuidatabase.com (unofficial): name, year, platform, series, contributor, tags " +
-        "grouped by filter dimension, related titles, YouTube footage, and every Overview screen grouped by " +
+        "grouped by filter dimension, related titles, YouTube footage; every Overview screen grouped by " +
         "the site's sections (Title and Settings, HUD and Overlays, ...) with its screen types and image " +
-        "URLs. A screen shown in several sections is returned once and listed in all of them. Get game IDs " +
+        "URLs (a screen shown in several sections is returned once and listed in all of them); the HUD " +
+        "tab's HUD-element crops grouped by HUD category; and the Menu Flow & Animation videos (MP4 + " +
+        "poster, with timestamped transitions and animations). Use `include` to fetch less. Get game IDs " +
         "from the search tool.",
       inputSchema: {
         gameId: z.number().int().positive().describe("The site's game ID (gameData.php?id=<gameId>)."),
@@ -93,7 +120,8 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
           .optional()
           .describe(
             'Which parts of the game page to return (default: all). "overview": screens by section; ' +
-              '"hud": HUD-element crops by HUD category. Game metadata is always returned.',
+              '"hud": HUD-element crops by HUD category; "videos": menu-flow and animation videos. ' +
+              "Each tab is one extra site request. Game metadata is always returned.",
           ),
         refresh: z.boolean().optional().describe("Skip cached data and ask the site again."),
       },
@@ -111,9 +139,21 @@ export function registerGetGameTool(server: McpServer, ctx: ServerContext): void
         hud = await fetchGameHud(ctx.fetcher, gameId);
         ctx.images.record(hud.images.map((image) => ({ ...image, gameName: game.name })));
       }
+      let videos: VideoTab | undefined;
+      if (wanted.has("videos")) {
+        videos = await fetchGameVideos(ctx.fetcher, gameId);
+        const { momentOnly } = videos;
+        ctx.images.record(
+          videos.images
+            // A moment's frame never replaces a poster already known (e.g. from the Overview).
+            .filter((image) => !momentOnly.has(image.imageId) || !ctx.images.get(image.imageId))
+            .map((image) => ({ ...image, gameName: game.name })),
+        );
+      }
       const result: GameResult = {
         ...buildResult(game, ctx.images, wanted.has("overview")),
         ...(hud ? { hud: buildHud(hud, ctx.images) } : {}),
+        ...(videos ? { videos: buildVideos(videos, ctx.images) } : {}),
       };
       return toolResult(formatGame(result), { ...result });
     }),
@@ -185,6 +225,22 @@ function buildHud(tab: HudTab, registry: ImageRegistry): NonNullable<GameResult[
   }));
 }
 
+function buildVideos(tab: VideoTab, registry: ImageRegistry): NonNullable<GameResult["videos"]> {
+  return tab.videos.map(({ imageId, sections, moments }) => {
+    const image = registered(registry, imageId);
+    return {
+      imageId,
+      videoUrl: image.videoUrl!,
+      posterUrl: image.thumbUrl,
+      ...(image.width !== undefined ? { width: image.width, height: image.height } : {}),
+      ...(image.screenTypes ? { screenTypes: image.screenTypes } : {}),
+      sections,
+      moments,
+      permalink: screenPermalink(image.gameId, imageId),
+    };
+  });
+}
+
 function registered(registry: ImageRegistry, imageId: number) {
   const image = registry.get(imageId);
   if (!image) throw new Error(`image ${imageId} missing from the image registry`);
@@ -236,6 +292,29 @@ function formatGame(g: GameResult): string {
       lines.push(`## HUD: ${category.category} (${category.items.length})`);
       for (const item of category.items) {
         lines.push(`- ${item.imageId}: ${item.cropped ? "crop" : "whole screenshot"} ${item.cropUrl}`);
+      }
+    }
+  }
+
+  if (g.videos) {
+    if (!g.videos.length) {
+      lines.push("", "No Menu Flow & Animation videos for this game.");
+    } else {
+      lines.push(
+        "",
+        `${g.videos.length} videos (Menu Flow & Animation; view the poster with view_screenshots by image ID):`,
+      );
+      for (const v of g.videos) {
+        lines.push(`- ${v.imageId}: ${v.videoUrl} (poster ${v.posterUrl})`);
+        if (v.screenTypes?.length) lines.push(`  screen types: ${types(v.screenTypes)}`);
+        if (v.moments.length) {
+          const moments = v.moments.map(
+            (m) =>
+              `${m.tags.map((t) => t.name).join(", ") || m.section} @ ${m.timestamp.toFixed(1)}s` +
+              (m.tags.length ? ` [tag ${m.tags.map((t) => t.id).join(",")}]` : ""),
+          );
+          lines.push(`  moments: ${moments.join("; ")}`);
+        }
       }
     }
   }

@@ -67,6 +67,77 @@ export async function fetchGameHud(fetcher: SiteFetcher, gameId: number): Promis
   return tab;
 }
 
+export interface VideoMoment {
+  /** The tab section, e.g. "Screen Transitions" or "Looping Effects". */
+  section: string;
+  /** Seconds into the video. */
+  timestamp: number;
+  /** Poster frame at that moment. */
+  posterUrl: string;
+  /** Video transition/animation tags (`tag=` buttons). */
+  tags: { id: number; name: string }[];
+}
+
+export interface TabVideo {
+  imageId: number;
+  /** Every tab section the video appears in, in page order. */
+  sections: string[];
+  moments: VideoMoment[];
+}
+
+export interface VideoTab {
+  videos: TabVideo[];
+  /**
+   * One record per video, its poster from the whole-video card (no timestamp) when the tab
+   * has one. Screen types are left undefined: the tab's `scrn=` buttons pair alphabetically
+   * sorted labels with numerically sorted IDs.
+   */
+  images: ImageRecord[];
+  /** Videos the tab shows only as moments: their poster is a moment's frame, weaker than any other sighting. */
+  momentOnly: Set<number>;
+}
+
+export async function fetchGameVideos(fetcher: SiteFetcher, gameId: number): Promise<VideoTab> {
+  const url = videoTabEndpoint(gameId);
+  const html = await fetchTab(fetcher, url);
+  const videos = new Map<number, TabVideo>();
+  const images = new Map<number, ImageRecord>();
+  const momentOnly = new Set<number>();
+  let section = "Videos";
+  for (const el of tabElements(html, url)) {
+    if (el.tagName === "H4") {
+      section = cleanText(el);
+      continue;
+    }
+    const { anchor, record } = parseCard(el, url, gameId);
+    if (!record.isVideo) throw new ParseError(url, `video tab card ${record.imageId} is not a video`);
+    let video = videos.get(record.imageId);
+    if (!video) {
+      video = { imageId: record.imageId, sections: [], moments: [] };
+      videos.set(record.imageId, video);
+    }
+    if (!video.sections.includes(section)) video.sections.push(section);
+
+    const timestamp = Number.parseFloat(anchor.getAttribute("data-timestamp") ?? "");
+    const isMoment = Number.isFinite(timestamp);
+    if (isMoment) {
+      const tags: VideoMoment["tags"] = [];
+      for (const button of el.querySelectorAll("button.uxbtn")) {
+        const id = /[?&]tag=(\d+)/.exec(button.getAttribute("data-url") ?? "")?.[1];
+        if (id) tags.push({ id: Number(id), name: cleanText(button) });
+      }
+      video.moments.push({ section, timestamp, posterUrl: record.thumbUrl, tags });
+    }
+    // First whole-video card wins; a moment card only stands in until one shows up.
+    if (!images.has(record.imageId) || (!isMoment && momentOnly.has(record.imageId))) {
+      images.set(record.imageId, record);
+      if (isMoment) momentOnly.add(record.imageId);
+      else momentOnly.delete(record.imageId);
+    }
+  }
+  return { videos: [...videos.values()], images: [...images.values()], momentOnly };
+}
+
 async function fetchTab(fetcher: SiteFetcher, url: string): Promise<string> {
   const res = await fetcher.getPage(url);
   if (res.status !== 200) throw new SiteHttpError(url, res.status);
