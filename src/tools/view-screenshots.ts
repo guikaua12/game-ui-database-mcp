@@ -171,5 +171,6 @@ function label(meta: ImageMeta): string {
   if (meta.imageId !== undefined) parts[0] += ` [image ${meta.imageId}]`;
   if (meta.screenTypes?.length) parts.push(meta.screenTypes.map((t) => t.name).join(", "));
   if (meta.permalink) parts.push(meta.permalink);
+  if (meta.videoUrl) parts.push(`VIDEO: this image is its poster frame; MP4: ${meta.videoUrl}`);
   return parts.join(" · ");
 }

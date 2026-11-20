@@ -97,6 +97,54 @@ describe("view_screenshots", () => {
   });
 });
 
+describe("view_screenshots on videos", () => {
+  const POSTER = uploads("video/A-Hat-in-Time07202024-111452-17964_thumb.jpg");
+  const MP4 = uploads("video/A-Hat-in-Time07202024-111452-17964.mp4");
+
+  for (const size of ["thumb", "full"] as const) {
+    it(`returns the poster frame with the MP4 link in the label (size ${size})`, async () => {
+      const h = await createTestServer();
+      await h.callTool("get_game", { gameId: 75 });
+
+      const res = await h.callTool("view_screenshots", { images: [79362], size });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.images).toEqual([{ data: base64Of(h, POSTER), mimeType: "image/jpeg" }]);
+      expect(res.text).toContain(MP4);
+      expect(res.text).toMatch(/video/i);
+      expect(res.structuredContent.images).toEqual([
+        expect.objectContaining({ imageId: 79362, gameId: 75, url: POSTER, isVideo: true, videoUrl: MP4 }),
+      ]);
+      expect(h.site.requestsTo(/\.mp4/)).toEqual([]);
+    });
+  }
+
+  it("shows the poster when given a known video's MP4 URL", async () => {
+    const h = await createTestServer();
+    await h.callTool("get_game", { gameId: 75 });
+
+    const res = await h.callTool("view_screenshots", { images: [MP4] });
+
+    expect(res.isError, res.text).toBe(false);
+    expect(res.structuredContent.images).toEqual([expect.objectContaining({ imageId: 79362, url: POSTER })]);
+    expect(h.site.requestsTo(/\.mp4/)).toEqual([]);
+  });
+});
+
+describe("view_screenshots with unknown image IDs", () => {
+  it("tells the agent to browse or call get_game first, without fetching anything", async () => {
+    const h = await createTestServer();
+
+    const res = await h.callTool("view_screenshots", { images: [19649, 424242] });
+
+    expect(res.isError).toBe(true);
+    expect(res.text).toContain("19649, 424242");
+    expect(res.text).toMatch(/browse/);
+    expect(res.text).toContain("get_game first");
+    expect(h.site.requests).toEqual([]);
+  });
+});
+
 describe("view_screenshots with URLs", () => {
   it("shows a raw /uploads/ thumbnail URL without any prior lookup", async () => {
     const h = await createTestServer();
