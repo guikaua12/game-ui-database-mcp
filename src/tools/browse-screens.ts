@@ -1,9 +1,10 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
-import { fetchScreensFirstPage, listingPageUrl, type ListingScreen } from "../site/listing.js";
+import { fetchScreensFirstPage, parseScreenItems, type ListingScreen } from "../site/listing.js";
 import { screenPermalink } from "../site/urls.js";
-import { appliedFilterSchema, browseInputSchema, formatApplied, resolveBrowse, type AppliedFilter } from "./browse-common.js";
+import { appliedFilterSchema, browseInputSchema, formatApplied, type AppliedFilter } from "./browse-common.js";
+import { fetchBrowsePage, formatNext, formatRange, type ListingKind } from "./browse-pagination.js";
 import { toolResult, withToolErrors } from "./result.js";
 
 const itemSchema = z.object({
@@ -21,10 +22,13 @@ const itemSchema = z.object({
 
 const outputSchema = {
   total: z.number().int().describe("Screens matching the filters."),
-  items: z.array(itemSchema).describe("The first page of matches (up to 50)."),
+  items: z.array(itemSchema).describe("This page of matches (up to 50, or `limit`)."),
   appliedFilters: z.array(appliedFilterSchema),
+  nextCursor: z.string().nullable().describe("Pass as `cursor` for the next items; null at the end of the list."),
   siteUrl: z.string().describe("The same listing on gameuidatabase.com."),
 };
+
+const SCREENS: ListingKind<ListingScreen> = { set: 1, fetchFirst: fetchScreensFirstPage, parseItems: parseScreenItems };
 
 type Item = z.infer<typeof itemSchema>;
 
@@ -36,24 +40,24 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
       description:
         "Individual game UI screenshots and videos on gameuidatabase.com (unofficial), filtered by one screen " +
         "type plus any tags (AND), platform, series, on-screen text and sort. Filters take names or IDs " +
-        "(list_filters shows them). Returns the total, the first 50 screens (image ID, game, image URLs, size, " +
-        "video flag, permalink) and the filters as applied. Image IDs work with view_screenshots and " +
+        "(list_filters shows them). Returns the total, 50 screens per call (image ID, game, image URLs, size, " +
+        "video flag, permalink), the filters as applied and nextCursor for the next 50 (`limit` returns fewer). Image IDs work with view_screenshots and " +
         "get_screenshot_details.",
       inputSchema: browseInputSchema,
       outputSchema,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async (args) => {
-      const resolved = await resolveBrowse(ctx, args);
-      const page = await fetchScreensFirstPage(ctx.fetcher, resolved.query);
+      const page = await fetchBrowsePage(ctx, args, SCREENS);
       ctx.images.record(page.items.map((s) => ({ ...s })));
       const result = {
         total: page.total,
         items: page.items.map(toItem),
-        appliedFilters: resolved.applied(page.seriesName),
-        siteUrl: listingPageUrl({ ...resolved.query, set: 1 }),
+        appliedFilters: page.appliedFilters,
+        nextCursor: page.nextCursor,
+        siteUrl: page.siteUrl,
       };
-      return toolResult(formatScreens(result), { ...result });
+      return toolResult(formatScreens(result, page.from), { ...result });
     }),
   );
 }
@@ -62,10 +66,12 @@ function toItem(s: ListingScreen): Item {
   return { ...s, permalink: screenPermalink(s.gameId, s.imageId) };
 }
 
-function formatScreens(r: { total: number; items: Item[]; appliedFilters: AppliedFilter[]; siteUrl: string }): string {
+function formatScreens(
+  r: { total: number; items: Item[]; appliedFilters: AppliedFilter[]; nextCursor: string | null; siteUrl: string },
+  from: number,
+): string {
   const lines = [
-    `Game UI Database screens (${formatApplied(r.appliedFilters)}): ${r.total} matches` +
-      (r.items.length ? `, showing 1-${r.items.length}.` : "."),
+    `Game UI Database screens (${formatApplied(r.appliedFilters)}): ${r.total} matches${formatRange(from, r.items.length)}.`,
     `On the site: ${r.siteUrl}`,
   ];
   for (const s of r.items) {
@@ -76,6 +82,7 @@ function formatScreens(r: { total: number; items: Item[]; appliedFilters: Applie
       "Image IDs work with view_screenshots and get_screenshot_details; URLs and permalinks are in the structured result.",
     );
   }
+  lines.push(formatNext(r.nextCursor));
   lines.push("Source: gameuidatabase.com (unofficial MCP).");
   return lines.join("\n");
 }

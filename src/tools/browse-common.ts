@@ -36,6 +36,22 @@ export const browseInputSchema = {
     .optional()
     .describe("A-Z (default), Z-A, Recently Added, Release Date (Newest), Release Date (Oldest), Meta Score."),
   videosFirst: z.boolean().optional().describe("Put videos first. Reorders the listing; it does not filter to videos."),
+  cursor: z
+    .string()
+    .trim()
+    .min(1)
+    .optional()
+    .describe(
+      "nextCursor from a previous result of the same tool, to get the next items. The cursor carries the " +
+        "whole query: the filter arguments are ignored when it is given.",
+    ),
+  limit: z
+    .number()
+    .int()
+    .min(1)
+    .max(50)
+    .optional()
+    .describe("Return at most this many items (1-50; the site pages by 50). nextCursor continues after them."),
   refresh: z.boolean().optional().describe("Skip cached data and ask the site again."),
 };
 

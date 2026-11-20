@@ -126,6 +126,28 @@ async function fetchFirstPage<T>(
   return page;
 }
 
+/**
+ * A later page of a listing: `queryScreens.php?<canonical query>&curr=<offset>`, an HTML
+ * fragment with the items and `var currScreen` but no total, so the caller passes the total
+ * it got from page 1. `offset` must be one the site gave as `currScreen` (never 0: `curr=0`
+ * answers 500). Past the end the site answers 200 with no items and `currScreen` = `offset`;
+ * that is an empty page with `nextOffset: null`, not an error.
+ */
+export async function fetchLaterPage<T>(
+  fetcher: SiteFetcher,
+  q: ListingQuery,
+  offset: number,
+  total: number,
+  parseItems: (root: HTMLElement, url: string) => T[],
+): Promise<ListingPage<T>> {
+  const url = `${SITE_ORIGIN}/queryScreens.php?${listingQueryString(q)}&curr=${offset}`;
+  const html = await fetcher.getHtml(url);
+  if (!/var\s+currScreen\s*=/.test(html)) throw new ParseError(url, "no `var currScreen` offset");
+  const items = parseItems(parse(html), url);
+  const next = parseNextOffset(html, total);
+  return { total, items, nextOffset: items.length && next !== null && next > offset ? next : null };
+}
+
 /** A redirect target on the listing path `/?…`, or undefined. */
 function canonicalRedirect(location: string | undefined): string | undefined {
   if (!location) return undefined;
