@@ -201,20 +201,20 @@ export class SiteFetcher {
    * stale rules as `cached`.
    */
   async getBinary(url: string, opts?: RequestOptions): Promise<SiteResponse<Buffer>> {
-    const fetch = async () => {
+    const load = async () => {
       const res = await this.core.scheduler.request(url, () => this.core.transport.getBinary(url, opts));
       if (res.status !== 200) throw new SiteHttpError(url, res.status);
       return res;
     };
     const cache = this.core.cache;
-    if (!isSiteImage(url)) return fetch();
+    if (!isSiteImage(url)) return load();
     const key = imageCacheKey(url);
     return this.withCache(
       "image",
       key,
       () => cache?.getBinary("image", key),
       async () => {
-        const res = await fetch();
+        const res = await load();
         // Only real images: a page served under /uploads/ must not stick for 30 days.
         if (res.headers["content-type"]?.toLowerCase().startsWith("image/")) {
           cache?.putBinary("image", key, { status: res.status, headers: cacheableHeaders(res.headers), body: res.body });
