@@ -13,7 +13,8 @@ describe("get_screenshot_details", () => {
     expect(res.isError, res.text).toBe(false);
     const details = res.structuredContent;
     expect(details.imageId).toBe(19649);
-    // The site's own shares: they cover only the swatches it lists, not the whole image (~16 %).
+    expect(details.isVideo).toBe(false);
+    // The site's own values, unchanged: they add up to about 16, not 100 (meaning unverified).
     expect(details.palette).toEqual([
       { hex: "091315", colourName: "Aqua", shadeName: "Dullest", hueId: 9, shadeId: 17, percent: 13.34, accent: false },
       { hex: "e5e5e5", hueId: 0, shadeId: 0, percent: 1.2, accent: false },
@@ -73,6 +74,41 @@ describe("get_screenshot_details", () => {
     expect(h.site.requests.map((r) => r.url)).toEqual([`${SITE}/gameData.php?id=534`, INSPECTOR_19649]);
   });
 
+  it("inspects a video: visual tags and screen types with the frame where each appears, no palette or text", async () => {
+    const h = await createTestServer();
+
+    // A Hat in Time's menu-flow video (game 75).
+    const res = await h.callTool("get_screenshot_details", { imageId: 79362 });
+
+    expect(res.isError, res.text).toBe(false);
+    const details = res.structuredContent;
+    expect(details).toMatchObject({ imageId: 79362, isVideo: true, palette: [], text: "" });
+    expect(details).not.toHaveProperty("harmony");
+    expect(details.visualTags).toEqual([
+      { id: 220, dimension: "video_transition", description: "This video shows a menu being navigated." },
+      {
+        id: 238,
+        dimension: "video_animation",
+        description: "In gamepad-enabled menus, the navigational cursor is animated.",
+      },
+    ]);
+    expect(details.screenTypes.map((t: any) => [t.id, t.name])).toEqual([
+      [1, "Title Screen"],
+      [2, "Mode & Screen Select"],
+      [26, "Settings: Menu"],
+      [35, "Settings: Gameplay"],
+      [28, "Settings: Display"],
+      [29, "Settings: Audio"],
+    ]);
+    expect(details.screenTypes[0]).toEqual({
+      id: 1,
+      name: "Title Screen",
+      description: "A small menu or button prompt, placed alongside the game's logo.",
+      frameUrl: `${SITE}/uploads/video/A-Hat-in-Time07202024-111452-17964_1.651711_thumb.jpg`,
+    });
+    expect(res.text).toContain("video");
+  });
+
   it("reports an image ID the site does not have as a clear tool error", async () => {
     const h = await createTestServer();
 
@@ -87,7 +123,9 @@ describe("get_screenshot_details", () => {
 
   it("reports a page without the inspector panel as changed markup, not as an unknown image", async () => {
     const h = await createTestServer();
-    h.site.alter(INSPECTOR_19649, (body) => body.replace('id="pills-tabContent"', 'id="somethingElse"'));
+    h.site.alter(INSPECTOR_19649, (body) =>
+      body.replace('id="pills-tabContent"', 'id="panel"').replace('id="inspector_screentypes_data"', 'id="types"'),
+    );
 
     const res = await h.callTool("get_screenshot_details", { imageId: 19649 });
 

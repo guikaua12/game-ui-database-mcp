@@ -2,7 +2,7 @@ import { HTMLElement, parse } from "node-html-parser";
 import { ParseError, SiteHttpError } from "../errors.js";
 import { dimensionOfTag } from "../taxonomy/tag-dimensions.js";
 import type { SiteFetcher } from "./fetcher.js";
-import { SITE_ORIGIN } from "./urls.js";
+import { SITE_ORIGIN, absoluteUrl } from "./urls.js";
 
 export interface PaletteColour {
   /** Six lowercase hex digits, no '#'. */
@@ -31,11 +31,15 @@ export interface InspectorScreenType {
   id: number;
   name: string;
   description: string;
+  /** Videos: a still of the moment this screen type appears. */
+  frameUrl?: string;
 }
 
 /** What `galleryscript/inspector.php?id=` says about one screen. No game or image URL: the page has none. */
 export interface InspectorDetails {
   imageId: number;
+  /** Video inspector pages have no palette, harmony or text. */
+  isVideo: boolean;
   palette: PaletteColour[];
   harmony?: string;
   harmonyDescription?: string;
@@ -59,13 +63,17 @@ export async function fetchInspector(fetcher: SiteFetcher, imageId: number): Pro
 
 function parseInspector(html: string, imageId: number, url: string): InspectorDetails | undefined {
   const root = parse(html);
-  if (!root.querySelector("#pills-tabContent")) throw new ParseError(url, "no inspector panel (#pills-tabContent)");
-  // An unknown ID answers 200 but the page stops right after the palette box opens:
-  // the screen-type container (present, possibly empty, for every real image) never comes.
-  if (!root.querySelector("#inspector_screentypes_data")) return undefined;
+  // Every real screen (still or video) has the screen-type container, possibly empty.
+  // An unknown ID answers 200 with a still's page cut off right after the palette box opens.
+  if (!root.querySelector("#inspector_screentypes_data")) {
+    if (root.querySelector("#pills-tabContent")) return undefined;
+    throw new ParseError(url, "no screen types container (#inspector_screentypes_data)");
+  }
 
   return {
     imageId,
+    // Stills get a "Hover over words" (fa-font) hint box, videos a "scrub through frames" (fa-film) one.
+    isVideo: !!root.querySelector(".alert .fa-film"),
     palette: parsePalette(root, url),
     ...parseHarmony(root),
     visualTags: parseVisualTags(root),
@@ -123,7 +131,9 @@ function parseScreenTypes(root: HTMLElement): InspectorScreenType[] {
     const id = numberParam(el.getAttribute("onclick"), "scrn");
     const name = cleanText(el.querySelector("span:not(.description)"));
     if (id === undefined || !name || types.some((t) => t.id === id)) continue;
-    types.push({ id, name, description: cleanText(el.querySelector(".description")) });
+    const frame = el.querySelector("img")?.getAttribute("src");
+    const description = cleanText(el.querySelector(".description"));
+    types.push({ id, name, description, ...(frame ? { frameUrl: absoluteUrl(frame) } : {}) });
   }
   return types;
 }

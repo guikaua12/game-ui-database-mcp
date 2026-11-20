@@ -8,6 +8,7 @@ import { toolResult, withToolErrors } from "./result.js";
 
 const outputSchema = {
   imageId: z.number().int(),
+  isVideo: z.boolean().describe("Videos have visual tags and screen types but no palette, harmony or text."),
   palette: z
     .array(
       z.object({
@@ -34,7 +35,14 @@ const outputSchema = {
       }),
     )
     .describe("Visual properties of the screen."),
-  screenTypes: z.array(z.object({ id: z.number().int(), name: z.string(), description: z.string() })),
+  screenTypes: z.array(
+    z.object({
+      id: z.number().int(),
+      name: z.string(),
+      description: z.string(),
+      frameUrl: z.string().optional().describe("Videos: a still of the moment this screen type appears."),
+    }),
+  ),
   text: z.string().describe("Text found in the screenshot (OCR), one line per detected line; empty if none."),
   inspectorUrl: z.string(),
   gameId: z.number().int().optional().describe("Known once the image was seen in get_game or a listing."),
@@ -79,7 +87,7 @@ type Result = z.infer<z.ZodObject<typeof outputSchema>>;
 
 function formatDetails(d: Result): string {
   const game = d.gameId !== undefined ? ` of ${d.gameName ?? "game"} [gameId ${d.gameId}]` : "";
-  const lines = [`Screen ${d.imageId}${game} on gameuidatabase.com${d.permalink ? `: ${d.permalink}` : ""}`];
+  const lines = [`${d.isVideo ? "Video" : "Screen"} ${d.imageId}${game} on gameuidatabase.com${d.permalink ? `: ${d.permalink}` : ""}`];
   if (d.palette.length) {
     lines.push("Palette:");
     for (const c of d.palette) {
@@ -92,9 +100,15 @@ function formatDetails(d: Result): string {
     lines.push("Visual properties:", ...d.visualTags.map((t) => `- ${t.description} [tag ${t.id}]`));
   }
   if (d.screenTypes.length) {
-    lines.push("Screen types:", ...d.screenTypes.map((t) => `- ${t.name} [screenType ${t.id}]: ${t.description}`));
+    lines.push(
+      "Screen types:",
+      ...d.screenTypes.map(
+        (t) => `- ${t.name} [screenType ${t.id}]: ${t.description}${t.frameUrl ? ` Frame: ${t.frameUrl}` : ""}`,
+      ),
+    );
   }
-  lines.push(d.text ? `Text (OCR): ${d.text.replace(/\n/g, " ")}` : "Text (OCR): none");
+  if (d.isVideo) lines.push("Videos have no palette, colour harmony or OCR text on the site.");
+  else lines.push(d.text ? `Text (OCR): ${d.text.replace(/\n/g, " ")}` : "Text (OCR): none");
   lines.push(`Source: ${d.inspectorUrl} (gameuidatabase.com, unofficial MCP)`);
   return lines.join("\n");
 }
