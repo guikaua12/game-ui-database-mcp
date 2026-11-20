@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { fetchGamesFirstPage, listingPageUrl, type ListingGame } from "../site/listing.js";
 import { appliedFilterSchema, browseInputSchema, formatApplied, resolveBrowse, type AppliedFilter } from "./browse-common.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const outputSchema = {
   total: z.number().int().describe("Games matching the filters."),
@@ -20,6 +20,7 @@ const outputSchema = {
     .describe("The first page of matches (up to 50)."),
   appliedFilters: z.array(appliedFilterSchema),
   siteUrl: z.string().describe("The same listing on gameuidatabase.com."),
+  ...freshnessOutput,
 };
 
 export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): void {
@@ -37,15 +38,16 @@ export function registerBrowseGamesTool(server: McpServer, ctx: ServerContext): 
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async (args) => {
-      const resolved = await resolveBrowse(ctx, args);
-      const page = await fetchGamesFirstPage(ctx.fetcher, resolved.query);
+      const fetcher = ctx.fetcher.forCall({ refresh: args.refresh });
+      const resolved = await resolveBrowse(ctx, args, fetcher);
+      const page = await fetchGamesFirstPage(fetcher, resolved.query);
       const result = {
         total: page.total,
         items: page.items,
         appliedFilters: resolved.applied(page.seriesName),
         siteUrl: listingPageUrl({ ...resolved.query, set: 0 }),
       };
-      return toolResult(formatGames(result), { ...result });
+      return cachedToolResult(formatGames(result), { ...result }, fetcher);
     }),
   );
 }

@@ -6,6 +6,7 @@
 import { z } from "zod";
 import type { ServerContext } from "../context.js";
 import { InvalidArgumentsError } from "../errors.js";
+import type { SiteFetcher } from "../site/fetcher.js";
 import type { ListingQuery } from "../site/listing.js";
 import { canonicalTags } from "../site/listing.js";
 import { resolveSeries, type ResolvedSeries } from "../site/series.js";
@@ -57,7 +58,12 @@ export interface ResolvedBrowse {
 }
 
 /** Resolve every filter (names or IDs) and build the canonical listing query. */
-export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs): Promise<ResolvedBrowse> {
+/** `fetcher`: the tool call's `ctx.fetcher.forCall({ refresh })` (a series name is looked up with search). */
+export async function resolveBrowse(
+  ctx: ServerContext,
+  args: BrowseArgs,
+  fetcher: SiteFetcher = ctx.fetcher,
+): Promise<ResolvedBrowse> {
   const screenTypes = args.screenType === undefined ? [] : [args.screenType].flat();
   const listedIds = screenTypes.flatMap((s) => (typeof s === "string" && /^\s*\d+(\s*,\s*\d+)+\s*$/.test(s) ? s.split(",") : [s]));
   if (listedIds.length > 1) {
@@ -75,7 +81,7 @@ export async function resolveBrowse(ctx: ServerContext, args: BrowseArgs): Promi
     ...(args.sort !== undefined ? { sort: args.sort } : {}),
   });
   const series: ResolvedSeries | undefined =
-    args.series !== undefined ? await resolveSeries(ctx.fetcher, taxonomy, args.series) : undefined;
+    args.series !== undefined ? await resolveSeries(fetcher, taxonomy, args.series) : undefined;
 
   const tags = r.tags ? uniqueById(r.tags).sort((a, b) => a.id - b.id) : [];
   const query: Omit<ListingQuery, "set"> = {};

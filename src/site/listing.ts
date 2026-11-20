@@ -103,7 +103,18 @@ async function fetchFirstPage<T>(
   q: ListingQuery,
   parseItems: (root: HTMLElement, url: string) => T[],
 ): Promise<ListingPage<T>> {
-  let url = listingPageUrl(q);
+  // Cached for 24 hours (`listing`) under the URL asked for, also when the site redirected.
+  const requested = listingPageUrl(q);
+  return fetcher.cached("listing", requested, () => loadFirstPage(fetcher, requested, q, parseItems));
+}
+
+async function loadFirstPage<T>(
+  fetcher: SiteFetcher,
+  requested: string,
+  q: ListingQuery,
+  parseItems: (root: HTMLElement, url: string) => T[],
+): Promise<ListingPage<T>> {
+  let url = requested;
   let res = await fetcher.getPage(url);
   // The site redirects a non-canonical query to its canonical form on `/?`. Follow that
   // once; never follow a redirect anywhere else (e.g. `index.php`, always challenged).

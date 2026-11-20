@@ -4,7 +4,7 @@ import type { ServerContext } from "../context.js";
 import { fetchScreensFirstPage, listingPageUrl, type ListingScreen } from "../site/listing.js";
 import { screenPermalink } from "../site/urls.js";
 import { appliedFilterSchema, browseInputSchema, formatApplied, resolveBrowse, type AppliedFilter } from "./browse-common.js";
-import { toolResult, withToolErrors } from "./result.js";
+import { cachedToolResult, freshnessOutput, withToolErrors } from "./result.js";
 
 const itemSchema = z.object({
   imageId: z.number().int(),
@@ -24,6 +24,7 @@ const outputSchema = {
   items: z.array(itemSchema).describe("The first page of matches (up to 50)."),
   appliedFilters: z.array(appliedFilterSchema),
   siteUrl: z.string().describe("The same listing on gameuidatabase.com."),
+  ...freshnessOutput,
 };
 
 type Item = z.infer<typeof itemSchema>;
@@ -44,8 +45,9 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
     withToolErrors(async (args) => {
-      const resolved = await resolveBrowse(ctx, args);
-      const page = await fetchScreensFirstPage(ctx.fetcher, resolved.query);
+      const fetcher = ctx.fetcher.forCall({ refresh: args.refresh });
+      const resolved = await resolveBrowse(ctx, args, fetcher);
+      const page = await fetchScreensFirstPage(fetcher, resolved.query);
       ctx.images.record(page.items.map((s) => ({ ...s })));
       const result = {
         total: page.total,
@@ -53,7 +55,7 @@ export function registerBrowseScreensTool(server: McpServer, ctx: ServerContext)
         appliedFilters: resolved.applied(page.seriesName),
         siteUrl: listingPageUrl({ ...resolved.query, set: 1 }),
       };
-      return toolResult(formatScreens(result), { ...result });
+      return cachedToolResult(formatScreens(result), { ...result }, fetcher);
     }),
   );
 }

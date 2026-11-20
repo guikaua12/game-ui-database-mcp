@@ -542,6 +542,29 @@ describe("image registry", () => {
   });
 });
 
+describe("browse_screens / browse_games", () => {
+  const LISTING = `${SITE}/?set=1&scrn=71&tag=9,15`;
+  const args = { screenType: 71, tags: [9, 15] };
+
+  it("are cached for 24 hours, honour refresh: true and fall back to stale data", async () => {
+    const h = await createTestServer();
+
+    const first = await h.callTool("browse_screens", args);
+    const cached = await (await h.restart()).callTool("browse_screens", args);
+    expect(h.site.requestsTo(LISTING)).toHaveLength(1);
+    await h.callTool("browse_screens", { ...args, refresh: true });
+    expect(h.site.requestsTo(LISTING)).toHaveLength(2);
+    h.clock.advance(25 * HOUR);
+    h.site.always(LISTING, responses.networkError("ECONNRESET"));
+    const stale = await h.callTool("browse_screens", args);
+
+    expect(first.isError, first.text).toBe(false);
+    expect(cached.structuredContent).toEqual(first.structuredContent);
+    expect(stale.isError, stale.text).toBe(false);
+    expect(stale.structuredContent).toMatchObject({ ...first.structuredContent, stale: true });
+  });
+});
+
 describe("get_screenshot_details", () => {
   const INSPECTOR = `${SITE}/galleryscript/inspector.php?id=19649`;
 
