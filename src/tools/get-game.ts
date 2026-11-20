@@ -92,7 +92,7 @@ const outputSchema = {
       }),
     )
     .optional()
-    .describe('HUD & Gameplay tab: HUD-element crops by HUD category (include "hud").'),
+    .describe('HUD & Gameplay tab: HUD-element crops by HUD category (include "hud"); [] when the game has none.'),
   videos: z
     .array(videoSchema)
     .optional()
@@ -288,7 +288,9 @@ function formatGame(g: GameResult): string {
     }
   }
 
-  if (g.hud) {
+  if (g.hud && !g.hud.length) {
+    lines.push("", "No HUD & Gameplay elements for this game.");
+  } else if (g.hud) {
     const crops = g.hud.reduce((n, c) => n + c.items.length, 0);
     lines.push(
       "",

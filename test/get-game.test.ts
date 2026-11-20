@@ -281,6 +281,18 @@ describe("get_game", () => {
       expect(counters.items[0]).not.toHaveProperty("isVideo");
       expect(res.text).toContain(`- 79367 [video @ 2.3s]: frame ${video}_2.333506_thumb.jpg`);
     });
+
+    it("returns an empty HUD list for a game without HUD content, with the rest of the game", async () => {
+      const h = await createTestServer();
+
+      // A Case of Distrust: its HUD tab is a bare, empty `.gallery` (recorded).
+      const res = await h.callTool("get_game", { gameId: 843, include: ["overview", "hud"] });
+
+      expect(res.isError, res.text).toBe(false);
+      expect(res.structuredContent).toMatchObject({ id: 843, name: "A Case of Distrust", hud: [] });
+      expect(res.structuredContent.screenCount).toBeGreaterThan(0);
+      expect(res.text).toContain("No HUD & Gameplay elements for this game.");
+    });
   });
 
   describe("video tab", () => {

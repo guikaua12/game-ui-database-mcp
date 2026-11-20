@@ -172,7 +172,7 @@ Every tool returns a short text summary for the model plus structured JSON (`str
 - **No game logo.** The game page has none, so `get_game` returns `headerImageUrl` (the page's hero screenshot). Logos come from `search` and `browse_games`.
 - **`include` controls cost.** It defaults to `["overview", "hud", "videos"]`. Each tab costs one extra request; `["overview"]` makes a single request.
 - **Duplicate screens appear once.** A screen shown in several sections is returned once, in its first section, with all its sections and screen types. Later appearances are listed under `repeats`.
-- HUD items point at the full screenshot (`imageId`). `cropUrl` is the HUD-element crop; `cropped: false` means the site shows the whole screenshot there instead.
+- HUD items point at the full screenshot (`imageId`). `cropUrl` is the HUD-element crop; `cropped: false` means the site shows the whole screenshot there instead. A game without HUD content returns `hud: []`.
 - Videos come with their MP4, a poster frame, and timestamped transitions and animations (`moments`).
 
 **`get_screenshot_details`**
