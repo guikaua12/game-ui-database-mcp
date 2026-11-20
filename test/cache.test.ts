@@ -101,7 +101,9 @@ describe("expiry", () => {
     h.clock.advance(2 * DAY);
     await h.callTool("get_game", { gameId: 534 });
 
-    expect(h.site.requests.map((r) => r.url)).toEqual([...HADES_GAME_PAGES, ...HADES_GAME_PAGES]);
+    // By now the bundled taxonomy may be due for its own refresh from the homepage (#13).
+    const gamePages = h.site.requests.map((r) => r.url).filter((url) => url !== `${SITE}/`);
+    expect(gamePages).toEqual([...HADES_GAME_PAGES, ...HADES_GAME_PAGES]);
   });
 });
 

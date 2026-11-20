@@ -6,7 +6,7 @@ import { PersistentImageRegistry } from "./images/persistent-registry.js";
 import { InMemoryImageRegistry } from "./images/registry.js";
 import { SiteFetcher } from "./site/fetcher.js";
 import { createHttpsTransport } from "./site/transport.js";
-import { bundledTaxonomyProvider } from "./taxonomy/provider.js";
+import { liveTaxonomyProvider } from "./taxonomy/provider.js";
 import { registerBrowseGamesTool } from "./tools/browse-games.js";
 import { registerBrowseScreensTool } from "./tools/browse-screens.js";
 import { registerGetGameTool } from "./tools/get-game.js";
@@ -36,9 +36,10 @@ export function createServer(options: ServerOptions = {}): McpServer {
   // Nothing touches the disk until the first cache write.
   const cacheSettings = resolveCacheSettings(env, options.cacheDir);
   const cache = cacheSettings.dir ? new DiskCache({ dir: cacheSettings.dir, clock, maxBytes: cacheSettings.maxBytes }) : null;
+  const fetcher = new SiteFetcher({ transport, clock, sleep, cache });
   const ctx: ServerContext = {
-    fetcher: new SiteFetcher({ transport, clock, sleep, cache }),
-    taxonomy: bundledTaxonomyProvider(),
+    fetcher,
+    taxonomy: liveTaxonomyProvider({ fetcher, clock }),
     clock,
     sleep,
     cacheDir: cacheSettings.dir,

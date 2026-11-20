@@ -20,7 +20,7 @@ export interface ServerOptions {
 /** What every tool registration receives. Tools reach the site only via `fetcher`. */
 export interface ServerContext {
   fetcher: SiteFetcher;
-  /** Filter taxonomy and resolver (bundled snapshot; #13 adds the live refresh). */
+  /** Filter taxonomy and resolver: the bundled snapshot plus the homepage menus, refreshed every 7 days. */
   taxonomy: TaxonomyProvider;
   clock: Clock;
   sleep: Sleep;
