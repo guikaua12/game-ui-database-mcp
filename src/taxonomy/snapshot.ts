@@ -144,108 +144,6 @@ export const BUNDLED_SNAPSHOT: TaxonomySnapshot = {
           ],
         },
         {
-          name: "Meta-Game Features",
-          children: [
-            {
-              name: "Service & Social",
-              children: [
-                {id: 55, name: "Leaderboards & Ranking"},
-                {
-                  name: "Friends & Players",
-                  children: [
-                    {id: 83, name: "Player Profiles"},
-                    {id: 196, name: "Friends List & Invite"},
-                    {id: 199, name: "Session/Party Player List"},
-                    {id: 200, name: "Report Player"},
-                  ],
-                },
-                {id: 102, name: "Updates, News & Notifications", aliases: ["News/Updates & Notifications"]},
-                {id: 111, name: "Profile Customization"},
-                {
-                  name: "Chat & Communication",
-                  children: [
-                    {id: 113, name: "Chat Shortcuts & Emotes"},
-                    {id: 195, name: "Edit Chat Shortcuts"},
-                    {id: 197, name: "Chat Screen"},
-                    {id: 198, name: "Construct Message"},
-                  ],
-                },
-                {
-                  name: "Online Play",
-                  children: [
-                    {id: 184, name: "Hub Menu"},
-                    {id: 182, name: "Create Custom Game"},
-                    {id: 181, name: "Matchmaking Lobby"},
-                    {id: 183, name: "Map Voting"},
-                    {id: 180, name: "Server/Player Browser"},
-                    {id: 186, name: "Matchmaking Search"},
-                  ],
-                },
-              ],
-            },
-            {
-              name: "Content Creation",
-              children: [
-                {id: 24, name: "Photo & Camera Mode"},
-                {
-                  name: "Level Editor",
-                  children: [
-                    {id: 148, name: "Home/Directory"},
-                    {id: 188, name: "Create New Level"},
-                    {id: 189, name: "Select Part"},
-                    {id: 187, name: "Level Options"},
-                  ],
-                },
-                {
-                  name: "Decals & Liveries",
-                  children: [
-                    {id: 190, name: "Home/Directory"},
-                    {id: 193, name: "Decal & Livery Editor"},
-                    {id: 191, name: "Choose Material"},
-                    {id: 192, name: "Decal Placement"},
-                    {id: 194, name: "Browse Character Edits"},
-                  ],
-                },
-                {
-                  name: "Content Discovery",
-                  children: [
-                    {id: 114, name: "Browse Player Content"},
-                    {id: 130, name: "Level Browser"},
-                    {id: 144, name: "Level Profile"},
-                  ],
-                },
-              ],
-            },
-            {
-              name: "Monetisation",
-              children: [
-                {id: 121, name: "Premium Store (IAP/DLC)"},
-                {id: 126, name: "Offers & Bundles"},
-                {id: 122, name: "Currency Store"},
-                {id: 124, name: "Daily and Timed Rewards"},
-                {
-                  name: "Season Pass & Events",
-                  children: [
-                    {id: 175, name: "All Season Pass & Events", aliases: ["Season Pass & Events"]},
-                    {id: 176, name: "Registration & Info"},
-                    {id: 123, name: "Rewards Ladder"},
-                  ],
-                },
-                {
-                  name: "Gachas, Crates & Boosters",
-                  children: [
-                    {id: 125, name: "All Gachas, Crates & Boosters", aliases: ["Gachas, Crates & Boosters"]},
-                    {id: 177, name: "Purchase & Selection"},
-                    {id: 178, name: "Reveal"},
-                    {id: 179, name: "Prizes & Rewards"},
-                  ],
-                },
-                {id: 96, name: "Upcoming Unlocks"},
-              ],
-            },
-          ],
-        },
-        {
           name: "Stats and Resources",
           children: [
             {
@@ -399,56 +297,103 @@ export const BUNDLED_SNAPSHOT: TaxonomySnapshot = {
           ],
         },
         {
-          name: "Gameplay & Controls",
+          name: "Meta-Game Features",
           children: [
             {
-              name: "Overlay Menus",
+              name: "Service & Social",
               children: [
-                {id: 113, name: "Chat Shortcuts & Emotes"},
+                {id: 102, name: "Updates, News & Notifications", aliases: ["News/Updates & Notifications"]},
+                {id: 111, name: "Profile Customization"},
                 {
-                  name: "Item & Ability Menus",
+                  name: "Friends & Players",
                   children: [
-                    {id: 132, name: "All Item & Ability Menus", aliases: ["Item & Ability Menus"]},
-                    {id: 168, name: "Weapon Wheel"},
-                    {id: 169, name: "Selection Menu"},
-                    {id: 174, name: "Cross Menu", aliases: ["Item/Ability: Cross Menu"]},
+                    {id: 196, name: "Friends List & Invite"},
+                    {id: 199, name: "Session/Party Player List"},
+                    {id: 200, name: "Report Player"},
+                    {id: 83, name: "Player Profiles"},
                   ],
                 },
                 {
-                  name: "Selection & Targeting",
+                  name: "Chat & Communication",
                   children: [
-                    {id: 47, name: "All Selection & Targeting", aliases: ["Selection & Targeting"]},
-                    {id: 171, name: "Lock On Target"},
+                    {id: 113, name: "Chat Shortcuts & Emotes"},
+                    {id: 195, name: "Edit Chat Shortcuts"},
+                    {id: 197, name: "Chat Screen"},
+                    {id: 198, name: "Construct Message"},
                   ],
                 },
-                {id: 46, name: "Object & Player Placement"},
+                {
+                  name: "Online Play",
+                  children: [
+                    {id: 184, name: "Hub Menu"},
+                    {id: 182, name: "Create Custom Game"},
+                    {id: 181, name: "Matchmaking Lobby"},
+                    {id: 183, name: "Map Voting"},
+                    {id: 180, name: "Server/Player Browser"},
+                    {id: 186, name: "Matchmaking Search"},
+                  ],
+                },
+                {id: 55, name: "Leaderboards & Ranking"},
               ],
             },
             {
-              name: "Controls",
+              name: "Content Creation",
               children: [
-                {id: 151, name: "Button Prompts (Contextual)"},
-                {id: 154, name: "Weapon Pickup Prompt"},
-                {id: 150, name: "Quick Time Event"},
-                {id: 146, name: "Controls Reference"},
-                {id: 185, name: "Item & Ability Buttons"},
-                {id: 147, name: "Mobile Controls"},
+                {id: 24, name: "Photo & Camera Mode"},
+                {
+                  name: "Level Editor",
+                  children: [
+                    {id: 148, name: "Home/Directory"},
+                    {id: 188, name: "Create New Level"},
+                    {id: 189, name: "Select Part"},
+                    {id: 187, name: "Level Options"},
+                  ],
+                },
+                {
+                  name: "Decals & Liveries",
+                  children: [
+                    {id: 190, name: "Home/Directory"},
+                    {id: 193, name: "Decal & Livery Editor"},
+                    {id: 191, name: "Choose Material"},
+                    {id: 192, name: "Decal Placement"},
+                    {id: 194, name: "Browse Character Edits"},
+                  ],
+                },
+                {
+                  name: "Content Discovery",
+                  children: [
+                    {id: 114, name: "Browse Player Content"},
+                    {id: 130, name: "Level Browser"},
+                    {id: 144, name: "Level Profile"},
+                  ],
+                },
               ],
             },
             {
-              name: "Misc",
+              name: "Monetisation",
               children: [
-                {id: 167, name: "Spectral Vision"},
+                {id: 121, name: "Premium Store (IAP/DLC)"},
+                {id: 126, name: "Offers & Bundles"},
+                {id: 122, name: "Currency Store"},
+                {id: 124, name: "Daily and Timed Rewards"},
                 {
-                  name: "Weapon Reticles",
+                  name: "Season Pass & Events",
                   children: [
-                    {id: 170, name: "All Weapon Reticles", aliases: ["Weapon Reticles"]},
-                    {id: 173, name: "Throwing Arc"},
+                    {id: 175, name: "All Season Pass & Events", aliases: ["Season Pass & Events"]},
+                    {id: 176, name: "Registration & Info"},
+                    {id: 123, name: "Rewards Ladder"},
                   ],
                 },
-                {id: 164, name: "Object/NPC Information"},
-                {id: 134, name: "Minigames"},
-                {id: 138, name: "Hacking and Lockpicking"},
+                {
+                  name: "Gachas, Crates & Boosters",
+                  children: [
+                    {id: 125, name: "All Gachas, Crates & Boosters", aliases: ["Gachas, Crates & Boosters"]},
+                    {id: 177, name: "Purchase & Selection"},
+                    {id: 178, name: "Reveal"},
+                    {id: 179, name: "Prizes & Rewards"},
+                  ],
+                },
+                {id: 96, name: "Upcoming Unlocks"},
               ],
             },
           ],
@@ -489,18 +434,73 @@ export const BUNDLED_SNAPSHOT: TaxonomySnapshot = {
             {
               name: "Goal & Navigation",
               children: [
+                {id: 137, name: "Clock & Timer"},
                 {
                   name: "Objectives & Goals",
                   children: [
-                    {id: 156, name: "Notification"},
                     {id: 153, name: "All Objectives & Goals", aliases: ["Objectives & Goals"]},
                     {id: 155, name: "Pinned Mission", aliases: ["Objectives: Pinned Mission"]},
+                    {id: 156, name: "Notification"},
                   ],
                 },
-                {id: 137, name: "Clock & Timer"},
                 {id: 163, name: "Waypoints and Markers", shorthands: ["Waypoints"]},
                 {id: 135, name: "Minimap"},
                 {id: 165, name: "Compass"},
+              ],
+            },
+          ],
+        },
+        {
+          name: "Gameplay & Controls",
+          children: [
+            {
+              name: "Overlay Menus",
+              children: [
+                {
+                  name: "Item & Ability Menus",
+                  children: [
+                    {id: 132, name: "All Item & Ability Menus", aliases: ["Item & Ability Menus"]},
+                    {id: 168, name: "Weapon Wheel"},
+                    {id: 169, name: "Selection Menu"},
+                    {id: 174, name: "Cross Menu", aliases: ["Item/Ability: Cross Menu"]},
+                  ],
+                },
+                {
+                  name: "Selection & Targeting",
+                  children: [
+                    {id: 47, name: "All Selection & Targeting", aliases: ["Selection & Targeting"]},
+                    {id: 171, name: "Lock On Target"},
+                  ],
+                },
+                {id: 46, name: "Object & Player Placement"},
+                {id: 113, name: "Chat Shortcuts & Emotes"},
+              ],
+            },
+            {
+              name: "Controls",
+              children: [
+                {id: 151, name: "Button Prompts (Contextual)"},
+                {id: 154, name: "Weapon Pickup Prompt"},
+                {id: 150, name: "Quick Time Event"},
+                {id: 146, name: "Controls Reference"},
+                {id: 185, name: "Item & Ability Buttons"},
+                {id: 147, name: "Mobile Controls"},
+              ],
+            },
+            {
+              name: "Misc",
+              children: [
+                {id: 167, name: "Spectral Vision"},
+                {
+                  name: "Weapon Reticles",
+                  children: [
+                    {id: 170, name: "All Weapon Reticles", aliases: ["Weapon Reticles"]},
+                    {id: 173, name: "Throwing Arc"},
+                  ],
+                },
+                {id: 164, name: "Object/NPC Information"},
+                {id: 134, name: "Minigames"},
+                {id: 138, name: "Hacking and Lockpicking"},
               ],
             },
           ],

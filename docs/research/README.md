@@ -28,3 +28,9 @@ Fixture recording for ticket #2 (2026-11-20, `node:https`, honest UA) found:
 - **Game tabs:** every sampled game page (534, 75, 2600) renders `#tab_HUD` visibly and `#tab_video` with `style="display: none"`, revealed by JS when the page has `videoclass` items. All three have HUD content. Game 75 (A Hat in Time) has 43 overview anchors for 37 unique image IDs, so duplicates exist.
 
 The reports' taxonomy for `controls_display` (`taxonomy.json` has 7) is incomplete; `01-network-map.md` §3.3 lists 17 values. Sort has 6 values (0–5), see §3.1.
+
+Bundled taxonomy for ticket #5 (2026-11-20, from the fixtures already recorded; no new requests) found:
+
+- **Controls & display and sort come from listing pages, not the homepage.** The homepage fixture (`/`) has no `tag=80`–`96` links, no `sort=3`–`5` and no `scrn=901`. The listing fixtures (`/?set=0`, `/?set=1&scrn=71&tag=9,15`) have all 17 controls/display tags (labels from their `<span>`s, e.g. 86 is "Switch / Wii U", 83 "Free Pointer", 96 "CRT & Letterbox") and a sort dropdown labelled 1 "Recently Added", 3 "Z-A", 2 "Release Date (Newest)", 4 "Release Date (Oldest)", 5 "Meta Score". Sort 0 has no link (it is the default order, A-Z). A homepage-based taxonomy refresh must overlay the bundled snapshot rather than replace it.
+- **`scrn=901` is "Main Menus".** It is linked only from the listing pages' mobile screen-type bar (`a.platbar_screentype`), next to 1 "Title Screens", 904 "HUDs", 21 "Settings", 905, 906 and 903. It is not in `taxonomy.json`; the bundled taxonomy adds it under "Screen Categories".
+- **"All Transitions" (`tag=X`) is left out** of the bundled taxonomy: it is a broken link, not a value.
