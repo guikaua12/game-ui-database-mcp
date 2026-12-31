@@ -1,0 +1,13 @@
+{
+  "url": "https://www.gameuidatabase.com/gameData.php?id=999999",
+  "status": 302,
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC",
+    "location": "index.php"
+  },
+  "recordedAt": "2026-11-20T17:16:56.639Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "gameData.php--id=999999.html"
+}

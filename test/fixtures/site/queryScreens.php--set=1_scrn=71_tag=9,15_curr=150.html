@@ -1,0 +1,109 @@
+
+
+
+<script>
+$('.galleryimg').loadScroll(0);
+
+var firstload = '150';
+if (firstload != 0) {
+	refreshHexButtons();
+	refreshHexOverlays();
+}
+
+	videoHover();
+
+// Lazy Load Stuff
+
+var firstload = '150';
+var currScreen = '150';
+
+// Gallery Stuff
+
+var imageGallery = [];
+// Loop through all instances of the class "gallery"
+$('.gallery').each(function (index, item) {
+	if ($(item).html().trim().length) {
+		galleryInit(item);
+	}
+});
+
+function galleryInit(divID) {
+	// Get data-id from divID
+	var galleryID = $(divID).attr('data-id');
+
+	// Reset gallery variables
+	imageArray = [];
+	currentImageIndex = 0;
+
+	// Get every instance of the class "portfolio-item" inside the given divID
+	var portfolioItems = $(divID).find('.portfolio-item');
+
+	// Loop through each portfolio item
+	portfolioItems.each(function (index, item) {
+		var imagesize = $(item).find('a').attr('data-size').split("x");
+		
+		// Get annotations
+		var annotations = $(item).find('a').find('div');
+
+		// Setup object
+		let object = {
+			imageID: $(item).find('a').attr('data-imageid'),
+			URL: $(item).find('a').attr('href'),
+			thumb: $(item).find('a').attr('data-thumb'),
+			width: imagesize[0],
+			height: imagesize[1],
+			video: $(item).find('a').attr('href').includes('.mp4'),
+			caption: $(item).find('a').attr('data-title'),
+			annotations: annotations,
+			timestamp: $(item).find('a').attr('data-timestamp')
+		};
+
+		// Add the href to the array
+		imageArray.push(object);
+	});
+
+	imageGallery[galleryID] = imageArray;
+}
+
+function bindGalleryListeners() {
+    // First, remove any previously bound namespaced events to avoid duplicates
+    $(document).off('click.galleryImage').on('click.galleryImage', '.galleryimage', function(event) {
+        event.preventDefault();
+
+        var galleryID = $(this).closest('.gallery').attr('data-id');
+        currentImageIndex = $(this).attr('data-imageindex');
+
+        if ($(event.target).closest('.overlay_toggle').length) {
+            showGallery(currentImageIndex, galleryID, 1);
+        } else {
+            showGallery(currentImageIndex, galleryID);
+        }
+    });
+}
+
+// Call this function once where you are sure it will not be repeatedly executed
+bindGalleryListeners();
+
+// When click .loadGameGridContent, load content
+$('.loadGameGridContent').click(function (event) {
+	event.preventDefault();
+	var loadingbar = '<span class="loadingbar" style="display: block; text-align: center"><img src="loadingbar.gif"></span>';
+	var gameID = $(this).closest('.gameGrid_Detailed').parent().attr('data-id');
+	var pageProperties = '';
+	var contentDiv = $(this).closest('.gameGrid_Detailed').parent().next('.gameGrid_Detailed_Content');
+	contentDiv.html(loadingbar);
+	contentDiv.slideToggle(200);
+	$.ajax({
+		url: "queryGameScreens.php?" + pageProperties + "&id=" + gameID,
+		data: {gameID: gameID},
+		success: function(data) {
+			contentDiv.html(data);
+		}
+	});
+});
+
+$(function () {
+    $('[data-bs-toggle="tooltip"]').tooltip()
+});
+
+</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5d94b9d6daef1d6',t:'MTc5NTE5NzAwOQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5d94b9d6daef1d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>

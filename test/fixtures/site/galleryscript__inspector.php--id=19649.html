@@ -1,0 +1,346 @@
+
+
+
+<style>
+    .guidbGallery_grey { color: hsl(190deg 4% 70%); }.guidbGallery_ltgrey { color: hsl(190deg 4% 90%); }.guidbGallery_border { border: 1px solid hsl(190deg 4% 80% / 38%);}
+	.searchHighlight {
+		position: absolute;
+		outline: 3px solid #ff3941;
+		outline-offset: 3px;
+		z-index: 10;
+        opacity: 0;
+		padding: 15px 20px 15px 10px;
+		cursor: pointer;
+		margin-top: -5px;
+	}
+
+	.searchHighlight_small {
+		padding: 10px 15px 10px 10px;
+	}
+
+	.searchHighlight:hover {
+		opacity:1 !important;
+	}
+
+	.inspectorlink {
+		padding-top: 5px !important;
+		padding-bottom: 5px !important;
+	}
+
+	.inspectorlink:hover {
+        color: white !important
+	}
+
+    .inspectorlink:hover .description {
+        color: #9e88b3 !important
+	}
+
+	.inspectorlinkColour {
+		width: 49% !important;
+		display: inline !important;
+	}
+
+    .colourWheelOutlineHighlight {
+        fill: none;
+        stroke: #fff !important;
+        stroke-width: 2px !important;
+    }
+
+    .colourWheelOutline {
+        stroke-width: 1px;
+        fill: none;
+        stroke: hsl(0deg 0% 100% / 20%);
+    }
+
+    .guidbGallery_grey { color: hsl(0deg 0% 60%); }
+    .guidbGallery_ltgrey { color: hsl(0deg 0% 80%); }
+    .guidbGallery_border { border: 1px solid hsl(0deg 0% 80% / 38%) }
+
+
+    .harmonyContainer {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .harmonyContainer div {
+        margin-left: 20px;
+        flex: 1;
+    }
+
+    .harmonyContainer .harmonyDescription {
+        font-size: 13px;
+        display: block;
+    }
+
+    .harmonyContainer .harmonyWheel {
+        width: 100px;
+    }
+
+    #inspector_text {
+        padding: 20px;
+        color: #FFF;
+        max-height: 500px; 
+        background: #3d3742;
+        overflow-y: scroll;
+        user-select: text;
+        margin: 44px 52px;
+    }
+
+    #inspector_harmony {
+        margin: 0 40px;
+    }
+
+    #inspector_hexrows {
+        margin: 0px 40px;
+    }
+
+    @media (max-width: 1500px) {
+        .guidbGallery_inspector {
+            padding: 20px !important
+        }
+
+        #inspector_screentypes_data {
+            padding-left: 30px !important;
+        }
+
+        #inspector_hexrows {
+            margin: 0px 20px;
+        }
+
+        #inspector_properties_data {
+            padding-left: 30px !important
+        }
+
+        #inspector_text {
+            margin: 44px 30px !important
+        }
+
+        #inspector_harmony {
+            margin: 0 20px;
+        }
+
+        .harmonyContainer .harmonyWheel {
+            width: 70px;
+        }
+    }
+
+</style>
+
+
+
+<style>
+
+.nav-pills .nav-link.active, .nav-pills .show>.nav-link {
+    color: black;
+    background-color: #FFF;
+}
+
+.nav-link {
+    color: #FFF;
+}
+
+.nav-link:focus, .nav-link:hover {
+    color: white
+}
+
+.gamedata_category.inspector {
+    margin-top: 0px;
+    font-size: 16px;
+    line-height: 27px;
+    color: #8C7A9E;
+    border-bottom: 1px dashed #7a4fa970 !important;
+    font-weight: 600;
+}
+
+.wheelActive {
+    stroke: #fff !important;
+    stroke-width: 2px !important;
+}
+
+</style>
+
+
+
+            <div class="alert alert-secondary" role="alert" style="color: #9B89BA; --bs-alert-border-color: #55476F; --bs-alert-bg: #221c28; display: flex; justify-content: flex-start; line-height: 25px;">
+            <i class="fa fa-font" aria-hidden="true" style="font-size: 55px; margin-right: 20px;"></i>
+            <div>
+                <span style="margin-top: 5px"><span style="color: white">Hover over words</span> to detect font size</span><br>
+                <span><span style="color: white">Drag and Select</span> to copy or translate</span>
+            </div>
+        </div>
+        <br>
+        <br>
+    
+    <div class="tab-content" id="pills-tabContent">
+
+        
+            <div id="inspector_colour" style="position: relative;">        
+                <h4 class="font_roboto_header_lg gamedata_category inspector guidbGallery_grey" style="margin-bottom: 21px;">PALETTE</h4><br>
+                
+                <div style="margin: 0px 40px 0px 40px; border-radius: 4px; overflow: hidden;" class="guidbGallery_border">
+                    <div data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<h5>Aqua (Dullest)</h5><span>190-57-8</span><br><span>#091315</span><br><span><i class='fa fa-eye' aria-hidden='true'></i> 17</span>" style="display: inline-block; height: 25px; text-align: center; padding-top: 1px; width: calc(100% / 4); background: #091315" class="hexSquare_Interactive hexSquare_Bar hexSquare_Inspector" data-colourid="9" data-groupid="17" data-hexGroupName="Dullest"  data-hexColourName="Aqua" data-accent="0" data-hex="091315" data-percent="13.34"></div><div data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<h5></h5><span>0-0-90</span><br><span>#e5e5e5</span><br><span><i class='fa fa-eye' aria-hidden='true'></i> 229</span>" style="display: inline-block; height: 25px; text-align: center; padding-top: 1px; width: calc(100% / 4); background: #e5e5e5" class="hexSquare_Interactive hexSquare_Bar hexSquare_Inspector" data-colourid="0" data-groupid="0" data-hexGroupName=""  data-hexColourName="" data-accent="0" data-hex="e5e5e5" data-percent="1.2"></div><div data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<h5>Red (Dark)</h5><span>1-99-52</span><br><span>#840401</span><br><span><i class='fa fa-eye' aria-hidden='true'></i> 72</span>" style="display: inline-block; height: 25px; text-align: center; padding-top: 1px; width: calc(100% / 4); background: #840401" class="hexSquare_Interactive hexSquare_Bar hexSquare_Inspector" data-colourid="1" data-groupid="10" data-hexGroupName="Dark"  data-hexColourName="Red" data-accent="1" data-hex="840401" data-percent="1.3"></div><div data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="<h5>Orange (Pure)</h5><span>39-71-95</span><br><span>#F1B645</span><br><span><i class='fa fa-eye' aria-hidden='true'></i> 193</span>" style="display: inline-block; height: 25px; text-align: center; padding-top: 1px; width: calc(100% / 4); background: #F1B645" class="hexSquare_Interactive hexSquare_Bar hexSquare_Inspector" data-colourid="4" data-groupid="2" data-hexGroupName="Pure"  data-hexColourName="Orange" data-accent="1" data-hex="F1B645" data-percent="0.1"></div>                    
+                </div>
+
+                <script>
+                    if ($(window).width() > 767) {
+                        $('[data-bs-toggle="tooltip"]').tooltip();
+                    }
+                </script>
+
+            </div>
+            
+            <div id="inspector_hexrows">
+                <br>
+
+                                    <div data-colourid="9" data-groupid="17" data-hexGroupName="Pure"  data-hexColourName="Orange" data-hex="091315" data-percent="13.34" data-accent="0" class="inspectorlink inspectorlinkColour guidbGallery_ltgrey" onclick="window.location.href = 'index.php?hex=9-17-0&set=1';" type="button" style="
+                        padding: 0px 3px 3px 0px;
+                        display: inline-flex !important;
+                        font-weight: 400;
+                        font-size: 13px;
+                        align-items: center;
+                        ">
+                        <div class="guidbGallery_border" style=" background: #091315; width: 20px; height: 20px; display: inline-block; margin-bottom: -4px; margin-right: 10px; margin-left: 7px; border-radius: 3px;"></div>
+                        Aqua (Dullest)                    </div>
+                                        <div data-colourid="0" data-groupid="0" data-hexGroupName="Pure"  data-hexColourName="Aqua (Dullest)" data-hex="e5e5e5" data-percent="1.2" data-accent="0" class="inspectorlink inspectorlinkColour guidbGallery_ltgrey" onclick="window.location.href = 'index.php?hex=0-0-0&set=1';" type="button" style="
+                        padding: 0px 3px 3px 0px;
+                        display: inline-flex !important;
+                        font-weight: 400;
+                        font-size: 13px;
+                        align-items: center;
+                        ">
+                        <div class="guidbGallery_border" style=" background: #e5e5e5; width: 20px; height: 20px; display: inline-block; margin-bottom: -4px; margin-right: 10px; margin-left: 7px; border-radius: 3px;"></div>
+                                            </div>
+                    <br>                    <div data-colourid="1" data-groupid="10" data-hexGroupName="Pure"  data-hexColourName="" data-hex="840401" data-percent="1.3" data-accent="1" class="inspectorlink inspectorlinkColour guidbGallery_ltgrey" onclick="window.location.href = 'index.php?hex=1-10-1&set=1';" type="button" style="
+                        padding: 0px 3px 3px 0px;
+                        display: inline-flex !important;
+                        font-weight: 400;
+                        font-size: 13px;
+                        align-items: center;
+                        ">
+                        <div class="guidbGallery_border" style=" background: #840401; width: 20px; height: 20px; display: inline-block; margin-bottom: -4px; margin-right: 10px; margin-left: 7px; border-radius: 3px;"></div>
+                        Red (Accent)                    </div>
+                                        <div data-colourid="4" data-groupid="2" data-hexGroupName="Pure"  data-hexColourName="Red (Accent)" data-hex="F1B645" data-percent="0.1" data-accent="1" class="inspectorlink inspectorlinkColour guidbGallery_ltgrey" onclick="window.location.href = 'index.php?hex=4-2-1&set=1';" type="button" style="
+                        padding: 0px 3px 3px 0px;
+                        display: inline-flex !important;
+                        font-weight: 400;
+                        font-size: 13px;
+                        align-items: center;
+                        ">
+                        <div class="guidbGallery_border" style=" background: #F1B645; width: 20px; height: 20px; display: inline-block; margin-bottom: -4px; margin-right: 10px; margin-left: 7px; border-radius: 3px;"></div>
+                        Orange (Accent)                    </div>
+                                    <br><br>
+            </div>
+
+            <div id="colourHarmony" style="margin-bottom: 44px;">
+
+                <h4 class="font_roboto_header_lg gamedata_category inspector guidbGallery_grey" style="margin-bottom: 14px;">COLOUR HARMONIES</h4>
+                <br>
+
+                <div id="inspector_harmony">
+
+                                        <div class="harmonyContainer">
+                            <svg class="harmonyWheel" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112.05 112.06">
+                                <path id="wheel_1" class="colourWheelOutline wheelactive" style="fill: #840401;" d="m81.84,60.67c.55-3.07.55-6.21,0-9.28l27.87-7.47c1.79,7.97,1.79,16.24,0,24.21l-27.86-7.46Z"></path>
+                                <path id="wheel_2" class="colourWheelOutline " d="m80.7,47.14c-1.06-2.93-2.63-5.65-4.64-8.04l20.4-20.4c5.53,6.01,9.66,13.17,12.11,20.97l-27.87,7.47Z"></path>
+                                <path id="wheel_3" class="colourWheelOutline " d="m72.95,35.99c-2.39-2-5.11-3.57-8.04-4.63l7.46-27.87c7.8,2.43,14.97,6.56,20.98,12.1l-20.4,20.4Z"></path>
+                                <path id="wheel_4" class="colourWheelOutline wheelactive" style="fill: #F1B645;" d="m60.66,30.22c-3.07-.55-6.21-.55-9.28,0l-7.47-27.88c7.97-1.79,16.24-1.79,24.21,0l-7.46,27.87Z"></path>
+                                <path id="wheel_5" class="colourWheelOutline " d="m18.7,15.59c6.01-5.53,13.17-9.66,20.97-12.11l7.47,27.87c-2.93,1.06-5.65,2.63-8.04,4.64L18.7,15.59Z"></path>
+                                <path id="wheel_6" class="colourWheelOutline " d="m3.49,39.68c2.42-7.81,6.55-14.98,12.1-20.98l20.4,20.4c-2.01,2.38-3.59,5.1-4.64,8.04l-27.87-7.46Z"></path>
+                                <path id="wheel_7" class="colourWheelOutline " d="m2.34,68.14c-1.79-7.97-1.79-16.25.01-24.22l27.87,7.47c-.55,3.07-.55,6.21,0,9.28l-27.88,7.47Z"></path>
+                                <path id="wheel_8" class="colourWheelOutline " d="m15.59,93.35c-5.53-6.01-9.66-13.17-12.11-20.97l27.87-7.47c1.06,2.93,2.63,5.65,4.64,8.04l-20.4,20.4Z"></path>
+                                <path id="wheel_9" class="colourWheelOutline " d="m39.67,108.57c-7.8-2.43-14.97-6.56-20.98-12.1l20.4-20.4c2.39,2.01,5.11,3.58,8.04,4.64l-7.46,27.86Z"></path>
+                                <path id="wheel_10" class="colourWheelOutline " d="m56.06,111.06c-4.09,0-8.16-.45-12.15-1.35l7.47-27.86c3.07.55,6.21.56,9.28,0l7.47,27.86c-3.96.89-8.01,1.34-12.07,1.34"></path>
+                                <path id="wheel_11" class="colourWheelOutline " d="m64.92,80.71c2.93-1.06,5.65-2.63,8.03-4.64l20.4,20.4c-6.01,5.53-13.17,9.66-20.97,12.11l-7.46-27.86Z"></path>
+                                <path id="wheel_12" class="colourWheelOutline " d="m76.06,72.96c2.01-2.39,3.58-5.11,4.64-8.04l27.86,7.46c-2.43,7.8-6.56,14.97-12.1,20.98l-20.4-20.4Z"></path>
+                            </svg>
+                            <div>
+                                <span class="guidbGallery_ltgrey harmonyName">This is a <b>Near-Tetradic</b> Palette</span>
+                                <span class="guidbGallery_grey harmonyDescription">Colours are on the corners of the colour wheel.</span>
+                            </div>
+                        </div>
+                        
+                </div>
+
+            </div>
+
+        
+        <script>
+            // If guidbGallery_border is empty, remove inspector_colour
+            if ($('.guidbGallery_border').children().length < 1) {
+                $('#inspector_colour').remove();
+                $('#inspector_hexrows').remove();
+            }
+
+            // If inspector_harmony is empty, remove colourHarmony
+            if ($('#inspector_harmony').children().length < 1) {
+                $('#colourHarmony').remove();
+            }
+        </script>
+
+        
+        <div id="inspector_properties" style="margin-bottom: 35px;">
+            <h4 style="margin-bottom: 35px;" class="font_roboto_header_lg gamedata_category inspector guidbGallery_grey">VISUAL PROPERTIES</h4>
+            <div id="inspector_properties_data" style="padding-left: 40px;">
+                                    <div class="inspectorlink guidbGallery_ltgrey" onclick="window.location.href = 'index.php?tag=133&set=1';" type="button" style="
+                        display: flex;
+                        font-weight: 400;
+                        flex-direction: row;
+                        align-items: center;
+                        background-position-x: 3px;
+                        background-position-y: center;">
+                        <div style="filter: contrast(1.1); margin-right: 20px; display: inline-flex; width: 33px; height: 30px; background-size: 36px 36px; background-position: left; background-repeat: no-repeat; background-image: url('badges/layout_list.svg');"></div>
+                        <span style="flex: 1;">These menu elements are arranged in a <b>list</b>.</span>
+                    </div>
+                                </div>
+        </div>
+
+        <h4 id="inspector_screentypes" class="font_roboto_header_lg gamedata_category inspector guidbGallery_grey">SCREEN TYPES</h4>
+        <br>
+        <div id="inspector_screentypes_data" style="padding-left: 40px; margin-bottom: 14px">
+                                <span class="inspectorlink guidbGallery_ltgrey" onclick="window.location.href = 'index.php?scrn=1';" type="button" style="display: block; margin-top: 0px; font-weight: 400;">
+                        <span style="font-weight: 600; margin-bottom: 5px">Title Screen</span><br>
+                        <span class="description" style="color: #786d83">A small menu or button prompt, placed alongside the game's logo.</span><br><br>
+                                            </span>
+                                        <span class="inspectorlink guidbGallery_ltgrey" onclick="window.location.href = 'index.php?scrn=2';" type="button" style="display: block; margin-top: 0px; font-weight: 400;">
+                        <span style="font-weight: 600; margin-bottom: 5px">Mode & Screen Select</span><br>
+                        <span class="description" style="color: #786d83">Menus that allow the player to select the game mode/game type, and any additional features.</span><br><br>
+                                            </span>
+                            </div>
+
+        <script>
+            // If guidbGallery_border is empty, remove inspector_colour
+            if ($('#inspector_screentypes_data').children().length == 0) {
+                $('#inspector_screentypes').remove();
+            }
+        </script>
+
+                    <h4 class="font_roboto_header_lg gamedata_category inspector guidbGallery_grey">TEXT</h4>
+            <div id="inspector_text">
+                HADES<br>PLAY<br>OPTIONS<br>CROSS-SAVES<br>SUPERGIANT<br>GAMES<br>            </div>
+            </div>
+
+
+<script>
+    // If guidbGallery_border is empty, remove inspector_colour
+    if ($('#inspector_properties_data').children().length == 0) {
+        $('#inspector_properties').remove();
+    }
+</script>
+
+<script>
+	// CONVERT FONT %
+	function convertFontSize($fontperc, $imgHeight) {
+		$pxsizeClean = ($imgHeight / 100) * $fontperc;
+		$pxsize = 1.520216 * $pxsizeClean - 3.06469;
+		return ceil($pxsize);
+	}
+
+    refreshHexButtons();
+</script>
+
+
+
+<div style="color: white">
+</div><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a5d90b0c79b4f1d6',t:'MTc5NTE5NDM2NA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a5d90b0c79b4f1d6',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>

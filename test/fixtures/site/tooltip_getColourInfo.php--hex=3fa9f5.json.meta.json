@@ -1,0 +1,12 @@
+{
+  "url": "https://www.gameuidatabase.com/tooltip_getColourInfo.php?hex=3fa9f5",
+  "status": 200,
+  "headers": {
+    "content-type": "application/json",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC"
+  },
+  "recordedAt": "2026-11-20T17:06:00.264Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "tooltip_getColourInfo.php--hex=3fa9f5.json"
+}

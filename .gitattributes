@@ -1,0 +1,2 @@
+# Recorded site responses must stay byte-identical (no CRLF conversion).
+test/fixtures/** -text

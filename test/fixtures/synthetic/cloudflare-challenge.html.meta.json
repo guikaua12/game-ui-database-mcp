@@ -1,0 +1,12 @@
+{
+  "url": null,
+  "status": 403,
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "private, max-age=0, no-store, no-cache, must-revalidate, post-check=0, pre-check=0",
+    "cf-mitigated": "challenge"
+  },
+  "synthetic": true,
+  "note": "Hand-made, trimmed Cloudflare managed-challenge page (never recorded on purpose: we do not provoke challenges). Shape follows docs/research/01-network-map.md section 9.",
+  "bodyFile": "cloudflare-challenge.html"
+}

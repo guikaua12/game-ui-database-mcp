@@ -1,0 +1,12 @@
+{
+  "url": "https://www.gameuidatabase.com/gameData_video.php?id=534&t=",
+  "status": 200,
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC"
+  },
+  "recordedAt": "2026-11-20T17:06:47.982Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "gameData_video.php--id=534_t=.html"
+}

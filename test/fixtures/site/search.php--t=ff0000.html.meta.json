@@ -1,0 +1,12 @@
+{
+  "url": "https://www.gameuidatabase.com/search.php?t=ff0000",
+  "status": 500,
+  "headers": {
+    "content-type": "text/html; charset=UTF-8",
+    "cache-control": "no-store, no-cache, must-revalidate",
+    "cf-cache-status": "DYNAMIC"
+  },
+  "recordedAt": "2026-11-20T17:07:19.721Z",
+  "userAgent": "game-ui-database-mcp/0.1.0 (+https://github.com/guikaua12/game-ui-database-mcp)",
+  "bodyFile": "search.php--t=ff0000.html"
+}
