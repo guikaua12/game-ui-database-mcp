@@ -1,8 +1,12 @@
 # game-ui-database-mcp
 
-An **unofficial** [MCP](https://modelcontextprotocol.io/) server for [Game UI Database](https://www.gameuidatabase.com/), **made with the creator's blessing**.
+An **unofficial** [MCP](https://modelcontextprotocol.io/) server for [Game UI Database](https://www.gameuidatabase.com/).
 
-Game UI Database is created and run by **Edd Coates**. It is the best collection of game interface screenshots on the web: about 2,000 games and 80,000 screens and videos, tagged by screen type, genre, theme, art style, UI style, colour and the text inside each screenshot. All the content belongs to the site and its contributors. This project is not part of Game UI Database, and Edd does not maintain or support it; it was made with his blessing. Please report problems [here](https://github.com/guikaua12/game-ui-database-mcp/issues), not to the site.
+Game UI Database was created and is run by **Edd Coates**. In my opinion, it's the best online collection of game interface screenshots. I've tried interfaceingame.com and opengame.io, but both have limited collections and cover relatively few games.
+
+Game UI Database features around 2,000 games and 80,000 screenshots and videos, tagged by screen type, genre, theme, art style, UI style, colour, and even the text within each screenshot.
+
+All content belongs to Game UI Database and its contributors. This project is independent of Game UI Database and is neither maintained nor supported by Edd. Please report any issues [here](https://github.com/guikaua12/game-ui-database-mcp/issues) instead of contacting the site directly.
 
 ## What it does
 
@@ -231,7 +235,7 @@ The server is built to cost the site as little as possible:
 The site's protection refused the request. This is not an empty result. The server does not solve or evade challenges.
 - Wait and try again later. Expired cached data is still served, marked stale.
 - If you set `GAMEUI_USER_AGENT`, unset it to go back to the default.
-- If the block persists, please [open an issue](https://github.com/guikaua12/game-ui-database-mcp/issues). The fix is a conversation with the site owner, not a workaround.
+- If the block persists, please [open an issue](https://github.com/guikaua12/game-ui-database-mcp/issues).
 
 **"gameuidatabase.com is rate-limiting this client"**
 The site still answered 429 or 503 after the retries. Wait a minute or two and ask for less at once. Several MCP clients running the server at the same time each keep their own spacing.
