@@ -19,8 +19,8 @@ import { DEFAULT_USER_AGENT, VERSION } from "./version.js";
 export type { ServerOptions } from "./context.js";
 
 const INSTRUCTIONS =
-  "Unofficial MCP server for Game UI Database (https://www.gameuidatabase.com/), made with the blessing of " +
-  "its creator, Edd Coates. Use it as a visual reference for game UI. Please cite gameuidatabase.com links " +
+  "Unofficial MCP server for Game UI Database (https://www.gameuidatabase.com/), created by Edd Coates. " +
+  "Use it as a visual reference for game UI. Please cite gameuidatabase.com links " +
   "when you use its content, and respect the site: it is for reference only.";
 
 /**

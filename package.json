@@ -1,7 +1,7 @@
 {
   "name": "game-ui-database-mcp",
   "version": "0.1.0",
-  "description": "Unofficial MCP server for gameuidatabase.com, made with the creator's blessing.",
+  "description": "Unofficial MCP server for gameuidatabase.com.",
   "keywords": [
     "mcp",
     "model-context-protocol",
